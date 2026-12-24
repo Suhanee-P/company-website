@@ -24,5 +24,11 @@ test('derived import shares provide an attributable, crawlable download', () => 
   assert.match(marketPage, /"@type":"Dataset"/);
   assert.match(marketPage, /"contentUrl":"https:\/\/aresyntechnologies.com\/data\/india-import-shares.csv"/);
   assert.match(marketPage, /href="\/data\/india-import-shares.csv"/);
-  assert.match(readFileSync('dist/index.html','utf8'), /<meta name="google-site-verification"/);
+});
+
+test('the homepage keeps the search console verification tags', () => {
+  const head = readFileSync('dist/index.html', 'utf8').split('</head>')[0];
+  assert.match(head, /<meta name="google-site-verification" content="[^"]+"/);
+  assert.match(head, /<meta name="msvalidate\.01" content="[0-9A-F]{32}"/);
+  assert.doesNotMatch(readFileSync('dist/contact.html', 'utf8'), /msvalidate\.01|google-site-verification/);
 });

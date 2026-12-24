@@ -31,6 +31,7 @@ const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {path === "/" && <meta name="google-site-verification" content="3Ukek_tUGiLEmu0YoodUCokMBS1tXEQZ7djApXM7-7w" />}
+    {path === "/" && <meta name="msvalidate.01" content="86B6992047E150A1239B6019058FB205" />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
