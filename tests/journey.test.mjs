@@ -5,7 +5,7 @@ import {market,imports,pct} from '../src/data/markets.ts';
 import {example,evaluate,unit} from '../src/lib/sheet.ts';
 const read=f=>readFileSync('dist/'+f,'utf8');
 test('every sample step is rendered in source and ties to real inputs or labelled illustrations',()=>{
- const html=read('index.html');
+ const html=read('trade.html');
  const measurement=evaluate(example);
  for(const n of [0,1,2,3]){
   assert.equal((html.match(new RegExp('id="scene-'+n+'"','g'))||[]).length,1);

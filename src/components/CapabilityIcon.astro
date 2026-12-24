@@ -1,0 +1,12 @@
+---
+import type {Technology} from '../data/technology';
+const {icon}=Astro.props as {icon:Technology['icon']};
+---
+<svg width="38" height="38" viewBox="0 0 32 32" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-symbol={icon}>
+ {icon==='spark'&&<><path d="M13 5c1 7 3 10 10 11-7 1-9 4-10 11C12 20 10 17 3 16c7-1 9-4 10-11Z"/><path d="M24 2v8m-4-4h8m-3 15v6m-3-3h6"/></>}
+ {icon==='connect'&&<><rect x="3" y="4" width="9" height="9" rx="2"/><rect x="20" y="19" width="9" height="9" rx="2"/><path d="M16 8h5a4 4 0 0 1 4 4v3m-9 9h-5a4 4 0 0 1-4-4v-3M20 5l-3 3 3 3M12 21l3 3-3 3"/></>}
+ {icon==='browser'&&<><rect x="2.5" y="5" width="27" height="22" rx="3"/><path d="M3 11h26M7 8h.5m3 0h.5m2 7-4 3.5 4 3.5m6-7 4 3.5-4 3.5"/></>}
+ {icon==='chart'&&<><rect x="3" y="18" width="5" height="10" rx="1"/><rect x="13.5" y="13" width="5" height="15" rx="1"/><rect x="24" y="6" width="5" height="22" rx="1"/><path d="m4 12 6-5 4 1 5-5"/></>}
+ {icon==='cloud'&&<><path d="M10 23H9a6.5 6.5 0 1 1 0-13 8.5 8.5 0 0 1 16.5 2A5.5 5.5 0 0 1 24 23h-2"/><path d="M16 27V14m-5 5 5-5 5 5"/></>}
+ {icon==='phone'&&<><rect x="7.25" y="2" width="17.5" height="28" rx="3.5"/><path d="M14 6h4m-4 20h4m-7-10 3.5 3.5 6-7"/></>}
+</svg>

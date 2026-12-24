@@ -6,7 +6,7 @@ import FieldChecklist from '../../components/FieldChecklist.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
 import {site} from '../../data/site';
-import {article,breadcrumb} from '../../lib/seo';
+import {abs,article,breadcrumb} from '../../lib/seo';
 export function getStaticPaths(){return guides.map(g=>({params:{slug:g.slug},props:{g}}))}
 const {g}=Astro.props;
 const path='/guides/'+g.slug;
@@ -17,12 +17,12 @@ const prompts: Record<string, {heading:string;body:string}>={
  suppliers:{heading:'What would rule out a supplier?',body:'Tell us the product, target order size and one requirement every supplier must meet.'}
 };
 ---
-<Base title={g.meta} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={publishedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,path}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
+<Base title={g.meta} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={publishedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,path,...(g.topic==='software'?{image:abs('/aresyn-card.jpg'),type:'TechArticle' as const}:{})}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
  <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={site.updated}>24 December 2026</time></p></Intro>
  <div class="wrap split rule section">
    <FieldChecklist items={g.checklist} heading={g.title} path={path} next={g.next}/>
    <article class="prose">{g.sections.map(([title,...paras])=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}</>)}{g.slug==='finland-textiles-distribution'&&<a class="link" href="/research/distribution-requests?product=finland">Check whether your range fits <Arrow/></a>}{g.topic==='documents'&&<div class="actions"><a class="link" href="/tools/lot-trace">Find the missing record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Download the exercise (PDF) ↓</a></div>}{g.topic==='software'&&g.slug==='when-to-automate-order-entry'&&<a class="link" href="/tools/order-check">Check a sample order <Arrow/></a>}<h2>Sources and further reading</h2><ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul><a href="/guides" class="link">All field guides <Arrow/></a></article>
  </div>
- <Cta topic={g.topic} {...prompts[g.topic]}/>
+ <Cta topic={g.topic==='software'?'orders':g.topic} {...prompts[g.topic]}/>
 </Base>
 <style>.split{grid-template-columns:minmax(316px,.7fr) 1.35fr;align-items:start;padding-bottom:0}.intro .small{margin-top:15px}.prose{max-width:720px;min-width:0}@media(max-width:800px){.split{grid-template-columns:1fr}.prose{font-size:1.04rem}}</style>

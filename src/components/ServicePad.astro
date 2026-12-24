@@ -1,0 +1,66 @@
+---
+import CapabilityIcon from './CapabilityIcon.astro';
+import {technology} from '../data/technology';
+import Arrow from './Arrow.astro';
+---
+<div class="pad-wrap">
+ <section class="machine" aria-label="Explore software and IT services">
+  <div class="engraving"><span>Choose a service</span><span aria-hidden="true" class="grooves"></span></div>
+  <div class="screen" aria-live="polite" aria-atomic="true">
+   {technology.map((s,i)=><div id={'capability-'+s.topic} data-panel={s.topic} aria-hidden={i>0?'true':'false'}>
+     <a href={'/services/'+s.slug} aria-label={'Explore '+s.short}>{s.short} <Arrow diagonal/></a>
+     <p>{s.summary}</p>
+   </div>)}
+  </div>
+  <div class="keys" role="group" aria-label="Service selector">
+    {technology.map((s,i)=><button class="switch" type="button" data-target={s.topic} aria-label={s.short} aria-controls={'capability-'+s.topic} aria-pressed={i===0?'true':'false'}>
+       <span class="key"><CapabilityIcon icon={s.icon}/><span>{s.key}</span></span>
+    </button>)}
+  </div>
+ </section>
+</div>
+<script>
+const allKeys=Array.from(document.querySelectorAll<HTMLButtonElement>('.machine [data-target]'));
+const panels=Array.from(document.querySelectorAll<HTMLElement>('.machine [data-panel]'));
+function activate(key:HTMLButtonElement){
+ for(const button of allKeys)button.setAttribute('aria-pressed',String(button===key));
+ for(const panel of panels)panel.setAttribute('aria-hidden',String(panel.dataset.panel!==key.dataset.target));
+}
+allKeys.forEach((key,i)=>{
+ key.addEventListener('click',()=>activate(key));
+ key.addEventListener('keydown',e=>{
+   const step:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3};
+   if(!(e.key in step))return;
+   e.preventDefault();
+   const next=allKeys[(i+step[e.key]+allKeys.length)%allKeys.length];
+   next.focus();activate(next);
+ });
+});
+</script>
+<style>
+.pad-wrap{min-width:0;container-type:inline-size;position:relative;isolation:isolate;padding:0;background:radial-gradient(ellipse at 16% 5%,#f3f4e9 0%,#e1e6d9 35%,#c2ccbc 100%);border-radius:29px;overflow:hidden}
+.pad-wrap:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.35;background-image:radial-gradient(#657d6866 .85px,transparent .95px);background-size:14px 14px}
+.machine{width:78%;position:relative;margin:8.4% auto 12%;border-radius:5.4cqw;padding:3.4cqw 4.5cqw 4.6cqw;background:linear-gradient(145deg,#436b55,#22523c 55%,#1d4535 96%);border:1px solid #2d4a3a;box-shadow:inset 1px 2px 2px #cde4c288,inset -2px -2px 4px #0c3026a8,0 .8cqw .2cqw #173a2c,0 1.7cqw .2cqw #102f24,0 2.3cqw .95cqw #0d2e247a,1.5cqw 5cqw 6cqw -1.4cqw #26362770;transform:rotate(-3deg)}
+.engraving{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#e3eddf;padding:0 .7cqw 2.6cqw;text-shadow:0 1px #0a2c20;line-height:1.2;letter-spacing:.14em;font-size:clamp(.62rem,2cqw,.8rem);font-weight:660;text-transform:uppercase}
+.grooves{width:13cqw;height:2.6cqw;border-radius:2px;background:repeating-linear-gradient(90deg,#142f24 0 3%,#a2c3a44d 4% 5%,transparent 6% 10%)}
+.screen{display:grid;align-items:center;background:linear-gradient(145deg,#142a22,#12241f);border:1px solid #0b2319;padding:3cqw 3.6cqw;min-height:23.8cqw;box-shadow:inset 1px 3px 6px #021910c4,0 .3cqw .4cqw #dff1d172;border-radius:2cqw;margin-bottom:3.5cqw}
+.screen [data-panel]{grid-area:1/1}
+.screen [data-panel][aria-hidden=true]{visibility:hidden;pointer-events:none}
+.screen a{color:#f2ffdd;display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:clamp(1rem,4.2cqw,1.65rem);font-weight:610;letter-spacing:-.035em;line-height:1.18;text-decoration:none}
+.screen a:hover{text-decoration:underline;text-underline-offset:4px}
+.screen :global(svg){color:#feb68b;flex:none;width:5cqw;height:5cqw}
+.screen p{color:#ceddd0;letter-spacing:0;font-size:clamp(.8rem,2.65cqw,1rem);line-height:1.4;margin-top:1.3cqw}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:1.2cqw;gap:1.4cqw;border-radius:3.6cqw;background:#122b21;box-shadow:inset 0 .65cqw .9cqw #051a14,0 .3cqw .4cqw #83a994}
+.switch{position:relative;display:flex;border-radius:2.6cqw;aspect-ratio:1.17;align-items:stretch;color:#1c352a;background:linear-gradient(to bottom,#eeeede 25%,#8f9589 83%,#9da192);box-shadow:0 .55cqw .3cqw #0009;min-width:0;transform:translateY(-.7cqw)}
+.key{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqw;border-radius:2.35cqw;background:linear-gradient(145deg,#fffef6,#e8e8d9);border:1px solid #fefef5;font-size:clamp(.78rem,2.65cqw,1.06rem);font-weight:670;line-height:1.25;box-shadow:inset 0 1px 1.4cqw #fff8,0 .4cqw .7cqw #65695650;margin:.45cqw .55cqw 1.9cqw}
+.key :global(svg){width:6.15cqw;height:6.15cqw;filter:drop-shadow(0 1px #ffffff7a)}
+.switch[aria-pressed=true]{background:linear-gradient(#fa8957,#a84019);color:#341704;box-shadow:0 .3cqw .25cqw #0007;transform:translateY(0)}
+.switch[aria-pressed=true] .key{background:linear-gradient(135deg,#ffab76,#fc783e);border-color:#ffbd8d;box-shadow:inset 0 .24cqw .78cqw #ffefbe66,0 .35cqw .7cqw #67361b55;margin-bottom:1.3cqw}
+.switch[aria-pressed=true] :global(svg){filter:none}
+.switch:focus-visible,.screen a:focus-visible{outline:3px solid #ffeb9d;outline-offset:2px}
+@media(hover:hover){.switch[aria-pressed=false]:hover{transform:translateY(-1.1cqw)}.screen a:hover :global(svg){transform:translate(2px,-2px)}}
+@media(prefers-reduced-motion:no-preference){.switch,.key{transition:transform .14s,box-shadow .13s,margin .14s}.screen div[aria-hidden=false]{animation:reveal .23s ease-out}@keyframes reveal{from{opacity:.68;transform:translateY(3px)}to{opacity:1;transform:none}}}
+.switch:active{transform:translateY(.4cqw)!important}
+@container (max-width:450px){.machine{width:85%;margin:8.8% auto 12.5%}.switch{aspect-ratio:1.12}.screen{min-height:31cqw}.key :global(svg){height:7.6cqw;width:7.6cqw}.key{gap:1.5cqw}.screen p{font-size:clamp(.78rem,3.3cqw,.92rem)}.screen a{font-size:clamp(.99rem,4.9cqw,1.4rem)}}
+@container (max-width:340px){.screen{min-height:115px}.machine{width:88%;transform:rotate(-2deg)}.switch{aspect-ratio:1}.key{font-size:.75rem}.engraving{font-size:.56rem}}
+</style>

@@ -17,12 +17,13 @@ export function organization() {
     alternateName: site.shortName,
     url: site.url,
     logo: { '@type': 'ImageObject', url: abs('/logo.png'), width: 512, height: 512 },
-    image: abs('/trade-card.jpg'),
+    image: abs('/aresyn-card.jpg'),
     description: site.description,
     email: site.email,
     telephone: site.phoneE164,
     address,
     areaServed: ['India', 'European Union'],
+    brand: {'@type':'Brand', name:'Aresyn Trade',url:abs('/trade')},
     contactPoint: [{
       '@type': 'ContactPoint',
       contactType: 'sales',
@@ -30,7 +31,7 @@ export function organization() {
       telephone: site.phoneE164,
       availableLanguage: ['English', 'Hindi', 'Gujarati'],
     }],
-    knowsAbout: ['European buyer research', 'Indian supplier research', 'Home textiles', 'Export operations software', 'Document preparation'],
+    knowsAbout: ['AI workflow automation','ERP and API integration','Custom web applications','Mobile development','Data analytics','Cloud maintenance','India–EU trade research','Indian suppliers'],
   };
 }
 

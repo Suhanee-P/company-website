@@ -1,14 +1,14 @@
 ---
 import {site,chatLink} from '../data/site';
+import {technology} from '../data/technology';
 import Brand from './Brand.astro';
-import {services} from '../data/services';
 ---
 <footer><div class="wrap">
   <div class="footgrid">
-    <div><Brand/><p>India–EU trade research and software<br/>by Aresyn Technologies, Gujarat, India.</p></div>
-    <div><h2>Services</h2>{services.map(s=><a href={'/services/'+s.slug}>{s.short}</a>)}</div>
-    <div><h2>Resources</h2><a href="/research">Buyer research sample</a><a href="/tools/markets">Market explorer</a><a href="/tools/tracker">Sample tracker</a><a href="/tools/order-check">Order check</a><a href="/guides">Field guides</a></div>
-    <div><h2>Contact</h2><a href={'mailto:'+site.email}>{site.email}</a><a href={chatLink('Hello Aresyn, I have an India–EU trade enquiry.')}>WhatsApp {site.phoneDisplay}</a><a href="/contact">Request a conversation</a><a href="/about">About Aresyn</a></div>
+    <div><Brand/><p>Software and IT, built in-house.<br/>Gujarat, India · Serving India and the EU</p></div>
+    <div><h2>Software &amp; IT</h2>{technology.map(s=><a href={'/services/'+s.slug}>{s.short}</a>)}</div>
+    <div><h2>India–EU trade</h2><a href="/trade">Aresyn Trade</a><a href="/services/eu-buyer-research">European buyer research</a><a href="/services/india-sourcing">Indian supplier research</a><a href="/services/export-document-readiness">Export document review</a><a href="/research">Research samples</a><a href="/tools">Business tools</a></div>
+    <div><h2>Contact</h2><a href={'mailto:'+site.email}>{site.email}</a><a href={chatLink('Hello Aresyn, I have a question about your services.')}>WhatsApp {site.phoneDisplay}</a><a href="/contact">Suggest a call</a><a href="/about">About Aresyn</a><a href="/guides">Guides</a></div>
   </div>
-  <div class="bottom"><span>© {new Date().getFullYear()} Aresyn Technologies</span><a href="/privacy">Privacy</a><a href="/work">Software portfolio</a></div>
+  <div class="bottom"><span>© {new Date().getFullYear()} Aresyn Technologies</span><a href="/privacy">Privacy</a><a href="/contact">Get in touch</a></div>
 </div></footer>

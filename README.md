@@ -1,6 +1,6 @@
-# Aresyn Trade
+# Aresyn Technologies
 
-India–EU buyer research, supplier research and trade operations software from [Aresyn Technologies](https://aresyntechnologies.com). The site uses Astro, local web fonts and Cloudflare Workers static assets.
+[Aresyn Technologies](https://aresyntechnologies.com) provides in-house software development and IT for India and the EU. [Aresyn Trade](https://aresyntechnologies.com/trade) is the specialist research, sourcing and document service. The site uses Astro, local web fonts and Cloudflare Workers static assets.
 
 ## Local checks
 
@@ -20,6 +20,7 @@ Keep the public Google and Bing verification tags on the homepage. The sitemap i
 
 ## Content and data
 
+- `src/data/technology.ts` supplies the homepage keypad, software capability pages and contact topics. Keep the public site focused on capabilities and leave customer portfolios out of the build. Share previews use `public/aresyn-card.jpg` for technology and `public/trade-card.jpg` for trade.
 - `src/data/site.ts` defines the organisation and contact routes.
 - `src/data/markets.ts` contains UN Comtrade data from World Bank WITS. Each row links to its corresponding trade table. Use the same reporter, partner, period, unit and product definition when refreshing. Member reports and external EU totals have different coverage.
 - `src/data/profiles.ts` contains illustrative research. Confirm company claims and current availability at the linked sources before using an example commercially. Keep public evidence distinct from a conversation or order.
@@ -35,6 +36,6 @@ The site stores no lead database. Email and WhatsApp links open editable message
 
 ## Sample journey and map
 
-The homepage sample uses the same measurement example as the sheet tool. Its sample decisions are illustrative. Country shares come from the market data module. The market map buttons select a country and product, and the brief uses those two public codes only. Confirm the selection and the source link after a market data update. The sample story never transmits a message.
+The interactive sample at `/trade#sample-journey` uses the same measurement example as the sheet tool. Its sample decisions are illustrative. Country shares come from the market data module. The market map buttons select a country and product, and the brief uses those two public codes only. Confirm the selection and the source link after a market data update. The sample story never transmits a message.
 
 Geography uses public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:50m data. The simplified European market outlines in `src/data/europe.json` use [countries](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) in EPSG:3035 for display only. The coastline in `public/trade-coast.svg` uses [land](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_land.geojson) in an azimuthal equidistant view centred on 41°N, 38°E. The arc illustrates the two regions under study. It does not represent a physical route. The mill, sample and parcel images are AI-generated illustrations of fictional subjects.

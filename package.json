@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "3.0.0",
-  "description": "Aresyn Trade, India–EU buyer research, sourcing and software",
+  "description": "Aresyn Technologies, in-house software and IT for India and the EU. Aresyn Trade provides research and sourcing services.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node --env-file-if-exists=.env.local scripts/index-ownership.mjs",

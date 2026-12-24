@@ -4,19 +4,28 @@ import Intro from '../../components/Intro.astro';
 import Cta from '../../components/Cta.astro';
 import Arrow from '../../components/Arrow.astro';
 import {services} from '../../data/services';
+import {technology} from '../../data/technology';
 import {service,breadcrumb} from '../../lib/seo';
-export function getStaticPaths(){return services.map(s=>({params:{slug:s.slug},props:{s}}))}
+export function getStaticPaths(){return [...technology,...services].map(s=>({params:{slug:s.slug},props:{s}}))}
 const {s}=Astro.props;
 const path='/services/'+s.slug;
+const tech='icon' in s;
+const family=tech?{name:'Software and IT',href:'/services'}:{name:'Aresyn Trade',href:'/trade'};
+const audience='audience' in s?s.audience:'Businesses in India and the EU';
+const topic=tech?s.topic:s.topic==='software'?'orders':s.topic;
+const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
 ---
-<Base title={s.meta} description={s.summary} path={path} schema={[service({name:s.short,description:s.summary,path,audience:s.audience}),breadcrumb([{name:'Home',href:'/'},{name:'Services',href:'/services'},{name:s.short,href:path}])]}>
-  <Intro label={s.audience} title={s.title} intro={s.intro}>
-    <div class="actions"><a class="btn" href={'/contact?topic='+s.topic}>Discuss this project <Arrow diagonal/></a><a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a></div>
+<Base title={s.meta} description={s.summary} path={path} schema={[service({name:s.short,description:s.summary,path,audience}),breadcrumb([{name:'Home',href:'/'},family,{name:s.short,href:path}])]}>
+  <Intro label={tech?'In-house development · '+s.short:audience} title={s.title} intro={s.intro}>
+    <div class="actions"><a class="btn" href={'/contact?topic='+topic}>{tech?s.example[0]:'Discuss this service'} <Arrow diagonal/></a>
+    {tech?<a class="link" href="#approach">How we work <span aria-hidden="true">↓</span></a>:<a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a>}</div>
   </Intro>
-  <div class="pale"><section class="wrap section split"><div><div class="eyebrow">Getting started</div><h2>What to bring</h2><p class="lead">{s.bring}</p></div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
+  <div class="pale"><section class="wrap section split" id="approach"><div><div class="eyebrow">Getting started</div><h2>What to bring</h2><p class="lead">{s.bring}</p></div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
   <section class="wrap split section"><h2>What you receive</h2><div><p class="lead">{s.output}</p><p class="note">{s.limit}</p>
-    {s.topic==='software'&&<div class="actions"><a class="btn" href="/tools/order-check">Check a sample order <Arrow/></a><a class="link" href="/order-review-pilot.pdf">Order pilot (PDF) ↓</a></div>}
-    {s.topic==='documents'&&<div class="actions"><a class="btn" href="/tools/lot-trace">Check a lot record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Trace a fictional cotton lot (PDF) ↓</a></div>}{s.topic==='software'&&<a class="link indent" href="/work/vimsonderma-3d-expo-website">See our expo software project <Arrow diagonal/></a>}</div></section>
-  <Cta topic={s.topic} heading={'Discuss your project with Aresyn'} body="Share the question you want to answer and when you need a decision."/>
+    {s.topic==='software'&&<div class="actions"><a class="btn" href="/tools/order-check">Check a sample order <Arrow/></a><a class="link" href="/tools/order-changes">Compare two versions <Arrow/></a><a class="link" href="/order-review-pilot.pdf">Order pilot (PDF) ↓</a></div>}
+    {s.topic==='documents'&&<div class="actions"><a class="btn" href="/tools/lot-trace">Check a lot record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Trace a fictional cotton lot (PDF) ↓</a></div>}
+    <a class="link indent" href={family.href}>All {tech?'software and IT':'trade'} services <Arrow/></a></div></section>
+  {tech&&<aside class="wrap related"><h3>Related capabilities</h3>{related.map(other=><a class="link" href={'/services/'+other.slug}>{other.short} <Arrow diagonal/></a>)}</aside>}
+  <Cta topic={topic} heading={tech?'Talk to the team building your software':'Discuss your trade enquiry'} body="Share the question you want to answer and when you need a decision."/>
 </Base>
-<style>section:last-of-type{padding-bottom:0}</style>
+<style>section:last-of-type{padding-bottom:0}.related{border-top:1px solid var(--line);display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap;padding-top:28px;margin-top:55px}.related h3{font-size:1.2rem;margin-right:auto}</style>

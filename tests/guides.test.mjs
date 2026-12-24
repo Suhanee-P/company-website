@@ -15,7 +15,7 @@ test('guides expose their complete checklist, reset, save and dedicated project 
   const count=html.match(/type="checkbox"/g)?.length||0;
   assert.ok(count>=3&&html.includes('>0/'+count+'</text>'));
   for(const id of ['save-field','reset-field','field-state']) assert.ok(html.includes('id="'+id+'"'));
-  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|documents)"/);
+  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents)"/);
  }
  assert.ok(page('guides/when-to-automate-order-entry').includes('Where do orders get stuck?'));
  for(const slug of ['guides/india-supplier-rfq','services/india-sourcing'])

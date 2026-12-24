@@ -1,63 +1,67 @@
 ---
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
-import SampleJourney from '../components/SampleJourney.astro';
-import ServiceList from '../components/ServiceList.astro';
+import ServicePad from '../components/ServicePad.astro';
 import Cta from '../components/Cta.astro';
 import {faqPage,service} from '../lib/seo';
-import {services} from '../data/services';
-import {market,pct} from '../data/markets';
+import {technology} from '../data/technology';
 const faqs=[
- {q:'Do you have confirmed orders for Indian mills?',a:'No. We identify companies that carry relevant products and look for published sourcing requests. We label each separately. Only the buyer can confirm an order or a sample request.'},
- {q:'Can you find manufacturers in India for a European company?',a:'Yes. Start with the product, order range, delivery country and required tests. We compare supplier capabilities and highlight the questions that still need an answer.'},
- {q:'What should I send first?',a:'A short description of one product, its minimum order, lead time and target market is enough. Keep buyer lists, drawings and commercial documents private until we agree on the scope and how to share them.'},
- {q:'Can we start before tariff preferences apply?',a:'Yes. Product fit, supplier checks and sample preparation can start now. Your customs adviser should verify the applicable rules, dates and evidence for each shipment.'}
+ {q:'Who will build our software?',a:'Our team in Gujarat handles design, development, testing and deployment in-house. You can speak directly with the engineers doing the work. We agree on account access, code ownership, release steps and support before starting.'},
+ {q:'Can you improve an existing application?',a:'Yes. We can review a slow or unreliable step, integrate another system, update an application or plan a migration. We check what your existing tools can already do before suggesting new development.'},
+ {q:'How do you work with teams in India and the EU?',a:'We agree on a shared working window, document the decisions and provide a test version for your team to try. You can propose a call in your own time zone on the contact page.'},
+ {q:'Can we use trade services separately?',a:'Yes. Aresyn Trade provides European buyer research, Indian supplier searches and export document preparation. You can commission a research brief on its own.'}
 ];
-const featured=services[0];
 ---
-<Base title="European buyer research for Indian exporters | Aresyn Trade" description="Find European buyers for Indian home textiles. Aresyn checks product fit, buying channels and sample requirements, and researches Indian suppliers for EU importers." path="/" schema={[faqPage(faqs),service({name:featured.short,description:featured.intro,path:'/services/'+featured.slug})]}>
-  <section class="wrap hero">
-    <div>
-      <div class="eyebrow">India–EU trade research</div>
-      <h1>Find European<br/>buyers for<br/><em>your textiles.</em></h1>
-      <p class="lead">We help Indian manufacturers decide which importers to approach, what to ask and when to send a sample.</p>
-      <div class="actions"><a class="btn" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="#sample-journey">Follow a sample <span aria-hidden="true">↓</span></a></div>
-    </div>
-    <a class="hero-image" href="#sample-journey" aria-label="Follow a cotton sheet through a sample decision">
-      <img srcset="/linen-samples-560.webp 560w, /linen-samples-900.webp 900w, /linen-samples.webp 1254w" sizes="(max-width: 760px) 90vw, (max-width: 1400px) 44vw, 610px" src="/linen-samples.webp" alt="Folded ivory, rust, natural and indigo textile samples with a blank tag" width="1254" height="1254" fetchpriority="high" />
-      <span class="caption"><span>Cotton bed linen</span><span>Gujarat &nbsp; → &nbsp; Europe</span><span class="go" aria-hidden="true">↓</span></span>
-    </a>
-  </section>
-  <SampleJourney/>
-  <section class="pale"><div class="wrap section split">
-    <div><div class="eyebrow">Services</div><h2>Buying or selling <em>across borders?</em></h2><p class="lead">We research European buyers for Indian manufacturers and compare Indian suppliers for European importers.</p><a href="/services" class="link indent">Explore our services <Arrow/></a></div>
-    <ServiceList/>
-  </div></section>
-  <section class="wrap section split">
-    <div>
-      <div class="eyebrow">Market comparison</div>
-      <h2>Where should a bedding mill start?</h2>
-      <p>Germany imported more cotton bed linen from India by value in 2025. Denmark sourced a larger share of its imports from India. One measure shows scale, the other shows how established Indian supply already is.</p>
-      <div class="actions"><a class="btn" href="/tools/markets">Compare markets <Arrow/></a><a class="link" href="/research/distribution-requests">Review buyer requests <Arrow/></a></div>
-    </div>
-    <div class="panel">
-      <h3>India’s share of bed linen imports</h3>
-      <p class="small">Selected EU countries · 2025 · HS 630231</p>
-      <div class="bars">{['DNK','DEU','NLD'].map(iso=>{const d=market(iso);return <div><div class="between"><span>{d.name}</span><strong>{pct(d.share)}</strong></div><div class="track"><span style={'width:'+d.share/20*100+'%'}></span></div></div>})}</div>
-      <div class="between small"><span>0%</span><span>20%</span></div>
-      <p class="small">Non-printed cotton bed linen, excluding knitted or crocheted goods. <a href="/tools/markets">WITS sources and method</a></p>
-    </div>
-  </section>
-  <section class="wrap rule section split"><div><div class="eyebrow">Before we begin</div><h2>Common questions</h2></div><div>{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
-  <Cta/>
+<Base title="Aresyn Technologies | Software and IT for India and the EU" description="In-house software development in Gujarat for teams in India and the EU. AI automation, ERP integrations, web and mobile apps, data reporting and cloud support." path="/" schema={[faqPage(faqs),...technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))]}>
+ <section class="wrap hero front">
+   <div>
+     <div class="eyebrow">Software &amp; IT · India and the EU</div>
+     <h1>Custom software,<br/><em>built in-house.</em></h1>
+     <p class="lead">We build web and mobile apps, connect business systems and automate everyday work. You speak directly with the engineers who build and support your software.</p>
+     <div class="actions"><a href="/contact" class="btn">Start a conversation <Arrow diagonal/></a><a class="link" href="/services">Our services <Arrow/></a></div>
+   </div>
+   <ServicePad/>
+ </section>
+ <section class="pale"><div class="wrap section split">
+   <div><div class="eyebrow">Software and IT services</div><h2>Where does work <em>slow down?</em></h2><p class="lead">An inbox full of orders, a report that never balances or an app that keeps losing changes. Start with the task your team wants to fix.</p><a class="link indent" href="/services">Explore our capabilities <Arrow/></a></div>
+   <div class="rows">{technology.map((s,i)=><a class="row" href={'/services/'+s.slug}><span class="num">0{i+1}</span><div><h3>{s.short}</h3><p>{s.summary}</p></div><span class="round"><Arrow diagonal/></span></a>)}</div>
+ </div></section>
+ <section class="wrap section split build">
+  <div><div class="eyebrow">How we work</div><h2>From your first question to a working release</h2></div>
+  <div class="steps">
+   <article><span class="num">01</span><h3>Describe one task</h3><p>Tell us who does it, where it breaks and what a better result looks like. A short description is enough.</p></article>
+   <article><span class="num">02</span><h3>Try the first version</h3><p>We agree on a small, useful change and build it in a test environment. Your team tries it with representative data, including the cases that usually cause trouble.</p></article>
+   <article><span class="num">03</span><h3>Launch and keep it running</h3><p>We test the release, deploy it and document the setup. You receive the code and a plan for support, updates and recovery.</p></article>
+  </div>
+ </section>
+ <section class="wrap trade" id="sample-journey">
+   <img width="640" height="427" src="/sample-box-640.webp" alt="Folded cotton sample ready for a buyer review" loading="lazy"/>
+   <div><div class="eyebrow">Aresyn Trade</div><h2>Buying or selling between <em>India and the EU?</em></h2>
+    <p>Our trade service helps Indian manufacturers research European buyers and EU importers compare Indian suppliers. We also organise production and export records for your adviser.</p>
+    <div class="actions"><a class="btn green" href="/trade">Trade services <Arrow/></a><a class="link" href="/trade#sample-journey">Follow a sample <Arrow diagonal/></a></div>
+   </div>
+ </section>
+ <section class="wrap section split questions"><div><div class="eyebrow">Working together</div><h2>Common questions</h2></div><div>{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+ <Cta topic="software" heading="What would you like to build?" body="Tell us who will use it, what you have now and the first change you want to see."/>
 </Base>
+<script>
+ // The earlier home link was shared with prospects before Trade moved into its own section.
+ function sampleLink(){if(location.hash==='#sample-journey')location.replace('/trade#sample-journey')}
+ sampleLink();window.addEventListener('hashchange',sampleLink);
+</script>
 <style>
-.hero-image .caption .go{display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ink);font-size:1.28rem;width:42px;height:42px;line-height:1;flex:none}
-.hero-image .caption span:nth-child(2){margin-left:auto}
-@media(prefers-reduced-motion:no-preference){.go{transition:transform .2s}.hero-image:hover .go{transform:translateY(4px)}}
-.bars{display:grid;gap:18px;margin:26px 0 12px}
-.track{height:11px;background:var(--cream);border-radius:9px;margin-top:8px}
-.track span{display:block;height:100%;background:var(--green);border-radius:9px}
-.bars>div:first-child .track span{background:#ce551e}
-section:last-of-type{padding-bottom:0}
+.front{grid-template-columns:1fr 1fr;gap:5%;padding-block:clamp(45px,5.2vw,86px) clamp(54px,6.2vw,96px)}
+.front h1{font-size:clamp(2.7rem,5.26vw,5.05rem)}
+.front .lead{max-width:43ch}
+.front>div{min-width:0}
+.front .eyebrow{letter-spacing:.112em}
+.trade{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:5.8%;border-radius:var(--r);overflow:hidden;background:var(--sage)}
+.trade img{width:100%;height:100%;max-height:510px;object-fit:cover}
+.trade>div{padding:clamp(28px,4.2vw,58px) 9% clamp(28px,4.2vw,58px) 0}
+.trade p{margin-top:18px;max-width:54ch}.trade .actions{margin-top:22px}
+.trade h2{font-size:clamp(1.9rem,3.15vw,3.08rem)}
+.questions{padding-bottom:0}
+@media(max-width:1000px) and (min-width:761px){.front .actions{gap:12px}.front .btn,.front .link{font-size:.89rem;padding-inline:12px;gap:8px}}
+@media(max-width:760px){.front,.trade{grid-template-columns:1fr;gap:30px}.front h1{font-size:clamp(2.25rem,10.35vw,4.7rem)}.trade img{height:auto;aspect-ratio:1.8}.trade>div{padding:0 24px 28px}.front .actions{margin-top:23px}.front .btn{padding:14px 17px;gap:9px}.front .link{gap:6px}.front .actions{gap:9px 17px}.front .lead{font-size:1.04rem}}
+@media(max-width:405px){.front .actions{gap:7px 11px}.front .btn{font-size:.9rem;padding-inline:14px}.front .link{font-size:.85rem}.front .actions .arrow{display:none}}
 </style>

@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import SampleJourney from '../components/SampleJourney.astro';
+import ServiceList from '../components/ServiceList.astro';
+import Cta from '../components/Cta.astro';
+import {faqPage,service} from '../lib/seo';
+import {services} from '../data/services';
+import {market,pct} from '../data/markets';
+const faqs=[
+ {q:'Do you have confirmed orders for Indian mills?',a:'No. We identify companies that carry relevant products and look for published sourcing requests. We label each separately. Only the buyer can confirm an order or a sample request.'},
+ {q:'Can you find manufacturers in India for a European company?',a:'Yes. Start with the product, order range, delivery country and required tests. We compare supplier capabilities and highlight the questions that still need an answer.'},
+ {q:'What should I send first?',a:'A short description of one product, its minimum order, lead time and target market is enough. Keep buyer lists, drawings and commercial documents private until we agree on the scope and how to share them.'},
+ {q:'Can we start before tariff preferences apply?',a:'Yes. Product fit, supplier checks and sample preparation can start now. Your customs adviser should verify the applicable rules, dates and evidence for each shipment.'}
+];
+const featured=services[0];
+---
+<Base title="European buyer research for Indian exporters | Aresyn Trade" description="Find European buyers for Indian home textiles. Aresyn checks product fit, buying channels and sample requirements, and researches Indian suppliers for EU importers." path="/trade" ogImage="/trade-card.jpg" schema={[faqPage(faqs),service({name:featured.short,description:featured.intro,path:'/services/'+featured.slug})]}>
+  <section class="wrap hero">
+    <div>
+      <div class="eyebrow">Aresyn Trade · India–EU services</div>
+      <h1>Find European<br/>buyers for<br/><em>your textiles.</em></h1>
+      <p class="lead">We help Indian manufacturers decide which importers to approach, what to ask and when to send a sample.</p>
+      <div class="actions"><a class="btn" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="#sample-journey">Follow a sample <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <a class="hero-image" href="#sample-journey" aria-label="Follow a cotton sheet through a sample decision">
+      <img srcset="/linen-samples-560.webp 560w, /linen-samples-900.webp 900w, /linen-samples.webp 1254w" sizes="(max-width: 760px) 90vw, (max-width: 1400px) 44vw, 610px" src="/linen-samples.webp" alt="Folded ivory, rust, natural and indigo textile samples with a blank tag" width="1254" height="1254" fetchpriority="high" />
+      <span class="caption"><span>Cotton bed linen</span><span>Gujarat &nbsp; → &nbsp; Europe</span><span class="go" aria-hidden="true">↓</span></span>
+    </a>
+  </section>
+  <SampleJourney/>
+  <section class="pale"><div class="wrap section split">
+    <div><div class="eyebrow">Services</div><h2>Buying or selling <em>across borders?</em></h2><p class="lead">We research European buyers for Indian manufacturers and compare Indian suppliers for European importers.</p><a href="/research" class="link indent">Explore our buyer research <Arrow/></a></div>
+    <ServiceList/>
+  </div></section>
+  <section class="wrap section split">
+    <div>
+      <div class="eyebrow">Market comparison</div>
+      <h2>Where should a bedding mill start?</h2>
+      <p>Germany imported more cotton bed linen from India by value in 2025. Denmark sourced a larger share of its imports from India. One measure shows scale, the other shows how established Indian supply already is.</p>
+      <div class="actions"><a class="btn" href="/tools/markets">Compare markets <Arrow/></a><a class="link" href="/research/distribution-requests">Review buyer requests <Arrow/></a></div>
+    </div>
+    <div class="panel">
+      <h3>India’s share of bed linen imports</h3>
+      <p class="small">Selected EU countries · 2025 · HS 630231</p>
+      <div class="bars">{['DNK','DEU','NLD'].map(iso=>{const d=market(iso);return <div><div class="between"><span>{d.name}</span><strong>{pct(d.share)}</strong></div><div class="track"><span style={'width:'+d.share/20*100+'%'}></span></div></div>})}</div>
+      <div class="between small"><span>0%</span><span>20%</span></div>
+      <p class="small">Non-printed cotton bed linen, excluding knitted or crocheted goods. <a href="/tools/markets">WITS sources and method</a></p>
+    </div>
+  </section>
+  <section class="wrap rule section split"><div><div class="eyebrow">Before we begin</div><h2>Common questions</h2></div><div>{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+  <Cta/>
+</Base>
+<style>
+.hero-image .caption .go{display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ink);font-size:1.28rem;width:42px;height:42px;line-height:1;flex:none}
+.hero-image .caption span:nth-child(2){margin-left:auto}
+@media(prefers-reduced-motion:no-preference){.go{transition:transform .2s}.hero-image:hover .go{transform:translateY(4px)}}
+.bars{display:grid;gap:18px;margin:26px 0 12px}
+.track{height:11px;background:var(--cream);border-radius:9px;margin-top:8px}
+.track span{display:block;height:100%;background:var(--green);border-radius:9px}
+.bars>div:first-child .track span{background:#ce551e}
+section:last-of-type{padding-bottom:0}
+</style>

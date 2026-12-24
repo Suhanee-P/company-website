@@ -1,13 +1,16 @@
 ---
 import {nav} from '../data/site';
+import {services} from '../data/services';
 import Brand from './Brand.astro';
 import Arrow from './Arrow.astro';
 const {currentPath}=Astro.props as {currentPath:string};
+const tradeSection=currentPath.startsWith('/research')||services.some(s=>currentPath==='/services/'+s.slug);
+const activePath=tradeSection?'/trade':currentPath;
 ---
 <header class="mast wrap">
   <Brand />
   <nav id="menu" aria-label="Main navigation">
-    {nav.map(([href,label])=><a href={href} aria-current={currentPath===href?'page':currentPath.startsWith(href+'/')?'location':undefined}>{label}</a>)}
+    {nav.map(([href,label])=><a href={href} aria-current={currentPath===href?'page':activePath===href||activePath.startsWith(href+'/')?'location':undefined}>{label}</a>)}
   </nav>
   <a class="btn sm" href="/contact">Get in touch <Arrow diagonal/></a>
   <button aria-label="Open navigation" aria-expanded="false" aria-controls="menu" class="menu-toggle"><span></span><span></span></button>

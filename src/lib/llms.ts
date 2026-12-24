@@ -1,13 +1,15 @@
 import {site} from '../data/site';
+import {technology} from '../data/technology';
 import {services} from '../data/services';
 import {guides} from '../data/guides';
 import {profiles} from '../data/profiles';
 export function summary(full=false){
  const line=(name:string,path:string,detail:string)=>'- ['+name+']('+site.url+path+') — '+detail;
  const body=[
-   '# '+site.shortName,'','> '+site.description,'',
-   'Aresyn Trade is a practice of Aresyn Technologies. Hardik Prajapati is the contact in Gujarat, India. The business researches product fit and organises export evidence. It does not represent the companies named in its public examples, guarantee orders or certify origin.','',
-   '## Services', ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
+   '# '+site.name,'','> '+site.description,'',
+   'The in-house team is in Gujarat, India. Contact Hardik Prajapati in English, Hindi or Gujarati. For software and IT, describe the task, existing systems and the result you need. Do not send passwords, production records or confidential client information.','',
+   '## Software and IT services',...technology.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
+   '## India–EU trade services',line('Aresyn Trade','/trade','A specialist service of Aresyn Technologies. Researching trade opportunities does not mean Aresyn represents the buyers, confirms orders or certifies origin.'), ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
    '## Evidence and tools',
    line('Sample research','/research','Cotton bed linen, Netherlands and Denmark. These profiles indicate product fit only. Interest is unconfirmed.'),
    ...(full?profiles.map(d=>'  - ['+d.name+']('+d.url+') — '+d.evidence+' '+d.decision):[]),
@@ -21,7 +23,7 @@ export function summary(full=false){
    line('Lot record check','/tools/lot-trace','Trace a single production lot across stages. Flag missing records and mismatched handovers. No origin determination.'),
    line('Sample tracker','/tools/tracker','Filter enquiries by sample stage and due date, export a CSV and restore a local JSON backup.'),'',
    '## Guides',...guides.map(g=>line(g.title,'/guides/'+g.slug,g.intro)+(full?'\n\n'+g.sections.map(([t,...ps])=>'### '+t+'\n\n'+ps.join('\n\n')).join('\n\n')+'\n\n'+g.sources.map(([t,url])=>'  - ['+t+']('+new URL(url,site.url)+')').join('\n')+'\n':'')),'',
-   '## Organisation',line('About','/about','Research method and scope.'),line('Contact','/contact',site.email+' · WhatsApp '+site.phoneDisplay),line('Privacy','/privacy','Contact choices and local storage.'),''
+   '## Organisation',line('About','/about','In-house software, IT support and the scope of Aresyn Trade.'),line('Contact','/contact',site.email+' · WhatsApp '+site.phoneDisplay),line('Privacy','/privacy','Contact choices and local storage.'),''
  ];
  return new Response(body.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8'}});
 }

@@ -1,16 +1,27 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolArt from '../../components/ToolArt.astro';
+import CapabilityIcon from '../../components/CapabilityIcon.astro';
 import Intro from '../../components/Intro.astro';
 import Arrow from '../../components/Arrow.astro';
 import Cta from '../../components/Cta.astro';
 import {services} from '../../data/services';
+import {technology} from '../../data/technology';
+import {service} from '../../lib/seo';
 const art:Record<string,string>={buyers:'markets',suppliers:'brief',software:'order-check',documents:'lot-trace'};
 ---
-<Base title="India–EU trade services and export software | Aresyn" description="Scope a European buyer search, India sourcing project, export document review or a software pilot. See what to send and what each project returns." path="/services" pageType="CollectionPage">
-<Intro label="Services" title="How can we help your trade team?" intro="Choose the decision you want to make. Each project starts with a specific question and ends with material your team can use."/>
-<div class="cards wrap">{services.map(s=><a href={'/services/'+s.slug} class="card"><div class="illustration"><span class="tag">{s.audience}</span><ToolArt type={art[s.topic]}/></div><h2>{s.short}</h2><p>{s.summary}</p><span class="link">See the scope <Arrow/></span></a>)}</div>
-<Cta/>
+<Base title="Software development and IT services | Aresyn Technologies" description="AI automation, ERP and API integration, web and mobile apps, business reporting and cloud support. Built in-house in Gujarat for companies in India and the EU." path="/services" pageType="CollectionPage" schema={technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
+<Intro label="In-house engineering · India and the EU" title="Software and IT services" intro="Bring us an idea, a manual task or a system that needs work. Our team handles design, development, testing, deployment and ongoing support."/>
+<div class="cards wrap three tech">{technology.map(s=><a class="card" href={'/services/'+s.slug}><span class="symbol"><CapabilityIcon icon={s.icon}/></span><h2>{s.short}</h2><p>{s.summary}</p><span class="link">How it works <Arrow/></span></a>)}</div>
+<section class="wrap section" id="trade-services">
+ <div class="between sub"><div><div class="eyebrow">Aresyn Trade</div><h2>India–EU trade services</h2></div><a href="/trade" class="link">Explore Aresyn Trade <Arrow/></a></div>
+ <div class="cards">{services.map(s=><a href={'/services/'+s.slug} class="card"><div class="illustration"><span class="tag">{s.audience}</span><ToolArt type={art[s.topic]}/></div><h3>{s.short}</h3><p>{s.summary}</p><span class="link">See the scope <Arrow/></span></a>)}</div>
+</section>
+<Cta topic="software" heading="Where do you want to start?" body="Tell us what your team does now and which part you would like to change."/>
 </Base>
-
-<style>.illustration{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px;width:100%}.illustration svg{width:min(31%,134px);flex:none}</style>
+<style>
+.illustration{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px;width:100%}.illustration svg{width:min(31%,134px);flex:none}
+.symbol{display:grid;place-items:center;width:58px;height:58px;background:var(--sage);border-radius:16px;color:var(--green);margin-bottom:30px}
+.symbol :global(svg){width:31px;height:31px}.tech .card:hover .symbol{color:var(--orange);background:#fff2e8}
+.tech h2{font-size:clamp(1.45rem,2.12vw,2rem)}.sub{margin-bottom:32px}section#trade-services{padding-bottom:0}
+</style>

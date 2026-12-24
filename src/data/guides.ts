@@ -85,6 +85,6 @@ export const guides:Guide[]=[
  ['Make the release decision explicit','Stop if the pilot silently changes a critical item, unit, quantity or delivery instruction. Review why it happened and retest on fresh cases. Export a draft to a separate file before considering any production integration. Keep the operator responsible for approval.']
  ],
  checklist:['Measured baseline and agreed reference records','Approved inputs with identifiers removed','Exception queue with a named reviewer','Held-out results, correction time and a rollback plan'],
- sources:[['Orderlion · existing order management features','https://www.orderlion.com/en/faq'],['Aresyn · previous exhibition software project','/work/vimsonderma-3d-expo-website']],next:['Discuss a software pilot','/services/trade-workflow-software']
+ sources:[['Orderlion · existing order management features','https://www.orderlion.com/en/faq'],['Aresyn · compare revised purchase orders','/tools/order-changes']],next:['Discuss a software pilot','/services/trade-workflow-software']
  }
 ];
