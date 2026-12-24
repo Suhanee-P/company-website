@@ -1,0 +1,77 @@
+---
+import {fieldExample,fieldScores} from '../lib/fieldQuality';
+const baseline=fieldScores(fieldExample)!;
+const questions=[['correct','Correct values'],['extra','Wrong or extra'],['missed','Missing values']] as const;
+---
+<section class="score" aria-labelledby="score-title">
+ <div class="eyebrow">Try the example</div>
+ <h3 id="score-title">How many dates did it find?</h3>
+ <p>Count a wrong date under both “Wrong or extra” and “Missing values” if the correct date was absent.</p>
+ <div class="stats" hidden>{questions.map(([id,label])=>
+   <label>{label}<input id={'count-'+id} type="number" min="0" max="999999" step="1" inputmode="numeric" required value={fieldExample[id]} autocomplete="off"/></label>
+ )}</div>
+ <div role="status" aria-atomic="true">
+  <div id="numbers">
+   {(['precision','recall'] as const).map((key,i)=><div class="metric">
+     <div class="between"><span>{i?'Recall':'Precision'}</span><strong id={key}>{baseline[key]}%</strong></div>
+     <progress aria-label={i?'Recall':'Precision'} max="100" value={baseline[key]}></progress>
+     <div class="small" id={key+'-description'}>{fieldExample.correct} correct out of {i?baseline.expected:baseline.predicted} {i?'expected dates':'predictions'}.</div>
+   </div>)}
+  </div>
+  <p class="small" id="score-error" hidden>Enter a whole number from 0 to 999,999 in each box.</p>
+ </div>
+ <button hidden class="link" type="button" id="restore-counters">Reset example</button>
+</section>
+<script>
+import {fieldExample,fieldScores} from '../lib/fieldQuality';
+const panel=document.querySelector<HTMLElement>('.score');
+if(panel){
+ const reset=panel.querySelector<HTMLButtonElement>('button')!;
+ const inputs=panel.querySelector<HTMLElement>('.stats')!;
+ const input=(name:string)=>panel.querySelector<HTMLInputElement>('#count-'+name)!;
+ const error=panel.querySelector<HTMLElement>('#score-error')!;
+ const box=panel.querySelector<HTMLElement>('#numbers')!;
+ function compute(){
+  const data={correct:input('correct').valueAsNumber,extra:input('extra').valueAsNumber,missed:input('missed').valueAsNumber};
+  const scores=fieldScores(data);
+  for(const field of inputs.querySelectorAll('input'))field.setAttribute('aria-invalid',String(!field.validity.valid));
+  box.hidden=!scores;
+  error.hidden=!!scores;
+  if(!scores)return;
+  for(const key of ['precision','recall'] as const){
+   const value=scores[key];
+   const precision=key==='precision';
+   const total=precision?scores.predicted:scores.expected;
+   const noun=precision?'predictions':'expected dates';
+   const title=box.querySelector<HTMLElement>('#'+key)!;
+   const visual=title.closest('.metric')!.querySelector('progress')!;
+   title.textContent=value===null?'—':value+'%';
+   visual.hidden=value===null;
+   visual.value=value??0;
+   box.querySelector<HTMLElement>('#'+key+'-description')!.textContent=total?
+    data.correct+' correct out of '+total+' '+(total===1?noun.slice(0,-1):noun)+'.':'No '+noun+' to measure.';
+  }
+ }
+ inputs.addEventListener('input',compute);
+ reset.addEventListener('click',()=>{
+  for(const [name,value] of Object.entries(fieldExample))input(name).value=String(value);
+  compute();
+ });
+ reset.hidden=inputs.hidden=false;
+ compute();
+}
+</script>
+<style>
+.score{margin-block:32px 36px;padding:clamp(20px,2.9vw,38px);background:var(--sage);border-radius:18px}
+.score .eyebrow{font-size:.72rem}.score h3{font-size:clamp(1.42rem,2vw,1.8rem)}
+.score p,.score .small{font-size:.96rem;line-height:1.53;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.stats label{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:.88rem}
+.stats input{margin:0;font-size:1.07rem;font-variant-numeric:tabular-nums}
+.stats input[aria-invalid=true]{border-color:var(--orange)}
+.metric{margin-top:21px}.metric progress{display:block;width:100%;height:11px;accent-color:var(--green);margin:5px 0}
+.metric+.metric progress{accent-color:#4f549d}
+.metric .small{margin:4px 0 0;color:#35483e;font-size:.89rem}.metric strong{font-variant-numeric:tabular-nums}
+#score-error{color:#893510}.score button{font-size:.94rem;margin-top:10px}
+@media(max-width:490px){.stats{grid-template-columns:1fr}.stats label{flex-direction:row;align-items:center}.stats input{max-width:114px}}
+</style>

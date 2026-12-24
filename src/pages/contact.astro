@@ -16,6 +16,7 @@ const greeting='Hello Aresyn, I would like to discuss a software or IT requireme
       <div><div class="tag">WhatsApp</div><a href={chatLink(greeting)}>{site.phoneDisplay}</a></div>
       <div><div class="tag">Based in</div><p>Gujarat, India · IST (UTC+5:30)</p></div>
     </div>
+    <a class="link indent" id="brief-link" href="/tools/software-brief">Build a software brief <Arrow/></a>
     <p class="small indent">For general enquiries, email <a href={'mailto:'+site.general}>{site.general}</a>.</p>
   </div>
   <div class="tool">
@@ -61,6 +62,9 @@ const preview=document.querySelector('pre')!;
 const status=document.querySelector<HTMLElement>('.status')!;
 function update(){
  const item=topic.selectedOptions[0].text;
+ const build=document.querySelector<HTMLAnchorElement>('#brief-link')!;
+ build.hidden=!topic.selectedOptions[0].dataset.hint&&topic.value!=='software';
+ build.href='/tools/software-brief'+(topic.selectedOptions[0].dataset.hint?'?topic='+topic.value:'');
  question.placeholder=topic.selectedOptions[0].dataset.hint||examples[topic.value]||examples.other;
  const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({buyers:'European buyer research',suppliers:'Indian supplier research',software:'a software or IT requirement',orders:'export sales software',documents:'an export document review'}[topic.value]||item)+'.',val('question'),val('times')?'Could you confirm whether one of these times works?\n'+val('times'):null].filter(Boolean).join('\n\n');
  preview.textContent=msg;status.textContent='';

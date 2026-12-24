@@ -34,10 +34,12 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     <div class="eyebrow">{tech?'What we build':'What we provide'}</div><h2>{view.heading}</h2>
     <ol class="offers">{view.includes.map(([label,copy],i)=><li><span class="num">0{i+1}</span><div><h3>{label}</h3><p>{copy}</p></div></li>)}</ol>
   </section>
-  <div class="pale"><section class="wrap section split" id="approach"><div><div class="eyebrow">Getting started</div><h2>What to bring</h2><p class="lead">{s.bring}</p></div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
+  <div class="pale"><section class="wrap section split" id="approach"><div><div class="eyebrow">Getting started</div><h2>What to bring</h2><p class="lead">{s.bring}</p>
+    {tech&&<a class="link indent" href={'/tools/software-brief?topic='+s.topic}>Prepare a software brief <Arrow/></a>}</div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
   <section class="wrap split section"><h2>What you receive</h2><div><p class="lead">{s.output}</p><p class="note">{s.limit}</p>
     {s.topic==='software'&&<div class="actions"><a class="btn" href="/tools/order-check">Check a sample order <Arrow/></a><a class="link" href="/tools/order-changes">Compare two versions <Arrow/></a><a class="link" href="/order-review-pilot.pdf">Order pilot (PDF) ↓</a></div>}
     {s.topic==='documents'&&<div class="actions"><a class="btn" href="/tools/lot-trace">Check a lot record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Trace a fictional cotton lot (PDF) ↓</a></div>}
+    {tech&&<div class="actions"><a class="link" href={s.topic==='ai'?'/guides/test-ai-document-extraction':s.topic==='integrations'||s.topic==='web'?'/guides/custom-software-vs-saas':'/guides/how-to-write-a-software-project-brief'}>{s.topic==='ai'?'Check extraction results':s.topic==='integrations'||s.topic==='web'?'Compare software options':'How to write a brief'} <Arrow/></a></div>}
     <a class="link indent" href={family.href}>All {tech?'software and IT':'trade'} services <Arrow/></a></div></section>
   {tech&&<aside class="wrap related"><h3>Related capabilities</h3>{related.map(other=><a class="link" href={'/services/'+other.slug}>{other.short} <Arrow diagonal/></a>)}</aside>}
   <Cta topic={topic} heading={tech?'Talk to the team building your software':'Discuss your trade enquiry'} body="Share the question you want to answer and when you need a decision."/>

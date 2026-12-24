@@ -13,8 +13,24 @@ const tools=[
  ['lot-trace','Trace a production lot','Follow one lot between facilities, compare handover quantities and export a list of missing records for a reviewer.']
 ];
 ---
-<Base path="/tools" title="Tools for textile exporters and importers | Aresyn Trade" description="Compare EU import markets, check shrinkage, build a brief, track samples, check orders and trace a production lot in your browser. No account or document upload needed." pageType="CollectionPage">
- <Intro label="Trade tools" title="From a market idea to a checked order" intro="Use these tools in your browser. You choose which details to share and which to keep on your device."/>
+<Base path="/tools" title="Software planning and India–EU trade tools | Aresyn" description="Build a software brief, compare import markets, check purchase orders and track samples. Use examples and save results in your browser without an account." pageType="CollectionPage">
+ <Intro label="Tools" title="Tools for software and trade" intro="Start with a worked example, change the details and keep a copy for your team. These tools run in your browser."/>
+ <section class="wrap feature">
+  <div>
+   <div class="eyebrow">Software and IT</div><h2>Write a software brief</h2>
+   <p>Pick a task and define a test. Start with an order that changes twice, a dashboard total you need to check or an app that has to work offline.</p>
+   <a class="btn" href="/tools/software-brief">Build a brief <Arrow/></a>
+  </div>
+  <div class="paper" aria-label="An example of a mobile app brief">
+    <span>Example · Mobile app</span>
+    <h3>Receive cartons offline</h3>
+    <dl><div><dt>Task</dt><dd>Scan a carton at the loading bay.</dd></div>
+    <div><dt>Setup</dt><dd>Android phone and stock register</dd></div>
+    <div><dt>Test</dt><dd>Scan three labels. Reconnect and check for exactly three entries.</dd></div></dl>
+    <a class="link" href="/tools/software-brief?topic=mobile">Try this example <Arrow/></a>
+  </div>
+ </section>
+ <section class="wrap tools-intro"><div class="eyebrow">Aresyn Trade</div><h2>Trade and export tools</h2></section>
  <div class="cards wrap three library">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><div class="shelf"><span class="tag">0{i+1}</span><ToolArt type={slug}/></div><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
  <aside class="wrap revision"><div><div class="eyebrow">When a buyer revises an order</div><h2>Same order number, different instructions?</h2><p>A buyer requests 16 more towels two days earlier. Find the changed lines and draft the questions your team needs to ask.</p><a class="link" href="/tools/order-changes">Compare revisions <Arrow/></a></div>
   <div class="delta"><span>Earlier order</span><strong>96 pieces <small>3 March</small></strong><span>New request</span><strong>112 pieces <small>1 March</small></strong></div></aside>
@@ -23,6 +39,13 @@ const tools=[
 </Base>
 
 <style>
+.feature{display:grid;grid-template-columns:1fr minmax(310px,.91fr);align-items:center;gap:32px 7%;padding:clamp(24px,4vw,54px);border-radius:var(--r);background:var(--sage)}
+.feature h2,.tools-intro h2{font-size:clamp(1.9rem,3.45vw,3.25rem)}.feature p{margin:16px 0 24px}
+.paper{background:white;border-radius:5px;border-top:5px solid var(--green);box-shadow:0 9px 28px -16px #20332155;padding:clamp(18px,2.4vw,33px);min-width:0}
+.paper>span{color:var(--green);font-size:.85rem;font-weight:600}.paper h3{margin:8px 0 13px}
+.paper dl,.paper dd{margin:0}.paper dl>div{display:grid;grid-template-columns:60px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:.96rem}.paper dt{font-weight:600}.paper .link{margin-top:8px;font-size:.95rem}
+.tools-intro{margin-block:var(--space) 30px}
+@media(max-width:810px){.feature{grid-template-columns:1fr}}@media(max-width:420px){.paper dl>div{grid-template-columns:1fr;gap:3px}}
 .revision{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:22px 8%;background:var(--sage);border-radius:var(--r);padding:clamp(24px,4vw,54px);margin-top:25px}
 .revision h2{font-size:clamp(1.7rem,3vw,2.8rem)}
 .revision p{margin:15px 0}

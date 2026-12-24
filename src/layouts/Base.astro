@@ -11,6 +11,7 @@ interface Props {
   title: string;                 // <title>, keep under ~60 chars
   description: string;           // meta description
   path: string;                  // canonical path, e.g. '/industries/real-estate'
+  tradePage?: boolean;
   ogImage?: string;              // absolute or site-relative
   ogType?: 'website' | 'article';
   schema?: unknown[];            // extra JSON-LD nodes (org + website are always included)
@@ -21,7 +22,7 @@ interface Props {
 }
 const { title, description, path, ogImage, ogType = 'website', schema = [], pageType, noindex = false, publishedTime, modifiedTime } = Astro.props;
 const canonical = abs(path);
-const trade = /^\/(?:trade|research)(?:\/|$)/.test(path) || /^\/services\/(?:india-sourcing|eu-buyer-research|export-document-readiness)$/.test(path) || /^\/tools\/(?:markets|tracker|sheet-size|lot-trace|brief)$/.test(path) || path.startsWith('/guides/') && path!=='/guides/when-to-automate-order-entry';
+const trade = Astro.props.tradePage ?? (/^\/(?:trade|research)(?:\/|$)/.test(path) || /^\/services\/(?:india-sourcing|eu-buyer-research|export-document-readiness)$/.test(path) || /^\/tools\/(?:markets|tracker|sheet-size|lot-trace|brief)$/.test(path));
 const og=ogImage ? (ogImage.startsWith('http') ? ogImage : abs(ogImage)) : abs(trade?'/trade-card.jpg':'/aresyn-card.jpg');
 const alt=trade?'India–EU buyer research and sourcing from Aresyn Trade':'Aresyn Technologies builds software and provides IT services in India and the EU';
 const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: title, description, path }), ...schema);

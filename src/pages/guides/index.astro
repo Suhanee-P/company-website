@@ -5,12 +5,23 @@ import Arrow from '../../components/Arrow.astro';
 import ToolArt from '../../components/ToolArt.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
+const sections=[
+ {label:'Software and IT',items:guides.filter(g=>g.screen)},
+ {label:'India–EU trade',items:guides.filter(g=>!g.screen)}
+];
 const art:Record<string,string>={'Trade fairs':'tracker','Buyer research':'markets','Document preparation':'lot-trace','Published opportunity':'sheet-size','India sourcing':'brief','Operations software':'order-check'};
 ---
-<Base title="India–EU export and sourcing guides | Aresyn Trade" description="Practical field guides for Indian exporters and European buyers on finding accounts, planning trade fairs, checking origin evidence and managing enquiries." path="/guides" pageType="CollectionPage">
-<Intro label="Field guides" title="Questions to settle before you ship" intro="Choose a question, check off the steps you’ve covered and save a copy for your team."/>
-<div class="wrap cards">{guides.map(g=><a class="card" href={'/guides/'+g.slug}><div class="guide-top"><span class="tag">{g.category}</span><ToolArt type={art[g.category]}/></div><h2>{g.title}</h2><p>{g.intro}</p><span class="link">Open guide and checklist <Arrow/></span></a>)}</div>
-<Cta/>
+<Base title="Software and India–EU trade guides | Aresyn Technologies" description="Use worked examples and checklists to define software, test AI extraction and plan an integration, or prepare for buyer research and sourcing between India and the EU." path="/guides" pageType="CollectionPage">
+<Intro label="Field guides" title="Guides for software and trade" intro="Choose a question, work through an example and save a checklist for your team."/>
+{sections.map(group=><section class="wrap guide-group">
+ <h2>{group.label}</h2>
+ <div class="cards">{group.items.map(g=><a class="card" href={'/guides/'+g.slug}>
+  <div class="guide-top"><span class="tag">{g.category}</span>
+   {g.screen?<img data-illustration={g.screen} width="840" height="600" loading="lazy" src={'/screens/'+g.screen+'-1.svg'} alt=""/>:<ToolArt type={art[g.category]}/>}
+  </div>
+  <h3>{g.title}</h3><p>{g.intro}</p><span class="link">Open guide and checklist <Arrow/></span>
+ </a>)}</div></section>)}
+<Cta topic="software" heading="What would you like to try?" body="Bring us one task or decision that needs a clearer process."/>
 </Base>
 
-<style>.guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px;width:100%}.guide-top :global(svg){width:min(30%,116px)}</style>
+<style>.guide-group+.guide-group{margin-top:var(--space)}.guide-group h2{margin-bottom:28px}.card h3{font-size:clamp(1.58rem,2.3vw,2rem)}.card p{margin-top:14px}.guide-top img{width:min(40%,164px);border:1px solid var(--line);border-radius:5px}.guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px;width:100%}.guide-top :global(svg){width:min(30%,116px)}</style>

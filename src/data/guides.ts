@@ -1,8 +1,53 @@
 import {advisor,cbi,een,fair} from './profiles';
 import {wits} from './markets';
 
-export type Guide={slug:string;category:string;title:string;meta:string;intro:string;sections:string[][];checklist:string[];sources:string[][];next:string[];topic:string};
+export type Guide={slug:string;category:string;title:string;meta:string;intro:string;sections:string[][];checklist:string[];sources:string[][];next:string[];topic:string;screen?:string};
 export const guides:Guide[]=[
+ {
+ slug:'test-ai-document-extraction',category:'AI automation',topic:'ai',screen:'ai',
+ title:'How to test AI document extraction',
+ meta:'Test AI document extraction on real tasks | Aresyn',
+ intro:'An order says 6 March. The covering email asks for 4 March. A useful test checks whether the software reads both dates and asks the right person to decide.',
+ sections:[
+ ['Write the answer key first','Choose a small set of authorised, redacted orders covering the layouts, languages and scans your team receives. Keep some documents aside until the final check. Ask two people to mark the correct values independently and resolve disagreements.','Decide what a delivery date means. In this example the order date stays at 6 March, the request for 4 March goes into a separate field and dispatch waits for a decision. Record the source page or email for each answer.'],
+ ['Measure a single field at a time','Imagine 20 orders with a known delivery date. The reader returns 19 dates. Eighteen match the answer key, one is wrong and one order has no answer. Of its 19 predictions, 18 are correct. That gives 94.7% precision. Of the 20 dates it needed to find, 18 are correct. That gives 90% recall.','The wrong prediction counts twice in different ways. It adds a wrong value and leaves a correct value missing. Count the unanswered order as another miss. Try the numbers below. These figures are fictional.'],
+ ['Ask what could pass unnoticed','Separate incorrect answers that reached the next system from cases a reviewer caught. Check quantities, item codes and dates independently. A good order number cannot compensate for an incorrect carton count.','Test a missing attachment, a repeated line and two dates with conflicting labels. When a field is uncertain, the reviewer should see the relevant part of the source and be able to leave the work on hold.'],
+ ['Decide what to release','Run the same work manually and with the proposed tool. Compare review time and corrections. Decide which fields need a person every time, which can use exact checks and what would cause the team to stop the import. Repeat the exercise after changes to templates or extraction rules.']
+ ],
+ checklist:['A reviewer has agreed on the meaning of each field','A separate set of examples is ready for the final test','Correct, incorrect and missing values are counted per field','Conflicts stop the update until someone decides','The team can compare review time with today’s process'],
+ sources:[['Google Cloud · Evaluate Document AI predictions','https://docs.cloud.google.com/document-ai/docs/evaluate'],['Microsoft Learn · Content Understanding best practices','https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices']],
+ next:['Describe a document workflow','/tools/software-brief?topic=ai']
+ },
+ {
+ slug:'how-to-write-a-software-project-brief',category:'Software planning',topic:'software',screen:'mobile',
+ title:'How to write a software project brief',
+ meta:'Software project brief with an example | Aresyn',
+ intro:'Start with one person doing one job. Name the tools they use, the outcome they need and a test that would convince them it works.',
+ sections:[
+ ['Give the engineer a starting point','“Build an inventory app” leaves most of the decisions open. Try this instead. A receiving clerk unloads cartons in a warehouse with patchy mobile coverage. They write down carton IDs and type them into a stock register later. A second clerk sometimes enters the same carton.','Include who can approve a change and which parts of the current process must stay. A short description of a typical shift helps an engineer understand where the time goes.'],
+ ['Name the systems that have to agree','The clerk uses an Android phone. The warehouse system owns the stock count. A receipt has a reference, a site and a carton ID. The phone needs to show which entries have reached the register and which are still waiting.','List any existing export or connection the team controls. Keep passwords, customer records and live system access out of the brief. An invented row with the right columns is enough to start.'],
+ ['Describe one test and one failure','Scan three cartons without a connection. Close and reopen the app. Restore the connection and check that all three reach the same receipt exactly once. Send the last scan again. The stock count must stay at three.','Ask what happens if two clerks scan the same carton on different receipts. The warehouse lead may need to resolve that conflict. Record it as an open question instead of silently choosing a rule.'],
+ ['Decide what belongs in the first release','For this example, one receiving site, one device type and a test register are enough to learn whether the approach works. Put transfers and dispatch on a later list. Agree who will try it, which records they will compare and when you will decide whether to extend it.']
+ ],
+ checklist:['A named role and a specific task','The existing device, system and record owner','A success test with a measurable outcome','One failure case and a person who can resolve it','The first release and a review date'],
+ sources:[['GOV.UK Service Manual · Writing user stories','https://www.gov.uk/service-manual/agile-delivery/writing-user-stories'],['Amazon Builders’ Library · Making retries safe','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
+ next:['Write your brief','/tools/software-brief?topic=mobile']
+ },
+ {
+ slug:'custom-software-vs-saas',category:'Choosing software',topic:'software',screen:'integrations',
+ title:'Custom software or SaaS for your team?',
+ meta:'Custom software vs SaaS for business workflows | Aresyn',
+ intro:'Try the same difficult task in your current system, a ready-made product and a small custom solution. The point at which each one needs a workaround often settles the decision.',
+ sections:[
+ ['Start with a task worth improving','Suppose a buyer changes a confirmed order from 96 pieces to 112. The shop sees the change. The warehouse still has 96 on its pick list. Can a supervisor review the extra 16 pieces and leave a record of the decision?','Write down how often it happens, who has to stop work and what must remain unchanged. Test one normal case and one exception with invented data.'],
+ ['When a ready-made product fits','SaaS is software a provider runs for you. Try the built-in settings and permissions with someone who actually does the work. If they can handle the ordinary change, find the history and resolve the exception without extra spreadsheets, the existing product may be sufficient.','Ask how you can export records, remove access for a former user and check a change after an update. Give the team a task to complete during the demonstration.'],
+ ['When to connect two systems','The shop and warehouse may both work well. If a changed quantity gets lost between them, check whether an existing connector handles amendments. Test what happens when the shop retries the same update. The final quantity must still be 112.','If the connector cannot handle the exception, a small integration can send just those cases to a supervisor. Agree which system owns the accepted quantity before enabling writes.'],
+ ['When a custom application makes sense','An unusual approval path, a field workflow that must run offline or a specialist calculation may justify dedicated software. Ask for a small working test of the hardest part first. Confirm who will maintain it, where records live and how your team can take over.','Compare the options against the same tests. Record each pass, each manual step and each unresolved risk. If every option struggles with the same decision, settle the operating rule with the team before commissioning more work.']
+ ],
+ checklist:['One normal task and one awkward exception','The current tool tested with its built-in options','An existing connector tested against a repeated change','Data exports, permissions and support checked','A person responsible for approving and maintaining the choice'],
+ sources:[['GOV.UK · Define your purchasing strategy','https://www.gov.uk/guidance/define-your-purchasing-strategy'],['GOV.UK Service Standard · Choose the right tools and technology','https://www.gov.uk/service-manual/service-standard/point-11-choose-the-right-tools-and-technology'],['Amazon Builders’ Library · Safe retries','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
+ next:['Set out a test for your systems','/tools/software-brief?topic=integrations']
+ },
  {
  slug:'heimtextil-frankfurt-follow-up',category:'Trade fairs',topic:'buyers',
  title:'A sample follow-up plan for Heimtextil Frankfurt 2027',
@@ -74,7 +119,7 @@ export const guides:Guide[]=[
  sources:[['CBI · importers, wholesalers and agents',cbi],['QIMA · independent product inspections','https://www.qima.com/consumer-products/product-inspections']],next:['Prepare a supplier brief','/tools/brief?goal=suppliers']
  },
  {
- slug:'when-to-automate-order-entry',category:'Operations software',topic:'software',
+ slug:'when-to-automate-order-entry',category:'Operations software',topic:'orders',screen:'orders',
  title:'When is emailed order entry worth automating?',
  meta:'Testing purchase order automation for wholesalers | Aresyn',
  intro:'Measure handling time and critical mistakes on real work before building an integration. A small trial should make it easy for an operator to say exactly where the system fails.',

@@ -14,7 +14,7 @@ test('guides expose their complete checklist, reset, save and dedicated project 
   const count=html.match(/type="checkbox"/g)?.length||0;
   assert.ok(count>=3&&html.includes('>0/'+count+'</text>'));
   for(const id of ['save-field','reset-field','field-state']) assert.ok(html.includes('id="'+id+'"'));
-  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents)"/);
+  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents|ai)"/);
  }
  assert.ok(page('guides/when-to-automate-order-entry').includes('Where do orders get stuck?'));
  for(const slug of ['guides/india-supplier-rfq','services/india-sourcing'])
@@ -25,7 +25,7 @@ test('the tools and guide cards have illustrations and all sample decisions work
  for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);
-  assert.ok(illustrations.every(d=>types.includes(d)));
+  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders'].includes(d)));
   if(slug==='tools') assert.deepEqual(illustrations.sort(),types.toSorted());
  }
  const research=page('research');
@@ -36,4 +36,27 @@ test('the tools and guide cards have illustrations and all sample decisions work
  }
  assert.equal((research.match(/data-step=/g)||[]).length,profiles.length);
  assert.doesNotMatch(research,/<article[^>]*hidden/);
+});
+
+import {fieldScores,fieldExample} from '../src/lib/fieldQuality.ts';
+
+test('field-level precision and recall separate missing and incorrect answers',()=>{
+ assert.deepEqual(fieldScores(fieldExample),{predicted:19,expected:20,precision:94.7,recall:90});
+ assert.deepEqual(fieldScores({correct:0,extra:0,missed:0}),{predicted:0,expected:0,precision:null,recall:null});
+ assert.deepEqual(fieldScores({correct:0,extra:0,missed:5}),{predicted:0,expected:5,precision:null,recall:0});
+ assert.deepEqual(fieldScores({correct:0,extra:3,missed:0}),{predicted:3,expected:0,precision:0,recall:null});
+ for(const n of [-2,.25,Number.NaN,Infinity,1_000_000,undefined])assert.equal(fieldScores({...fieldExample,extra:n}),null);
+});
+test('software guides have correct article, service or tool route, sharing image and no redirect',()=>{
+ const redirects=readFileSync('dist/_redirects','utf8');
+ for(const [slug,topic] of [['test-ai-document-extraction','ai'],['how-to-write-a-software-project-brief','mobile'],['custom-software-vs-saas','integrations']]){
+  const html=page('guides/'+slug);
+  assert.ok(html.includes('href="/tools/software-brief?topic='+topic+'"'));
+  assert.ok(html.includes('"@type":"TechArticle"'));
+  assert.ok(html.includes('property="og:image" content="https://aresyntechnologies.com/aresyn-card.jpg"'));
+  assert.ok(!redirects.includes('/guides/'+slug+' '));
+  assert.ok(page('guides').includes('href="/guides/'+slug+'"'));
+  if(topic==='ai')assert.ok(html.includes('94.7%')&&html.includes('90%')&&html.includes('id="count-correct"'));
+ }
+ assert.ok(page('guides/india-supplier-rfq').includes('property="og:image" content="https://aresyntechnologies.com/trade-card.jpg"'));
 });

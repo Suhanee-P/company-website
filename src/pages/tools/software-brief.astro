@@ -1,0 +1,229 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import {technology} from '../../data/technology';
+import {parts,scenarios} from '../../lib/softwareBrief';
+import {abs,ORG_ID,breadcrumb} from '../../lib/seo';
+import {site} from '../../data/site';
+
+const path='/tools/software-brief';
+const app={
+ '@type':'WebApplication',name:'Aresyn software brief builder',url:abs(path),
+ applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
+ provider:{'@id':ORG_ID},featureList:['See a fictional example for each service','Define a test for a software change','Save, copy or share a project brief']
+};
+const first=technology[0];
+---
+<Base path={path} title="Software project brief builder | Aresyn Technologies" description="Write a short software project brief. Describe a task, the tools you use and how you will test the result. Try six examples and save a text copy in your browser." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Software brief',href:path}])]}>
+ <header class="wrap intro-brief">
+  <div>
+   <div class="eyebrow">Software and IT · Planning tool</div>
+   <h1>Write a <em>software brief</em></h1>
+   <p class="lead">Describe one task, the tools your team uses and a result you could test. Save a copy for yourself or discuss it with an engineer.</p>
+  </div>
+  <p class="small">Your draft stays in this tab until you save or share it. Leave out names, passwords and private records. <a href="/privacy">Privacy details</a></p>
+ </header>
+ <noscript><section class="wrap fallback tool"><h2>Use these five prompts</h2>
+  <ol>{parts.map(([,q])=><li>{q}</li>)}</ol>
+  <p>Enable JavaScript for the live preview and export, or send your own summary to <a href={'mailto:'+site.email}>{site.email}</a>.</p>
+ </section></noscript>
+ <section class="wrap brief" id="brief" hidden>
+   <div class="inputs">
+    <label for="area">What do you want to work on?</label>
+    <select id="area" autocomplete="off">{technology.map(s=><option value={s.topic} data-page={'/services/'+s.slug}>{s.short}</option>)}</select>
+    <div class="example">
+      <a id="view-sample" href={'/services/'+first.slug} target="_blank" rel="noopener"><img id="product" width="840" height="600" alt={'Illustrative '+first.short+' screen'} src={'/screens/'+first.topic+'-1.svg'}/></a>
+      <div>
+       <div class="tag">Fictional example</div>
+       <p id="case">{scenarios.ai.task}</p>
+       <button class="link" type="button" id="sample" aria-pressed="false">See completed example <Arrow/></button>
+      </div>
+    </div>
+    <div class="between draft-heading"><h2 id="edit-title">Your answers</h2><span id="progress" role="status">0 of 3 essentials</span></div>
+    <div id="fields">{parts.map(([id,q,len],i)=><div>
+     <label for={'field-'+id}>{q} {i>=3&&<small>(optional)</small>}</label>
+     <textarea id={'field-'+id} rows={len>160?3:2} maxlength={len} placeholder={scenarios.ai[id]} required={i<3} autocomplete="off"></textarea>
+    </div>)}</div>
+    <div id="edit-actions" class="between">
+     <a class="btn sm" href="#preview">Review brief <Arrow/></a>
+     <button id="reset" class="link" type="button" disabled>Clear answers</button>
+    </div>
+    <div id="confirm-clear" hidden><p>Clear this brief? Other service drafts will stay in this tab.</p><div class="actions"><button type="button" id="keep" class="btn sm light">Keep editing</button><button type="button" id="clear" class="link">Yes, clear this brief</button></div></div>
+   </div>
+   <div class="result">
+    <article id="preview" tabindex="-1" aria-labelledby="preview-title">
+     <div class="between doc-label"><span class="tag" id="draft-mode">Your draft</span><span aria-hidden="true">ARESYN<span>.</span></span></div>
+     <h2 id="preview-title">{first.short}</h2>
+     <dl>{parts.map(([id,,,label],i)=><div id={'line-'+id}><dt>{label}</dt><dd class="empty">{i<3?'Still to decide':'Optional'}</dd></div>)}</dl>
+     <p id="guidance" class="small">Start with the first three questions.</p>
+     <div class="actions doc-actions">
+      <button class="btn sm light" type="button" id="copy" disabled>Copy brief</button>
+      <button class="link" type="button" id="download" disabled>Save text file ↓</button>
+      <button class="btn sm green" type="button" id="back" hidden>Return to my draft</button>
+     </div>
+     <label hidden id="manual">Select and copy this text<textarea readonly rows="7" id="copy-text"></textarea></label>
+     <div class="status" id="notice" role="status"></div>
+    </article>
+    <section class="share" id="share" hidden>
+     <h3>Discuss your brief</h3>
+     <details><summary>Preview the message</summary><pre id="message"></pre></details>
+     <p class="small" id="app-note">The selected app will receive your draft. Check the text before you send it.</p>
+     <div class="actions" id="send">
+      <a class="btn green sm" id="email">Open email <Arrow diagonal/></a>
+      <a class="btn light sm" id="chat" target="_blank" rel="noopener noreferrer">WhatsApp <Arrow diagonal/></a>
+     </div>
+     <div id="long" hidden>
+      <button class="link" type="button" id="copy-message">Copy full message</button>
+      <p class="small">Paste it into an email to <a href={'mailto:'+site.email}>{site.email}</a> or a <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp chat</a>.</p>
+     </div>
+    </section>
+    <a class="link" href={'/services/'+first.slug} id="details-link">Explore {first.short} <Arrow/></a>
+   </div>
+ </section>
+ <aside class="wrap path-link"><a class="link" href="/guides/how-to-write-a-software-project-brief">How to write a brief <Arrow/></a><a class="link" href="/tools">All tools <Arrow/></a><a class="link" href="/contact">Start with a short question <Arrow diagonal/></a></aside>
+</Base>
+<script>
+import {parts,scenarios,readTopic,makeBrief,fitsLink,type BriefInput,type Topic} from '../../lib/softwareBrief';
+import {download} from '../../lib/files';
+import {emailLink,chatLink} from '../../data/site';
+const byId=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+const button=(id:string)=>byId<HTMLButtonElement>(id);
+const anchor=(id:string)=>byId<HTMLAnchorElement>(id);
+const area=byId<HTMLSelectElement>('area');
+const notice=byId('notice');
+const inputs=parts.map(([key])=>({key,field:byId<HTMLTextAreaElement>('field-'+key)}));
+const memory=new Map<Topic,Partial<BriefInput>>();
+let topic=readTopic(new URLSearchParams(location.search).get('topic'));
+let example=false;
+const title=()=>area.selectedOptions[0].textContent!.trim();
+const values=()=>Object.fromEntries(inputs.map(({key,field})=>[key,field.value])) as BriefInput;
+const draft=()=>makeBrief(title(),values(),example);
+
+function show(){
+ const saved=memory.get(topic)??{};
+ const sample=scenarios[topic];
+ const href=area.selectedOptions[0].dataset.page!;
+ const img=byId<HTMLImageElement>('product');
+ img.src='/screens/'+topic+'-1.svg';
+ img.alt='View '+title()+' sample screens in a new tab';
+ anchor('view-sample').href=anchor('details-link').href=href;
+ anchor('details-link').firstChild!.textContent='Explore '+title()+' ';
+ byId('case').textContent=sample.task;
+ button('sample').setAttribute('aria-pressed',String(example));
+ button('sample').firstChild!.textContent=example?'Return to my draft ':'See completed example ';
+ byId('edit-title').textContent=example?'Example answers':'Your answers';
+ byId('draft-mode').textContent=example?'Fictional example':'Your draft';
+ byId('preview-title').textContent=title();
+ byId('preview').classList.toggle('demo',example);
+ for(const {key,field} of inputs){
+  field.placeholder=sample[key];
+  field.readOnly=example;
+  field.value=example?sample[key]:(saved[key]??'');
+ }
+ byId('edit-actions').hidden=example;
+ button('back').hidden=!example;
+ byId('confirm-clear').hidden=true;
+ update();
+}
+function update(){
+ const d=draft();
+ byId('manual').hidden=true;
+ byId<HTMLTextAreaElement>('copy-text').value='';
+ notice.textContent='';
+ byId('progress').textContent=example?'Read only':(3-d.missing.length)+' of 3 essentials';
+ for(const {id,value} of d.values){
+  const data=byId('line-'+id).querySelector('dd')!;
+  data.textContent=value||(d.missing.includes(id)?'Still to decide':'Optional');
+  data.classList.toggle('empty',!value);
+ }
+ button('reset').disabled=example||!inputs.some(({field})=>field.value.length);
+ button('download').disabled=button('copy').disabled=!d.count;
+ byId('guidance').textContent=example?'The example is separate from your draft. Switch back to edit your own answers.':d.ready?
+ 'Ready to review. Remove any private details before sharing.':'Add the task, current setup and success test to prepare a message. You can save a partial draft.';
+ const email=emailLink(d.subject,d.message),chat=chatLink(d.message);
+ const short=fitsLink(email)&&fitsLink(chat);
+ byId('share').hidden=!d.ready;
+ byId('message').textContent=d.ready?d.message:'';
+ byId('send').hidden=!short;
+ byId('long').hidden=short;
+ byId('app-note').textContent=short?'The selected app will receive your draft. Check the text before you send it.':'Your draft may be too long for a prefilled link. Copy the complete message to keep every line.';
+ for(const [a,href] of [[anchor('email'),email],[anchor('chat'),chat]] as const){
+   if(d.ready&&short)a.href=href;
+   else a.removeAttribute('href');
+ }
+}
+function jump(id:string){
+ const target=byId(id);
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start'});
+}
+function switchMode(){
+ example=!example;show();
+ if(example)jump('preview');else jump('field-task');
+}
+async function copyText(text:string){
+ try{
+  await navigator.clipboard.writeText(text);
+  notice.textContent='Copied to clipboard.';
+ }catch{
+  byId('manual').hidden=false;
+  const plain=byId<HTMLTextAreaElement>('copy-text');
+  plain.value=text;plain.focus();plain.select();
+  notice.textContent='Select the text and use Copy on this device.';
+ }
+}
+area.value=topic;
+area.addEventListener('change',()=>{topic=readTopic(area.value);example=false;show()});
+byId('fields').addEventListener('input',()=>{
+ if(example)return;
+ memory.set(topic,values());
+ byId('confirm-clear').hidden=true;
+ update();
+});
+button('sample').addEventListener('click',switchMode);
+button('back').addEventListener('click',switchMode);
+button('reset').addEventListener('click',()=>{byId('confirm-clear').hidden=false;button('keep').focus()});
+button('keep').addEventListener('click',()=>{byId('confirm-clear').hidden=true;button('reset').focus()});
+button('clear').addEventListener('click',()=>{memory.delete(topic);show();jump('field-task')});
+button('download').addEventListener('click',()=>{
+ download('software-brief-'+topic+(example?'-example':'')+'.txt',draft().body+'\n');
+ notice.textContent='Text file prepared for download.';
+});
+button('copy').addEventListener('click',()=>copyText(draft().body));
+button('copy-message').addEventListener('click',()=>{if(draft().ready)copyText(draft().message)});
+show();
+byId('brief').hidden=false;
+</script>
+<style>
+.intro-brief{display:grid;grid-template-columns:1.48fr .9fr;gap:7%;align-items:end;padding:clamp(46px,5.6vw,80px) 0 43px}
+.intro-brief .lead{margin-top:18px;max-width:52ch}.intro-brief .small{max-width:42ch}
+.intro-brief h1{font-size:clamp(2.65rem,4.8vw,4.4rem)}
+.brief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.96fr);align-items:start;gap:clamp(34px,6vw,96px);padding-top:32px;border-top:1px solid var(--line)}
+.inputs,.result{min-width:0}
+#area{margin-top:9px;font-size:1.1rem;font-weight:570}
+.example{display:grid;grid-template-columns:minmax(125px,35%) 1fr;background:var(--sage);padding:15px 18px;gap:17px;align-items:center;border-radius:16px;margin-block:18px 32px}
+.example img{border-radius:6px;box-shadow:0 2px 8px #0a29171a}
+.example p{margin-block:5px 2px;font-size:.95rem;line-height:1.4}
+.example .link{font-size:.91rem;min-height:38px;text-align:left}
+.draft-heading{margin-bottom:22px;gap:9px}.brief h2{font-size:clamp(1.6rem,2.5vw,2.2rem)}
+#progress{font-size:.86rem;color:var(--green);font-weight:600}
+#fields{display:grid;gap:19px}textarea{min-height:74px;font-size:1rem}textarea:read-only{background:#eaece4}
+#confirm-clear{margin-top:18px;padding:20px;border-radius:15px;background:#f6e7de}
+#edit-actions{margin-top:18px}button:disabled{opacity:.48;cursor:default}
+#preview{border:1px solid var(--line);background:white;box-shadow:0 10px 32px -18px #18342235;padding:clamp(20px,3.4vw,42px);border-radius:5px;border-top:5px solid var(--green);scroll-margin-top:18px}
+#preview.demo{border-top-color:var(--orange)}#preview h2{overflow-wrap:anywhere}
+.doc-label{margin-bottom:24px;gap:12px}.doc-label>span+span{font-weight:800;letter-spacing:-.04em}.doc-label span span{color:var(--orange)}
+dl{margin:25px 0 21px}dl>div{padding:12px 0 14px;border-top:1px solid var(--line)}
+dt{font-size:.88rem;font-weight:620}dd{font-size:1rem;margin:6px 0 0;color:#36403b;line-height:1.49;white-space:pre-wrap;overflow-wrap:anywhere}
+dd.empty{color:#626f69;font-style:italic;font-size:.95rem}
+.brief .actions{gap:13px 20px;margin-top:18px}.status:not(:empty),#manual,.share p{margin-top:15px}
+.share{background:var(--sage);padding:clamp(21px,2.6vw,34px);margin-top:23px;border-radius:18px}
+.share details{margin-top:12px}summary{font-size:1rem}.share pre{margin:12px 0;font-size:.94rem;white-space:pre-wrap}
+#long a,.share p,.fallback p{overflow-wrap:anywhere}
+#details-link{margin-top:20px}#field-task{scroll-margin-top:75px}
+.path-link{margin-top:44px;display:flex;flex-wrap:wrap;gap:9px 30px}.fallback ol{margin-block:18px}
+@media(min-width:901px) and (min-height:790px){.result{position:sticky;top:14px}}
+@media(max-width:900px){.intro-brief,.brief{grid-template-columns:1fr;gap:20px}.intro-brief{padding:34px 0 24px}.intro-brief .lead{margin-top:14px;font-size:1.06rem}.intro-brief .small{max-width:56ch}.brief{gap:32px}}
+@media(max-width:495px){.example{grid-template-columns:minmax(92px,35%) 1fr;gap:11px;padding:12px}.example img{width:100%;margin:auto}.example p{font-size:.89rem}.example .tag{font-size:.68rem}.example .link{font-size:.86rem}.example .link{min-height:43px}.inputs h2{font-size:1.58rem}}
+@media print{.inputs,.intro-brief,.share,.path-link,#details-link,.status{display:none}.brief{display:block;border:0}.result{position:static}#preview{box-shadow:none}}
+</style>
