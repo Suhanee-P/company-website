@@ -23,7 +23,7 @@ const details={
 };
 const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
 ---
-<Base title={s.meta} description={s.summary} path={path} schema={[details,breadcrumb([{name:'Home',href:'/'},family,{name:s.short,href:path}])]}>
+<Base title={s.meta} description={s.summary} path={path} ogImage={'/previews/'+s.slug+'.jpg'} ogAlt={s.short+' · '+view.labels[0]+'. '+view.captions[0]+' Fictional example from Aresyn.'} schema={[details,breadcrumb([{name:'Home',href:'/'},family,{name:s.short,href:path}])]}>
   <section class="wrap service-head"><div class="copy"><div class="eyebrow">{tech?'In-house · '+s.short:'Aresyn Trade · '+s.short}</div>
     <h1>{s.title}</h1><p class="lead">{s.intro}</p>
     <div class="actions"><a class="btn" href={'/contact?topic='+topic}>{tech?s.example[0]:'Discuss this service'} <Arrow diagonal/></a>

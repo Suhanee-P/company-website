@@ -38,6 +38,10 @@ The English and German Field notes prototype at `/tools/field-notes` accepts loc
 The site stores no lead database. Email and WhatsApp links open editable messages. Only a user-sent message reaches the company. The sample tracker uses browser local storage and exports CSV. The historical email API is retired. No mail credentials, account notes, private customer records or commercial terms belong in this repository.
 
 
+## Service link previews
+
+The static image route in `src/pages/previews/[slug].jpg.ts` generates one 1200 × 630 JPEG for each service at build time. It uses the same first screen as the page. Adjust the short summary in that file if a use case changes. Keep the fictional example label. Verify that the product screenshot and headline fit in the compressed JPEG, then confirm the Open Graph and Twitter image URLs on the canonical service page.
+
 ## Sample journey and map
 
 The interactive sample at `/trade#sample-journey` uses the same measurement example as the sheet tool. Its sample decisions are illustrative. Country shares come from the market data module. The market map buttons select a country and product, and the brief uses those two public codes only. Confirm the selection and the source link after a market data update. The sample story never transmits a message.
