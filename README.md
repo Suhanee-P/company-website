@@ -35,6 +35,8 @@ Keep the public Google and Bing verification tags on the homepage. The sitemap i
 
 The English and German Field notes prototype at `/tools/field-notes` accepts local text, SRT and WebVTT with optional file playback. It uses an inspectable phrase matcher from `src/lib/fieldNotes.ts`. It has no speech recognition, translation, camera, microphone or cloud data processing. Keep the explicit selection and approval gate on exports, separate examples from user entries, and test both languages with a local, non-sensitive sample after changes. The German interface opens via `?lang=de`.
 
+The build also creates `dist/downloads/aresyn-field-notes.zip` from the same editor code. The archive must contain only a standalone HTML file and a readme. Test playback on a silent fixture after a change, including opt-in keyboard controls. The [separate local draft caption program](pilot/field-notes/README.md) is outside the public build. Check it with `python3 -B -m unittest discover pilot/field-notes`. Never bundle models, recordings or transcripts.
+
 The site stores no lead database. Email and WhatsApp links open editable messages. Only a user-sent message reaches the company. The sample tracker uses browser local storage and exports CSV. The historical email API is retired. No mail credentials, account notes, private customer records or commercial terms belong in this repository.
 
 

@@ -6,7 +6,7 @@
   "description": "Aresyn Technologies, in-house software and IT for India and the EU. Aresyn Trade provides research and sourcing services.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node --env-file-if-exists=.env.local scripts/index-ownership.mjs",
+    "build": "astro build && node scripts/offline-notes.mjs && node --env-file-if-exists=.env.local scripts/index-ownership.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "deploy": "npm run build && wrangler deploy",
@@ -31,6 +31,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "typescript": "^6.0.3",
     "wrangler": "^4.128.0"
   }

@@ -60,6 +60,10 @@ const initial=scenario('en');
         <label class="fn-file"><input id="fn-clip" type="file" accept="audio/*,video/*" aria-describedby="fn-info"/><span data-word="selectClip">{words.selectClip[0]}</span></label>
         <button class="link" id="fn-remove" type="button" hidden data-word="detach">{words.detach[0]}</button>
        </div>
+       <div id="fn-hotkeys" hidden>
+        <label class="fn-keys"><input type="checkbox" id="fn-enable" autocomplete="off" aria-describedby="fn-help"/><span data-word="playbackKeys">{words.playbackKeys[0]}</span></label>
+        <p class="small" id="fn-help" data-word="shortcuts">{words.shortcuts[0]}</p>
+       </div>
        <p role="status" id="fn-clip-status" class="small"></p>
       </div>
       <label class="fn-file"><input id="fn-caption-file" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt,application/x-subrip"/><span data-word="load">{words.load[0]}</span></label>
@@ -133,8 +137,12 @@ const initial=scenario('en');
      <button class="link" id="fn-cancel" type="button" data-word="cancel">{words.cancel[0]}</button></div>
    </dialog>
    <details class="fn-about"><summary data-word="how">{words.how[0]}</summary>
-    <p data-word="explain">{words.explain[0]}</p><p data-word="privacy">{words.privacy[0]}</p><p data-word="safe">{words.safe[0]}</p>
+    <p data-word="captionsInfo">{words.captionsInfo[0]}</p><p data-word="explain">{words.explain[0]}</p><p data-word="privacy">{words.privacy[0]}</p><p data-word="safe">{words.safe[0]}</p>
    </details>
+   <aside class="fn-offline">
+    <div><h3 data-word="offlineLabel">{words.offlineLabel[0]}</h3><p data-word="offlineDetails">{words.offlineDetails[0]}</p></div>
+    <a class="btn sm light" href="/downloads/aresyn-field-notes.zip" download><span data-word="offlineButton">{words.offlineButton[0]}</span> ↓</a>
+   </aside>
    <nav class="fn-bottom"><a class="link" href="/contact?topic=ai"><span data-word="contact">{words.contact[0]}</span> <Arrow diagonal/></a>
     <a class="link" href="/tools/software-brief?topic=ai"><span data-word="related">{words.related[0]}</span> <Arrow/></a></nav>
   </div>

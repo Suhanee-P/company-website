@@ -7,6 +7,10 @@
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+/downloads/aresyn-field-notes.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="aresyn-field-notes.zip"
+  X-Robots-Tag: noindex
 /data/india-import-shares.csv
   Content-Type: text/csv; charset=utf-8
   Content-Disposition: attachment; filename="aresyn-india-import-shares.csv"

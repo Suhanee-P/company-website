@@ -4,6 +4,25 @@ dist/
 .DS_Store
 *.log
 
+# Local recognition tests only. Keep recordings, drafts and models out of Git.
+pilot/**/.venv/
+pilot/**/__pycache__/
+pilot/**/vosk-model-*/
+pilot/**/*.ogg
+pilot/**/*.wav
+pilot/**/*.mp4
+pilot/**/*.mp3
+pilot/**/*.flac
+pilot/**/*.m4a
+pilot/**/*.avi
+pilot/**/*.mov
+pilot/**/*.webm
+pilot/**/*.vtt
+pilot/**/*.srt
+pilot/**/*.zip
+pilot/**/recordings/
+pilot/**/drafts/
+
 # wrangler files
 .wrangler
 .dev.vars*

@@ -197,6 +197,7 @@ export function startFieldNotes(){
   player.removeAttribute('src');player.load();
   if(objectUrl)URL.revokeObjectURL(objectUrl);
   clipLimit=undefined;objectUrl='';clip.value='';
+  input('enable').checked=false;el('hotkeys').hidden=true;
   player.hidden=btn('now').hidden=btn('remove').hidden=true;
   player.classList.remove('is-audio');
   setClip();dirty();update();
@@ -223,7 +224,7 @@ export function startFieldNotes(){
   }
   clipLimit=seconds;
   player.classList.toggle('is-audio',player.videoWidth===0);
-  player.hidden=btn('now').hidden=false;setClip('ready');update();
+  player.hidden=btn('now').hidden=el('hotkeys').hidden=false;setClip('ready');update();
  }
  function save(kind:'text'|'json'|'vtt'){
   if(changed()||clipWaiting())return;
@@ -240,6 +241,7 @@ export function startFieldNotes(){
  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-lang]'))button.addEventListener('click',()=>{
   if(button.dataset.lang===lang)return;
   lang=button.dataset.lang==='de'?'de':'en';player.pause();translate();
+  if(root.hasAttribute('data-offline'))return;
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
  });
  btn('try').addEventListener('click',()=>{
@@ -280,6 +282,21 @@ export function startFieldNotes(){
   if(sample||changed()||clipLimit===undefined)return;
   const i=currentCue(own.rows,player.currentTime);
   if(i!==own.focus){own.focus=i;updateTrack()}
+ });
+ // Optional keyboard review only. Never start playback on file selection or while typing.
+ window.addEventListener('keydown',event=>{
+   if(sample||clipLimit===undefined||!input('enable').checked||edit.open||
+      event.repeat||event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||
+      (event.target instanceof Element&&event.target.closest('input:not([type="checkbox"]),textarea,select,[contenteditable],video')))return;
+   const key=event.key.toLowerCase();
+   if(!['j','k','l'].includes(key))return;
+   event.preventDefault();
+   if(key==='k'){
+    if(player.paused){
+      const current=objectUrl;
+      void player.play().catch(()=>{if(current&&objectUrl===current)setClip('playIssue')});
+    }else player.pause();
+   }else player.currentTime=Math.max(0,Math.min(clipLimit,player.currentTime+(key==='j'?-5:5)));
  });
  window.addEventListener('pagehide',e=>{player.pause();if(!e.persisted&&objectUrl)URL.revokeObjectURL(objectUrl)});
  translate();root.querySelector<HTMLElement>('.fn-app')!.hidden=false;root.querySelector<HTMLElement>('.fn-langs')!.hidden=false;
