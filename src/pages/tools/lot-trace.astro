@@ -1,0 +1,229 @@
+---
+import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import Cta from '../../components/Cta.astro';
+import {units} from '../../lib/trace';
+import {abs,ORG_ID} from '../../lib/seo';
+const path='/tools/lot-trace';
+const app={'@type':'WebApplication',name:'Aresyn lot record checker',url:abs(path),applicationCategory:'BusinessApplication',
+  operatingSystem:'Any',browserRequirements:'Requires JavaScript',provider:{'@id':ORG_ID},
+  featureList:['Compare lot references and transfer quantities','Find missing records and owners','Export an evidence index']};
+---
+<Base path={path} title="Textile lot traceability and missing record check | Aresyn" description="Trace one lot from input to dispatch. Find missing job cards, mismatched quantities and out-of-order dates. Export a handover checklist for human review." schema={[app]}>
+ <Intro label="Lot record check" title="Where does the paper trail break?" intro="Follow one lot from its first input to dispatch. Check the records that connect two facilities before handing the file to your customs adviser.">
+   <p class="small">Use fictional or redacted references. Your entries stay in this tab. Save a local copy before leaving.</p>
+ </Intro>
+ <div class="wrap">
+  <div class="panel sage between no-print">
+   <div class="example"><h2>Try the cotton sheet example</h2><p>Five stages link yarn Y-12 to dispatch D-26. The finishing partner’s job card is missing. Select a stage to inspect its handover.</p></div>
+   <a class="link" href="/cotton-lot-handover.pdf">Read the exercise (PDF) ↓</a>
+  </div>
+  <noscript><p class="note indent">Enable JavaScript to edit and check the register. The PDF works without JavaScript.</p></noscript>
+  <section id="trace-app" class="indent" hidden aria-label="Lot register">
+   <div class="between no-print controls">
+    <button class="btn light sm" id="new-trail" type="button">Start a blank lot</button>
+    <button class="link" id="demo" type="button">Reload example</button>
+    <button class="link" id="open" type="button">Open saved register</button>
+    <input type="file" id="restore" accept=".json,application/json" hidden aria-label="Saved lot register"/>
+   </div>
+   <p role="status" class="status" id="feedback"></p>
+   <div class="formgrid refs no-print">
+    <label>Product reference<input id="item" autocomplete="off" maxlength="70" placeholder="FS-01"/></label>
+    <label>Dispatch reference<input id="dispatch" autocomplete="off" maxlength="70" placeholder="D-26"/></label>
+   </div>
+   <div class="trail">
+    <div>
+     <div class="eyebrow" id="count">Record check</div>
+     <h2 class="summary" id="headline" aria-live="polite"></h2>
+     <p id="missing" class="small"></p>
+     <ol id="stages" aria-label="Production stages"></ol>
+     <button id="add" type="button" class="link no-print">+ Add stage</button>
+    </div>
+    <div class="tool no-print" id="editor">
+     <div class="between"><h2 id="which" tabindex="-1">Stage details</h2><span id="marker"></span></div>
+     <div id="issues"></div>
+     <div class="formgrid indent">
+      <label>Process<input data-field="process" autocomplete="off" maxlength="70" placeholder="Finishing"/></label>
+      <label>Facility reference<input data-field="site" autocomplete="off" maxlength="70" placeholder="Partner B"/></label>
+     </div>
+     {(['in','out'] as const).map((side,i)=><div class="transfer">
+      <label>{i?'Output lot':'Input lot'}<input data-field={i?'output':'input'} maxlength="70" autocomplete="off" placeholder={i?'F-10':'W-24'}/></label>
+      <label>{i?'Quantity out':'Quantity in'}<input data-field={side+'Qty'} inputmode="decimal" maxlength="13" autocomplete="off" placeholder={i?'990':'1020'}/></label>
+      <label>{i?'Unit out':'Unit in'}<select data-field={side+'Unit'} autocomplete="off">
+        <option value="">Choose</option>{units.map(u=><option value={u}>{u}</option>)}
+      </select></label>
+     </div>)}
+     <div class="formgrid docs">
+      <label>Record reference<input data-field="record" maxlength="70" placeholder="Dated job card or log" autocomplete="off"/></label>
+      <label>Record date<input data-field="date" type="date" min="1900-01-01" max="2099-12-31" autocomplete="off"/></label>
+      <label class="wide">Record holder <small>Use a role or team</small><input data-field="owner" maxlength="70" placeholder="Finishing partner" autocomplete="off"/></label>
+     </div>
+     <div class="between actions">
+      <button type="button" id="prev" class="link">← Previous stage</button>
+      <button type="button" id="next" class="btn sm green">Next stage →</button>
+     </div>
+     <details>
+      <summary>Edit stage order</summary>
+      <div class="between"><button class="link" id="earlier" type="button">Move up</button><button class="link" id="later" type="button">Move down</button><button class="link remove" id="remove" type="button">Remove stage</button></div>
+      <p class="small">Changing the order keeps every reference as entered and checks the new connections.</p>
+     </details>
+    </div>
+   </div>
+   <div class="tool indent">
+    <div class="eyebrow">Handover</div><h2>Open points for the reviewer</h2>
+    <div id="report"></div>
+    <p class="small">Check the original records, process yields, dates and sites with the responsible person. This register cannot authenticate documents, certify origin or calculate duty.</p>
+    <div class="actions"><button class="btn" type="button" id="download">Export index (CSV) ↓</button>
+     <button class="link" type="button" id="save">Save editable copy (JSON) ↓</button></div>
+    <p class="small">Both exports include your current entries. Keep them private. Reopen the JSON on this page to continue. Import reference columns as text when opening a CSV in a spreadsheet.</p>
+   </div>
+  </section>
+  <details class="note indent">
+   <summary>What does this check?</summary>
+   <p>Use a single sequence with one input and one output per stage. The next input must match the previous output in lot ID, quantity and unit. Enter actual records in sequence, including the final dispatch as the last output. Lot IDs are case-sensitive. Use a different reference for each stage’s output.</p>
+   <p>Only transfers between stages are compared. A process may change quantity or unit, for example metres of cloth into pieces. Review any production loss or yield separately. Use positive quantities of up to nine whole digits. Metres and kilograms may have up to three decimal places, using a decimal point.</p>
+   <p>Use a different method for a split, merge or partial shipment. The checker cannot detect a missing stage if the recorded references still join. Use original evidence and ask a professional to review the <a href="/guides/india-eu-origin-records">origin record checklist</a>.</p>
+  </details>
+ </div>
+ <Cta topic="documents" heading="Does the handover involve several factories?" body="Describe the break in the process. Keep actual job cards, customer names and shipment files out of the first message."/>
+</Base>
+<script>
+ import {audit,blankTrail,cottonTrail,emptyStep,maxSteps,readTrail,trailExport,type Trail,type Step} from '../../lib/trace';
+ import {asCsv,download} from '../../lib/files';
+ const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+ const button=(id:string)=>get<HTMLButtonElement>(id);
+ const item=get<HTMLInputElement>('item'),dispatch=get<HTMLInputElement>('dispatch'),restore=get<HTMLInputElement>('restore');
+ const controls=[...get('editor').querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-field]')];
+ let trail=cottonTrail(),active=1,edited=false;
+ const holder=get('stages'),summary=get('report'),feedback=get('feedback');
+ const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls='')=>{
+   const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;
+ };
+ const num=(i:number)=>String(i+1).padStart(2,'0');
+ function show(i:number,focus=false) {
+   active=i;
+   item.value=trail.item;dispatch.value=trail.dispatch;
+   const step=trail.steps[i];
+   for(const f of controls)f.value=step[f.dataset.field as keyof Step];
+   get('which').textContent='Stage '+(i+1)+' of '+trail.steps.length;
+   button('prev').disabled=button('earlier').disabled=i===0;
+   button('next').disabled=button('later').disabled=i===trail.steps.length-1;
+   button('remove').disabled=trail.steps.length===1;
+   button('add').disabled=trail.steps.length>=maxSteps;
+   get('add').textContent=trail.steps.length===maxSteps?'18 stages reached':'+ Add stage';
+   paint();
+   if(focus){
+     const heading=get('which');heading.focus({preventScroll:true});
+     heading.scrollIntoView({block:'nearest'});
+   }
+ }
+ function paint(){
+   const report=audit(trail);
+   const message=report.held===0?(report.general.length?'Check the references':'Review the originals'):report.held+' '+(report.held===1?'stage needs':'stages need')+' attention';
+   get('count').textContent=trail.steps.length+' '+(trail.steps.length===1?'stage':'stages')+'  /  '+(trail.item.trim()||'Product missing');
+   if(get('headline').textContent!==message)get('headline').textContent=message;
+   get('missing').textContent=report.general.join(' ')||'Choose a stage to review or edit.';
+   holder.replaceChildren();summary.replaceChildren();
+   const flag=el('span',report.steps[active].length?'Check record':'Fields match','badge'+(report.steps[active].length?' alert':''));
+   get('marker').replaceChildren(flag);
+   const panel=get('issues');panel.replaceChildren();
+   if(report.steps[active].length){
+     const list=el('ul');
+     report.steps[active].forEach(issue=>list.append(el('li',issue)));
+     panel.append(list);
+   }
+   for(const issue of report.general)summary.append(el('p',issue,'warn'));
+   trail.steps.forEach((s,i)=>{
+     const li=el('li'),b=el('button'),body=el('span'),errors=report.steps[i];
+     b.type='button';b.setAttribute('aria-pressed',String(active===i));
+     if(errors.length)b.classList.add('flagged');
+     b.append(el('b',num(i),'sequence'));
+     body.append(el('strong',s.process.trim()||'Untitled stage'),el('small',(s.input.trim()||'Input?')+' → '+(s.output.trim()||'Output?')));
+     b.append(body,el('span',errors.length?'Review':'Matched','badge'+(errors.length?' alert':'')));
+     b.addEventListener('click',()=>show(i,true));li.append(b);holder.append(li);
+     if(errors.length){
+       const point=el('article');
+       point.append(el('b',num(i)+' · '+(s.process.trim()||'Stage')+' — '+(s.owner.trim()||'Assign an owner')),el('p',errors.join(' ')));
+       summary.append(point);
+     }
+   });
+   if(!report.held&&!report.general.length)summary.append(el('p','No gaps were found by these checks. Compare every entry with its source before passing on the file.'));
+ }
+ function update(){
+   const step=trail.steps[active];
+   trail.item=item.value;trail.dispatch=dispatch.value;
+   for(const f of controls)step[f.dataset.field as keyof Step]=f.value;
+   edited=true;feedback.textContent='';paint();
+ }
+ for(const control of [item,dispatch,...controls])control.addEventListener('input',update);
+ function replace(t:Trail,i:number){
+   if(edited&&!window.confirm('Replace the current lot? Save a local copy first if you need these entries.'))return false;
+   trail=t;edited=false;feedback.textContent='';show(i);return true;
+ }
+ button('new-trail').onclick=()=>{if(replace(blankTrail(),0))item.focus()};
+ button('demo').onclick=()=>{if(replace(cottonTrail(),1))feedback.textContent='Fictional example loaded.'};
+ button('add').onclick=()=>{
+   if(trail.steps.length>=maxSteps)return;
+   trail.steps.push(emptyStep(trail.steps.at(-1)));edited=true;show(trail.steps.length-1,true);controls[0].focus();
+ };
+ button('remove').onclick=()=>{
+   if(trail.steps.length<2||!window.confirm('Remove stage '+(active+1)+'? This will change the record sequence.'))return;
+   trail.steps.splice(active,1);edited=true;show(Math.min(active,trail.steps.length-1),true);
+ };
+ function move(dir:number){
+   const dest=active+dir;if(dest<0||dest>=trail.steps.length)return;
+   [trail.steps[active],trail.steps[dest]]=[trail.steps[dest],trail.steps[active]];edited=true;show(dest,true);
+ }
+ button('earlier').onclick=()=>move(-1);button('later').onclick=()=>move(1);
+ button('prev').onclick=()=>show(active-1,true);button('next').onclick=()=>show(active+1,true);
+ button('download').onclick=()=>download('aresyn-lot-index.csv',asCsv(trailExport(trail)),'text/csv');
+ button('save').onclick=()=>download('aresyn-lot-register.json',JSON.stringify(trail,null,2),'application/json');
+ button('open').onclick=()=>restore.click();
+ restore.addEventListener('change',async()=>{
+   const file=restore.files?.[0];if(!file)return;
+   try{
+     if(file.size>150000)throw Error('Choose a smaller lot register.');
+     const loaded=readTrail(await file.text());
+     if(replace(loaded,0)){edited=true;feedback.textContent='Opened a local copy. Review all references before sharing.'}
+   }catch(e){feedback.textContent=e instanceof Error?e.message:'Unable to read the saved register.'}
+   finally{restore.value=''}
+ });
+ show(1);
+ get('trace-app').hidden=false;
+</script>
+<style>
+.example{max-width:680px}
+.example p,h2+p,details p,#report p{margin-top:10px}
+.controls{justify-content:flex-start}
+.refs{margin:25px 0 32px}
+.trail{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4.4%;align-items:start}
+.trail>:first-child,.tool,#report{min-width:0;overflow-wrap:anywhere}
+#count{overflow-wrap:anywhere}
+.summary{font-size:clamp(1.7rem,3vw,2.4rem);margin:12px 0}
+#stages{list-style:none;margin:16px 0 5px;padding:0}
+#stages :global(button){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;text-align:left;background:white;border:1px solid var(--line);border-radius:15px;margin-bottom:9px;padding:17px;width:100%;overflow-wrap:anywhere;color:var(--ink)}
+#stages :global(button[aria-pressed=true]){background:var(--sage);border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+#stages :global(button:hover){border-color:var(--green)}
+#stages :global(small){display:block;margin-top:3px}
+#stages :global(.sequence){color:var(--green);font-size:1.1rem}
+#stages :global(.flagged .sequence),.remove,#report :global(.warn){color:#9a380c}
+.trail :global(.badge){display:inline-block;color:var(--green);background:#edf3ec;border-radius:7px;padding:5px 8px;font-weight:650;font-size:.78rem}
+.trail :global(.badge.alert){background:#f9e9dc;color:#92360f}
+#issues :global(ul){margin-top:20px;padding:14px 20px 14px 34px;background:#fff5eb;color:#7d310e;border-radius:12px;font-size:.94rem}
+#issues :global(li+li){margin-top:4px}
+.tool h2{scroll-margin-block:48px 180px}
+.docs,.transfer{margin-top:18px}
+.transfer{display:grid;grid-template-columns:1.2fr 1fr minmax(105px,.8fr);gap:15px}
+.transfer label{min-width:0}
+.actions{gap:10px 17px}
+.tool details{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+#report{margin:18px 0}
+#report :global(article){border-top:1px solid var(--line);padding:15px 0}
+#report :global(p){margin-top:6px}
+#feedback:not(:empty){margin-top:15px}
+.tool .small{margin-top:15px}
+.tool>.eyebrow+h2{margin-top:14px}
+@media(max-width:980px){.trail{grid-template-columns:1fr;gap:26px}.example{max-width:none}}
+@media(max-width:580px){.formgrid{grid-template-columns:1fr}.transfer{grid-template-columns:1fr 1fr}.transfer label:first-child{grid-column:1/-1}#stages :global(button){padding:14px;gap:9px}.controls{gap:6px 18px}.tool .actions{flex-wrap:wrap}}
+@media print{.trail{display:block}#stages :global(button){padding:8px 0;break-inside:avoid}}
+</style>
