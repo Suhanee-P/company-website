@@ -78,7 +78,7 @@ const sources=['order','email'] as const;
             <p id="ord-reason">The order says 6 March 2027. The email mentions 4 March 2027. Confirm the change before updating anything.</p>
           </div>
           <p class="ord-prediction">Suggested queue <strong id="ord-intent">{intentLabels[initial.intent]}</strong></p>
-          <p class="ord-help">The queue is a suggestion. Check every value yourself. A dash means no value was recognised.</p>
+          <p class="ord-help">Read the message before routing it. The suggestion can be wrong. A dash means no value was recognised.</p>
         </div>
         <div class="ord-sources">
          {sources.map(side=><section aria-label={side==='order'?'Order evidence':'Email evidence'}>
@@ -130,7 +130,7 @@ const sources=['order','email'] as const;
         <p>Use up to {maxReader.order.toLocaleString('en-GB')} characters of order text and {maxReader.email.toLocaleString('en-GB')} characters of email. Check the extracted PDF text before comparing. If the file has a complex layout, paste the relevant lines instead.</p>
       </details>
       <details><summary>How are decisions made?</summary>
-        <p>A small model compares the message with 60 fictional English and German requests to suggest a queue. It can miss intent, especially in longer messages. Separate rules look for the four fields. The draft uses a template. No external AI service reads the documents.</p>
+        <p>A small model compares the message with 60 fictional English and German requests to suggest a queue. “Needs a person” means it found too little evidence for a topic. Check for requests to stop an order, indirect changes and questions about receipt. It can miss them. Separate rules look for the four fields. The draft uses a template. No external AI service reads the documents.</p>
         <p>Missing labels, multiple items or indirect wording can give incomplete results. An apparent match still needs a person to read both records. This example cannot authorise a change or establish the identity of a sender.</p>
         <p>Selectable text is read locally with <a href="https://mozilla.github.io/pdf.js/">Mozilla PDF.js</a> under the <a href="/data/pdfjs-license.txt">Apache 2.0 licence</a>.</p>
       </details>

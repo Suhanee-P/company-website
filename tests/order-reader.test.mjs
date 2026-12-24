@@ -108,7 +108,9 @@ test('routing hints handle requests and abstain on ambiguous language without ch
   cancel:['Please cancel the shipment.','Bitte die Bestellung stornieren','Do not dispatch the items'],
   status:['Please check the tracking number.'],receipt:['Order received in full.'],
   other:['Please do not cancel PO-0738','We have not received the order','Stornieren Sie nicht die Bestellung',
-    'Bitte nicht stornieren.','What is your favourite colour?','PO-0738']
+    'Bitte nicht stornieren.','What is your favourite colour?','PO-0738','Please check the colour of the packaging.',
+    'Where can we get a copy of the invoice?', 'Der Wareneingang wurde bestätigt.',
+    'Können Sie die korrekte Adresse bestätigen?','Please confirm the order details.']
  };
  for(const [kind,texts] of Object.entries(groups))for(const s of texts)assert.equal(classifyRequest(s),kind,s);
  const a=pair('Please cancel PO-0738.'),b=pair('Thank you for PO-0738.');

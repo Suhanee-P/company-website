@@ -79,6 +79,13 @@ export function classifyRequest(message:string):Intent{
  // A tag such as "stop" needs explicit support. A shared noun like
  // "delivery" alone must never suggest that someone wants to stop an order.
  if(a[0]==='cancel'&&!/\b(?:cancel\w*|stop\w*|hold|withdraw|storn\w*|zurückziehen)\b|do not (?:deliver|dispatch|ship)|nicht versenden/iu.test(raw))return 'other';
+ // Generic question words such as "where" and "check" are weak evidence
+ // on their own. A shipping question needs a concrete delivery or status cue.
+ if(a[0]==='status'&&!/\b(?:status|tracking|parcel|shipment|shipped|dispatch\w*|arriv\w*|delivery|deliveries|on the way|eta|sendung\w*|lieferstatus|lieferung|liefertermin|unterwegs|verschickt|versandt|versand\w*|paket\w*|ankom\w*|verfolgen)\b/iu.test(raw))return 'other';
+ // A question or request for confirmation is not an acknowledgement.
+ if(a[0]==='receipt'&&/\?|\b(?:(?:can|could|will|would) you|please confirm|bitte bestätigen|(?:könn\w*|würden) sie)\b/iu.test(raw))return 'other';
  if(a[0]==='receipt'&&!/\b(?:thanks|received|accept|correct|confirm|full|arrived|bestätig\w*|angekommen|erhalten|dank|richtig|stimmen)\b/iu.test(raw))return 'other';
+ if(a[0]==='dates'&&!/\b(?:date\w*|deadline|earl\w*|lateness|sooner|later|deliver\w*|receiv\w*|shipment|postpone\w*|reschedul\w*|arrival|anliefer\w*|liefer\w*|termin\w*|vorziehen|verschieb\w*|verschoben|später|früher)\b/iu.test(raw))return 'other';
+ if(a[0]==='units'&&!/\b(?:quantit\w*|pcs|pieces?|units?|box(?:es)?|cartons?|ctns?|\w*menge\w*|anzahl|stück\w*|kartons?|stueck\w*)\b/iu.test(raw))return 'other';
  return a[1]>=.4&&a[1]-b[1]>=.09?a[0]:'other';
 }
