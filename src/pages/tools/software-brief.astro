@@ -83,9 +83,9 @@ const first=technology[0];
  <aside class="wrap path-link"><a class="link" href="/guides/how-to-write-a-software-project-brief">How to write a brief <Arrow/></a><a class="link" href="/tools">All tools <Arrow/></a><a class="link" href="/contact">Start with a short question <Arrow diagonal/></a></aside>
 </Base>
 <script>
-import {parts,scenarios,readTopic,makeBrief,fitsLink,type BriefInput,type Topic} from '../../lib/softwareBrief';
+import {parts,scenarios,readTopic,makeBrief,type BriefInput,type Topic} from '../../lib/softwareBrief';
 import {download} from '../../lib/files';
-import {emailLink,chatLink} from '../../data/site';
+import {channelDraft} from '../../data/site';
 const byId=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const button=(id:string)=>byId<HTMLButtonElement>(id);
 const anchor=(id:string)=>byId<HTMLAnchorElement>(id);
@@ -95,6 +95,7 @@ const inputs=parts.map(([key])=>({key,field:byId<HTMLTextAreaElement>('field-'+k
 const memory=new Map<Topic,Partial<BriefInput>>();
 let topic=readTopic(new URLSearchParams(location.search).get('topic'));
 let example=false;
+let version=0;
 const title=()=>area.selectedOptions[0].textContent!.trim();
 const values=()=>Object.fromEntries(inputs.map(({key,field})=>[key,field.value])) as BriefInput;
 const draft=()=>makeBrief(title(),values(),example);
@@ -126,6 +127,7 @@ function show(){
  update();
 }
 function update(){
+ version++;
  const d=draft();
  byId('manual').hidden=true;
  byId<HTMLTextAreaElement>('copy-text').value='';
@@ -140,15 +142,15 @@ function update(){
  button('download').disabled=button('copy').disabled=!d.count;
  byId('guidance').textContent=example?'The example is separate from your draft. Switch back to edit your own answers.':d.ready?
  'Ready to review. Remove any private details before sharing.':'Add the task, current setup and success test to prepare a message. You can save a partial draft.';
- const email=emailLink(d.subject,d.message),chat=chatLink(d.message);
- const short=fitsLink(email)&&fitsLink(chat);
+ const {links}=channelDraft(d.subject,d.message);
+ const short=Boolean(links);
  byId('share').hidden=!d.ready;
  byId('message').textContent=d.ready?d.message:'';
  byId('send').hidden=!short;
  byId('long').hidden=short;
  byId('app-note').textContent=short?'The selected app will receive your draft. Check the text before you send it.':'Your draft may be too long for a prefilled link. Copy the complete message to keep every line.';
- for(const [a,href] of [[anchor('email'),email],[anchor('chat'),chat]] as const){
-   if(d.ready&&short)a.href=href;
+ for(const [a,href] of [[anchor('email'),links?.mail],[anchor('chat'),links?.chat]] as const){
+   if(d.ready&&href)a.href=href;
    else a.removeAttribute('href');
  }
 }
@@ -162,10 +164,13 @@ function switchMode(){
  if(example)jump('preview');else jump('field-task');
 }
 async function copyText(text:string){
+ const before=version;
  try{
   await navigator.clipboard.writeText(text);
+  if(before!==version)return;
   notice.textContent='Copied to clipboard.';
  }catch{
+  if(before!==version)return;
   byId('manual').hidden=false;
   const plain=byId<HTMLTextAreaElement>('copy-text');
   plain.value=text;plain.focus();plain.select();

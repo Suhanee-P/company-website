@@ -1,9 +1,10 @@
 ---
 import HomeLanguages from '../components/HomeLanguages.astro';
+import DraftChannels from '../components/DraftChannels.astro';
 import CallOptions from '../components/CallOptions.astro';
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
-import {site,chatLink,emailLink} from '../data/site';
+import {site,chatLink} from '../data/site';
 import {services} from '../data/services';
 import {technology} from '../data/technology';
 const greeting='Hello Aresyn, I would like to discuss a software or IT requirement.';
@@ -32,14 +33,14 @@ const greeting='Hello Aresyn, I would like to discuss a software or IT requireme
       <CallOptions/>
       <p class="small wide">Leave out sensitive files and customer information. Only the message you send reaches us. <a href="/privacy">Privacy details</a></p>
     </div>
-    <div class="actions"><a class="btn green" id="wa" href={chatLink(greeting)}>WhatsApp <Arrow diagonal/></a><a class="btn light" id="em" href={emailLink('Software or IT enquiry',greeting)}>Open email <Arrow diagonal/></a></div>
-    <details class="indent"><summary>Preview or copy message</summary><pre id="draft">{greeting}</pre><button class="link" id="copy">Copy message</button><div class="status" role="status"></div></details>
+    <DraftChannels subject="Software or IT enquiry" body={greeting}/>
+    <details class="indent"><summary>Preview or copy message</summary><pre id="draft">{greeting}</pre><button class="link" id="copy">Copy message</button><div class="status" id="preview-status" role="status"></div></details>
     <noscript><p>JavaScript is off. Please type your details directly into your email or WhatsApp app.</p></noscript>
   </div>
 </section>
 </Base>
 <script>
-import {chatLink,emailLink} from '../data/site';
+import {mountDraftLinks} from '../lib/draftLinks';
 import {assess,briefs,requestText} from '../data/requests';
 const topic=document.querySelector<HTMLSelectElement>('#topic')!;
 const val=(id:string)=>document.querySelector<HTMLInputElement>('#'+id)!.value.trim();
@@ -61,7 +62,8 @@ const examples:Record<string,string>={
   other:'What are you trying to do? Where did you get stuck?'
 };
 const preview=document.querySelector('pre')!;
-const status=document.querySelector<HTMLElement>('.status')!;
+const status=document.querySelector<HTMLElement>('#preview-status')!;
+const setDraft=mountDraftLinks();
 function update(){
  const item=topic.selectedOptions[0].text;
  const build=document.querySelector<HTMLAnchorElement>('#brief-link')!;
@@ -69,9 +71,7 @@ function update(){
  build.href='/tools/software-brief'+(topic.selectedOptions[0].dataset.hint?'?topic='+topic.value:'');
  question.placeholder=topic.selectedOptions[0].dataset.hint||examples[topic.value]||examples.other;
  const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({buyers:'European buyer research',suppliers:'Indian supplier research',software:'a software or IT requirement',orders:'export sales software',documents:'an export document review'}[topic.value]||item)+'.',val('question'),val('times')?'Could you confirm whether one of these times works?\n'+val('times'):null].filter(Boolean).join('\n\n');
- preview.textContent=msg;status.textContent='';
- document.querySelector<HTMLAnchorElement>('#wa')!.href=chatLink(msg);
- document.querySelector<HTMLAnchorElement>('#em')!.href=emailLink('Aresyn enquiry — '+item,msg);
+ preview.textContent=setDraft('Aresyn enquiry — '+item,msg);status.textContent='';
 }
 update();
 document.querySelector('#composer')!.addEventListener('input',update);
@@ -82,6 +82,6 @@ document.querySelector('#copy')!.addEventListener('click',async()=>{try{await na
 h1{font-size:clamp(2.5rem,5vw,4.6rem)}
 .contact-list{font-size:1.15rem}.contact-list .tag{margin-bottom:4px}
 .contact-list p{margin-top:0}.contact-list a,.small a{overflow-wrap:anywhere}
-.tool>p{margin-top:10px}pre{margin-top:14px}.actions{gap:12px}.actions .btn{padding:14px 20px}
+.tool>p{margin-top:10px}pre{margin-top:14px}
 @media(max-width:860px){.split{grid-template-columns:1fr;gap:40px}.contact-list{font-size:1rem;display:flex;flex-wrap:wrap;gap:18px}.contact-list>*{margin:0}}
 </style>

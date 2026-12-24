@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {technology} from '../src/data/technology.ts';
-import {site,emailLink,chatLink} from '../src/data/site.ts';
-import {parts,scenarios,sanitise,readTopic,makeBrief,fitsLink} from '../src/lib/softwareBrief.ts';
+import {site,emailLink,chatLink,fitsLink} from '../src/data/site.ts';
+import {parts,scenarios,sanitise,readTopic,makeBrief} from '../src/lib/softwareBrief.ts';
 
 const page=path=>readFileSync('dist/'+path+'.html','utf8');
 test('service-specific entries lead to six separate software examples and the site offers a blank draft',()=>{

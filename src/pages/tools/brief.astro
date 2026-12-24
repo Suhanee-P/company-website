@@ -1,9 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
-import Arrow from '../../components/Arrow.astro';
+import DraftChannels from '../../components/DraftChannels.astro';
 import {categories} from '../../data/brief';
-import {site} from '../../data/site';
 ---
 <Base path="/tools/brief" title="Export product brief builder for buyers and mills | Aresyn" description="Prepare a product specification, find missing evidence and draft questions for a buyer or supplier. Save a text brief or share it with Aresyn for review.">
 <Intro label="Product brief builder" title="Make the first sample count." intro="Build a one-product brief. Each field updates the checklist and questions. Save a copy for your team or share it with us."/>
@@ -34,10 +33,10 @@ import {site} from '../../data/site';
     <div class="panel">
       <h2>Preview</h2><pre id="output"></pre>
       <div class="actions"><button id="save" class="btn">Save brief ↓</button><button class="link" id="copy">Copy text</button></div>
-      <div class="status" role="status"></div>
+      <div class="status" id="brief-status" role="status"></div>
       <hr/>
-      <h3>Ask Aresyn to review</h3><p class="small">These links open a draft with your brief. Review and send it in your app.</p>
-      <div class="actions"><a id="wa" class="btn green" href={site.whatsapp}>WhatsApp <Arrow diagonal/></a><a id="em" class="link" href={'mailto:'+site.email}>Email <Arrow diagonal/></a></div>
+      <h3>Ask Aresyn to review</h3><p class="small">Review and send the brief in your email or WhatsApp app.</p>
+      <DraftChannels/>
     </div>
   </div>
 </section>
@@ -46,11 +45,12 @@ import {site} from '../../data/site';
 <script>
 import {categories,fields,makeBrief,type Brief} from '../../data/brief';
 import {countries} from '../../data/markets';
-import {emailLink,chatLink} from '../../data/site';
+import {mountDraftLinks} from '../../lib/draftLinks';
 import {download} from '../../lib/files';
 const el=(id:string)=>document.getElementById(id)!;
 const input=(id:string)=>el(id) as HTMLInputElement;
-const status=document.querySelector<HTMLElement>('.status')!;
+const setDraft=mountDraftLinks();
+const status=document.querySelector<HTMLElement>('#brief-status')!;
 const category=input('category'),goal=input('goal');
 const params=new URLSearchParams(location.search);
 const selectedMarket=params.get('market');
@@ -68,8 +68,7 @@ function refresh(){
   el('missing').textContent=missing.length?missing.join(' · '):'Review your details and the questions below.';
   status.textContent='';
   const msg='Hello Aresyn, could we discuss this brief?\n\n'+text;
-  (el('em') as HTMLAnchorElement).href=emailLink(title,msg);
-  (el('wa') as HTMLAnchorElement).href=chatLink(msg);
+  setDraft(title,msg);
 }
 function replace(sample:boolean){
  if(Object.values(values()).some(v=>v)&&!confirm(sample?'Replace your entries with a bedding example?':'Clear these entries?'))return;

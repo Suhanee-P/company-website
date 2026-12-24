@@ -76,5 +76,3 @@ export function makeBrief(title:string,input:Partial<BriefInput>,example=false){
  const message=['Hello Aresyn,','I would like to discuss '+title+'.',...blocks,'What would you test first?'].join('\n\n');
  return {subject,body,message,missing,values,count:written.length,ready:missing.length===0&&!example};
 }
-// Long drafts can be truncated by some messaging apps. The full text remains available locally.
-export const fitsLink=(link:string)=>link.length<=1780;

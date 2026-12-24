@@ -86,6 +86,7 @@ const changes: [string, string[]][] = [
   ]],
   ['2026-12-24T18:46:07+05:30', ['/tools/order-reader']],
   ['2026-12-24T18:59:32+05:30', ['/','/contact','/gu','/hi']],
+  ['2026-12-24T19:40:14+05:30', ['/contact','/tools/brief','/tools/software-brief']],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {

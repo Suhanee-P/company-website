@@ -1,0 +1,29 @@
+---
+import Arrow from './Arrow.astro';
+import {site,emailLink,chatLink} from '../data/site';
+interface Props {subject?:string;body?:string}
+const {subject='',body=''}=Astro.props;
+---
+<div class="channels no-print">
+  <div class="actions" id="prefill">
+    <a class="btn green" id="wa" href={body?chatLink(body):site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp <Arrow diagonal/></a>
+    <a class="btn light" id="em" href={body?emailLink(subject,body):'mailto:'+site.email}>Open email <Arrow diagonal/></a>
+  </div>
+  <div id="copy-route" hidden>
+    <p class="small" role="status">This message may be too long for a prefilled link. Copy it to keep every line.</p>
+    <button class="btn green" type="button" id="copy-full">Copy full message</button>
+    <p class="status" id="copy-state" role="status"></p>
+    <label id="pick-message" hidden>Full message<textarea id="copy-source" readonly rows="6" spellcheck="false" autocomplete="off"></textarea></label>
+    <p class="small">Paste it into <a href={'mailto:'+site.email}>{site.email}</a> or a <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp chat</a>. Review it before sending.</p>
+  </div>
+</div>
+<style>
+.actions{gap:12px}
+.btn{padding:14px 20px}
+#copy-route{border-top:1px solid var(--line);padding-top:18px;margin-top:20px;overflow-wrap:anywhere}
+#copy-route .small a{text-decoration:underline;text-underline-offset:3px}
+#copy-route .btn,#copy-route p+p,#pick-message,#copy-route p:last-child{margin-top:14px}
+#copy-state:not(:empty){margin-top:10px}
+#pick-message{display:grid;gap:8px}
+#copy-source{width:100%;resize:vertical}
+</style>
