@@ -16,6 +16,24 @@ export const correctedSample = orderSample
   .replace('PILLOW-X,','PILLOW-XL,')
   .replace('3,BOX,03/04/2027','3,CTN,2027-04-03');
 
+// Fictional acceptance exercise. The two valid lines sharing an item are
+// intentional. Identity is the PO line, not the product reference.
+export const exercise = [
+  'po_line,item_code,qty,uom,requested_date',
+  'A01,FLAT-WH,4,CTN,2028-02-29',
+  'A02,FLAT-WH,9,EA,2028-02-29',
+  'A03,PILLOW-XL,08,CTN,2028-03-02',
+  'A04,BATH-NV,3,CASE,2028-03-03',
+  'A05,FLAT-WH,2,PCS,2028-03-05',
+  'A05,PILLOW-XL,2,PCS,2028-03-05',
+  'A07,BATH-nv,3,CTN,2028-03-08',
+  'A08,FLAT-WH,0,PCS,2028-03-08',
+  'A09,BATH-NV,1.5,CTN,2028-03-08',
+  'A10,PILLOW-XL,8,EA,04/05/2028',
+  'A11,FLAT-WH,4,PCS,2028-04-31',
+  'A12,BATH-NV,3,CTN,2028-05-01'
+].join('\n');
+
 const aliases: Record<string, string> = {
   line:'line', po_line:'line', line_number:'line',
   sku:'sku', item_code:'sku', product_code:'sku',
@@ -119,9 +137,21 @@ export function reviewOrder(order:string, catalog:string): Review[] {
   });
 }
 
+// The largest valid line is below Number.MAX_SAFE_INTEGER, but 250 such
+// lines can exceed it. A held line must never silently reduce a displayed total.
+export function orderPieces(rows:Review[]):bigint {
+  if (!rows.length) throw Error('Check the order first.');
+  return rows.reduce((sum, row) => {
+    if (row.issue || row.pieces===null || !Number.isSafeInteger(row.pieces) || row.pieces<=0) {
+      throw Error('Resolve every flagged row before approval.');
+    }
+    return sum + BigInt(row.pieces);
+  }, BigInt(0));
+}
+
 export function orderExport(rows:Review[], approved:boolean){
   if(!rows.length)throw Error('Check the order first.');
-  if(approved && rows.some(row=>row.pieces===null||row.issue))throw Error('Resolve every flagged row before approval.');
+  if(approved)orderPieces(rows);
   return [
     ['line','sku','requested_quantity','unit','required_by','carton_size_used','pieces','check'],
     ...rows.map(r=>[r.line,r.sku,r.quantity,r.unit,r.date,r.pack??'',r.pieces??'',

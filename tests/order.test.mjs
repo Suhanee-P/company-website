@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { masterSample, orderSample, correctedSample, reviewOrder, orderExport } from '../src/lib/order.ts';
+import { masterSample, orderSample, correctedSample, reviewOrder, orderExport, orderPieces, exercise } from '../src/lib/order.ts';
 import { asCsv } from '../src/lib/files.ts';
 const sample=(body, master=masterSample)=>reviewOrder('line,sku,quantity,unit,required_by\n'+body,master);
 test('checks four example order lines and holds the entire reviewed export until corrected',()=>{
@@ -14,7 +14,25 @@ test('checks four example order lines and holds the entire reviewed export until
   assert.match(asCsv(orderExport(rows,false)),/No rule triggered/);
   const good=reviewOrder(correctedSample,masterSample);
   assert.equal(good.reduce((n,x)=>n+(x.pieces??0),0),148);
+  assert.equal(orderPieces(good),148n);
+  assert.throws(()=>orderPieces(rows),/flagged/);
   assert.equal(orderExport(good,true).length,5);
+});
+test('sums a full order exactly even above Number.MAX_SAFE_INTEGER',()=>{
+  const full=sample(Array.from({length:250},(_,i)=>'L'+i+',A,9999999,CTN,2028-02-29').join('\n'),'sku,pieces_per_carton\nA,9999999');
+  const total=250n*9999999n*9999999n;
+  assert.ok(total>Number.MAX_SAFE_INTEGER);
+  assert.equal(orderPieces(full),total);
+  assert.throws(()=>orderExport([{...full[0],pieces:0}],true),/flagged/);
+});
+test('training order matches the published answer key and stays on hold',()=>{
+ const rows=reviewOrder(exercise.replaceAll('\n','\r\n'),masterSample);
+ assert.equal(rows.length,12);
+ assert.deepEqual(rows.filter(r=>!r.issue).map(r=>[r.line,r.pieces]),[['A01',24],['A02',9],['A03',80],['A12',24]]);
+ const held=rows.filter(r=>r.issue);
+ assert.equal(held.length,8);
+ [/unit/,/Repeated/,/Repeated/,/item code/,/quantity/,/quantity/,/date/,/date/].forEach((reason,i)=>assert.match(held[i].issue,reason));
+ assert.throws(()=>orderExport(rows,true),/flagged/);
 });
 test('accepts spreadsheet tabs, quoted fields and reordered headers with common aliases',()=>{
   const rows=reviewOrder('\uFEFF"Product code"\tRequired by\tPO line\tOrder quantity\tUOM\r\n"FLAT-WH"\t2028-02-29\tA-2\t2\tCartons\r\n',masterSample);

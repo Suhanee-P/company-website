@@ -29,6 +29,7 @@ const app={
       <summary>How to paste your own data</summary>
       <p>Copy comma-separated rows or a range from a spreadsheet, including the headers. Use one order and one approved pack size per item. On small screens, scroll within a field to see a long row. Keep the columns shown below. The order may contain up to 250 lines and the product list up to 500 items.</p>
       <p>Use unique line IDs and exact item codes. Codes are case-sensitive and can contain letters A–Z, numbers, dots, underscores, slashes and hyphens. Start each with a letter or digit. Use whole quantities from 1 to 9,999,999 without thousands separators. Use dates from 1900 to 2099 in YYYY-MM-DD format.</p>
+      <p>When opening a CSV in a spreadsheet, import the line and item columns as text. Otherwise the spreadsheet may drop leading zeroes or turn an item code into a date.</p>
       <p>Use PCS or EA for individual pieces and CTN for cartons. A box, roll or pallet needs a separate agreement. If a unit is unclear, ask the buyer before converting it.</p>
       <div class="inline"><button id="order-template" class="link">Order template ↓</button><button id="catalog-template" class="link">Product list template ↓</button></div>
     </details>
@@ -65,10 +66,32 @@ const app={
       <button class="btn no-print" type="button" id="approved" disabled>Export reviewed CSV ↓</button>
     </div>
   </section>
+  <section class="wrap tool indent no-print" aria-labelledby="exercise-title">
+    <div class="eyebrow">For operations teams and ERP partners</div>
+    <h2 id="exercise-title">Would your import catch all eight issues?</h2>
+    <p>Try a second fictional order with twelve lines and a different header layout. Check it here or download the two CSVs to test a separate training environment. Keep this exercise out of live systems.</p>
+    <div class="actions">
+      <button type="button" class="btn light" id="exercise">Load 12-line exercise</button>
+      <button type="button" class="link" id="exercise-file">Order rows ↓</button>
+      <button type="button" class="link" id="exercise-products">Product list ↓</button>
+    </div>
+    <details>
+      <summary>Compare with the answer key</summary>
+      <p>Only A01, A02, A03 and A12 match. They resolve to 24, 9, 80 and 24 pieces respectively. The same item on different lines is allowed. Hold the whole order while the other eight lines need review.</p>
+      <ul>
+        <li>A04 uses CASE. Confirm what the customer means before treating it as a carton.</li>
+        <li>Both A05 rows repeat a line ID. Check the source before renumbering or removing either line.</li>
+        <li>A07 differs from the approved item code in letter case. Ask which code is correct.</li>
+        <li>A08 has zero quantity. A09 requests a partial carton. Neither fits these whole-unit rules.</li>
+        <li>A10 could be 4 May or 5 April. A11 asks for a day that does not exist.</li>
+      </ul>
+      <p>This exercise tests specific rules. For a pilot, measure correction time and missed issues on a separate set of previously unseen, authorised examples.</p>
+    </details>
+  </section>
   <Cta topic="software" heading="Does your team retype orders?" body="Tell us which step takes the most time. Keep live orders and customer details out of the message."/>
 </Base>
 <script>
- import {orderSample,masterSample,correctedSample,reviewOrder,orderExport,type Review} from '../../lib/order';
+ import {orderSample,masterSample,correctedSample,exercise,reviewOrder,orderExport,orderPieces,type Review} from '../../lib/order';
  import {asCsv,download} from '../../lib/files';
  const select=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
  const order=select<HTMLTextAreaElement>('order'),catalog=select<HTMLTextAreaElement>('catalog');
@@ -108,7 +131,7 @@ const app={
    select('lines').replaceChildren(...rows.map(render));
    select('totals').textContent=blocked?
      blocked+' of '+rows.length+(rows.length===1?' line':' lines')+(blocked===1?' needs':' need')+' review. Reviewed export is on hold.':
-     rows.length+' '+(rows.length===1?'line matches':'lines match')+' the checks. Total quantity is '+rows.reduce((n,r)=>n+(r.pieces??0),0).toLocaleString('en-US')+' pieces.';
+     rows.length+' '+(rows.length===1?'line matches':'lines match')+' the checks. Total quantity is '+orderPieces(rows).toLocaleString('en-US')+' pieces.';
    select('review-title').textContent=blocked?'2. Review the exceptions':'2. Check the matched quantities';
    select('fix-box').hidden=!isSample();
    select('hold').hidden=!blocked;select('accept').hidden=!!blocked;
@@ -118,14 +141,18 @@ const app={
  for(const field of [order,catalog])field.addEventListener('input',invalidate);
  select('run').addEventListener('click',()=>check());
  select('fix').addEventListener('click',()=>{if(isSample()){order.value=correctedSample;check()}});
- function replace(demo:boolean){
-   if((order.value||catalog.value)&&!isSample()&&!(catalog.value===masterSample&&order.value===correctedSample)
+ function replace(next:string){
+   if((order.value||catalog.value)&&!(catalog.value===masterSample&&[orderSample,correctedSample,exercise].includes(order.value))
       &&!window.confirm('Replace both sets of rows? Changes will be lost.'))return;
-   order.value=demo?orderSample:'';catalog.value=demo?masterSample:'';
-   invalidate();if(demo)check(false);order.focus();
+   order.value=next;catalog.value=next?masterSample:'';
+   invalidate();if(next)check(false);order.focus();
  }
- select('clear').addEventListener('click',()=>replace(false));
- select('load-demo').addEventListener('click',()=>replace(true));
+ select('clear').addEventListener('click',()=>replace(''));
+ select('load-demo').addEventListener('click',()=>replace(orderSample));
+ select('exercise').addEventListener('click',()=>replace(exercise));
+ for(const [id,filename,content] of [['exercise-file','training-order',exercise],['exercise-products','training-products',masterSample]]){
+   select(id).addEventListener('click',()=>download(filename+'.csv',content.replaceAll('\n','\r\n')+'\r\n','text/csv'));
+ }
  confirmed.addEventListener('change',()=>{approve.disabled=!permitted()});
  select('approved').addEventListener('click',()=>{
    if(permitted()) download('aresyn-reviewed-order.csv',asCsv(orderExport(rows,true)),'text/csv');
@@ -145,6 +172,9 @@ label{min-width:0}
 textarea{font: .94rem/1.55 ui-monospace,monospace;background:#f8f8f4;min-height:195px}
 label .small{display:block;font-weight:400;overflow-wrap:anywhere}
 #example-note,details p,.tool h2+p{margin-top:18px}
+.tool .eyebrow+h2{margin-top:12px}
+details ul{padding-left:1.4em;margin-top:1em}
+details li{margin-bottom:.4em}
 details{margin-top:24px}
 #error:not(:empty){color:#972d09;margin-top:15px}
 .lines{margin-top:28px}
