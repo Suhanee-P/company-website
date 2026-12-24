@@ -89,19 +89,17 @@ for(const preview of document.querySelectorAll<HTMLElement>('[data-preview]')){
 }
 </script>
 <style>
-.preview{min-width:0;--wash:#d7e4db;--wash2:#eaf1e8}
-[data-preview=ai]{--wash:#cfcede;--wash2:#f1eef6}
-[data-preview=cloud],[data-preview=integrations]{--wash:#c6d8de;--wash2:#ebf2f2}
-[data-preview=web],[data-preview=suppliers],[data-preview=documents]{--wash:#e1d2c2;--wash2:#f2ede5}
-.board{padding:0 clamp(12px,1.65vw,28px) 18px;border-radius:23px;background:radial-gradient(ellipse at 5% 0%,var(--wash2),var(--wash) 85%)}
+.preview{min-width:0}
+.board{padding:0 0 6px}
 .board-top,.controls{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#354640;font-size:.8rem;font-weight:600}
 .board-top{min-height:51px;padding-inline:2px}
 .board-top button,.controls button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-weight:650;font-size:.86rem;color:var(--ink)}
 .board-top button:hover,.controls button:hover{color:var(--orange)}
-.frames{box-shadow:0 1px 3px #182b2520,0 8px 20px -7px #10241c35;border-radius:12px}
-.picture{display:block;cursor:zoom-in;border-radius:12px;overflow:hidden}
+.frames{border:1px solid #17282825;box-shadow:0 2px 5px #10241c0b,0 12px 34px -12px #10241c36;border-radius:10px;background:white}
+[data-preview=cloud] .frames,[data-preview=mobile] .frames{border:0}
+.picture{display:block;cursor:zoom-in;border-radius:9px;overflow:hidden}
 .picture img{width:100%;height:auto}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:422px;margin:17px auto 0;background:#ffffff8f;border-radius:25px;padding:4px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:422px;margin:19px auto 0;background:#e8ebe5;border-radius:25px;padding:4px}
 .tabs button{padding:10px 9px;min-height:41px;line-height:1.19;color:#2e413a;letter-spacing:-.012em;font-weight:600;font-size:.9rem;border-radius:22px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 4px #273a3036}
 .tabs button[aria-pressed=false]:hover{background:#ffffffa8}
@@ -116,9 +114,9 @@ dialog::backdrop{background:#101e18c9}
 .pan{overflow:auto;max-height:66dvh;border-radius:10px;background:#e3e8e2;overscroll-behavior:contain}
 .pan img{margin:auto;max-width:min(100%,92.4dvh);height:auto;width:100%}
 .pan.closer img{max-width:none;width:max(840px,145%)}
-dialog .tabs{background:var(--sage);margin-top:14px}
+dialog .tabs{margin-top:14px}
 .detail-copy{margin:auto;text-align:center}
 @media(prefers-reduced-motion:no-preference){.frames img{animation:enter .22s ease-out}@keyframes enter{from{opacity:.84}to{opacity:1}}}
-@media(max-width:540px){.board{border-radius:16px;padding:0 10px 11px}.board-top{font-size:.72rem;min-height:45px}.board-top button{font-size:.8rem}.tabs{margin-top:11px;border-radius:20px}.tabs button{padding:8px 5px;font-size:.81rem;min-height:44px}.controls{gap:10px}.controls strong{font-size:.92rem}.controls button{font-size:.82rem}.detail-copy,figcaption{font-size:.88rem}dialog{padding:0 10px 14px}.pan{max-height:56dvh}}
+@media(max-width:540px){.board{padding:0 0 2px}.picture,.frames{border-radius:7px}.board-top{font-size:.72rem;min-height:45px}.board-top button{font-size:.8rem}.tabs{margin-top:11px;border-radius:20px}.tabs button{padding:8px 6px;font-size:.81rem;min-height:44px}.controls{gap:10px}.controls strong{font-size:.92rem}.controls button{font-size:.82rem}.detail-copy,figcaption{font-size:.88rem}dialog{padding:0 10px 14px}.pan{max-height:56dvh}}
 @media print{.tabs,.board-top button,dialog{display:none}}
 </style>

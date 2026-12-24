@@ -10,10 +10,10 @@ import {service} from '../../lib/seo';
 <Base title="Software development and IT services | Aresyn Technologies" description="AI automation, ERP and API integration, web and mobile apps, business reporting and cloud support. Built in-house in Gujarat for companies in India and the EU." path="/services" pageType="CollectionPage" schema={technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
 <Intro label="In-house engineering · India and the EU" title="Software and IT services" intro="Bring us an idea, a manual task or a system that needs work. Our team handles design, development, testing, deployment and ongoing support."/>
 <p class="wrap small preface">Explore each service through two sample screens with fictional data.</p>
-<div class="cards wrap three tech">{technology.map(s=><a class="card" href={'/services/'+s.slug}><div class="thumbnail" data-kind={s.topic}><img width="840" height="600" src={'/screens/'+s.topic+'-1.svg'} alt={'Illustrative '+s.short+' screen with fictional data'} loading="lazy"/></div><h2>{s.short}</h2><p>{s.summary}</p><span class="link">Explore this service <Arrow/></span></a>)}</div>
+<div class="cards wrap tech">{technology.map(s=><a class="card" href={'/services/'+s.slug}><div class="thumbnail"><img width="840" height="600" src={'/screens/'+s.topic+'-1.svg'} alt={'Illustrative '+s.short+' screen with fictional data'} loading="lazy"/></div><h2>{s.short}</h2><p>{s.summary}</p><span class="link">Explore this service <Arrow/></span></a>)}</div>
 <section class="wrap section" id="trade-services">
  <div class="between sub"><div><div class="eyebrow">Aresyn Trade</div><h2>India–EU trade services</h2></div><a href="/trade" class="link">Explore Aresyn Trade <Arrow/></a></div>
- <div class="cards">{services.map(s=><a href={'/services/'+s.slug} class="card"><div class="thumbnail" data-kind={s.topic}><img width="840" height="600" src={'/screens/'+(s.topic==='software'?'orders':s.topic)+'-1.svg'} alt={'Illustrative '+s.short+' screen with fictional data'} loading="lazy"/></div><span class="tag">{s.audience}</span><h3>{s.short}</h3><p>{s.summary}</p><span class="link">See the scope <Arrow/></span></a>)}</div>
+ <div class="cards">{services.map(s=><a href={'/services/'+s.slug} class="card"><div class="thumbnail"><img width="840" height="600" src={'/screens/'+(s.topic==='software'?'orders':s.topic)+'-1.svg'} alt={'Illustrative '+s.short+' screen with fictional data'} loading="lazy"/></div><span class="tag">{s.audience}</span><h3>{s.short}</h3><p>{s.summary}</p><span class="link">See the scope <Arrow/></span></a>)}</div>
 </section>
 <Cta topic="software" heading="Where do you want to start?" body="Tell us what your team does now and which part you would like to change."/>
 </Base>
@@ -22,13 +22,10 @@ import {service} from '../../lib/seo';
 .card :is(h2,h3,p,.tag,.link){margin-inline:12px}
 .card .tag{margin-bottom:13px}
 .preface{margin-bottom:19px}
-.thumbnail{width:100%;background:linear-gradient(145deg,#ecf0e7,#cadccc);border-radius:14px;overflow:hidden;padding:clamp(12px,1.4vw,20px);margin-bottom:24px}
-.thumbnail[data-kind=ai]{background:linear-gradient(145deg,#efeef4,#cfcee2)}
-.thumbnail:is([data-kind=cloud],[data-kind=integrations],[data-kind=buyers]){background:linear-gradient(145deg,#ebf1f2,#c4d7df)}
-.thumbnail:is([data-kind=web],[data-kind=suppliers],[data-kind=documents]){background:linear-gradient(145deg,#f0ece4,#dfcebe)}
-.thumbnail img{width:100%;border-radius:6px;box-shadow:0 5px 14px #13241a24}
+.thumbnail{width:100%;border:1px solid #14242415;border-radius:11px;overflow:hidden;margin-bottom:24px;background:#edf0ee}
+.thumbnail img{width:100%;height:auto}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){.thumbnail img{transition:transform .24s ease-out}.card:hover img{transform:scale(1.04)}}
-#trade-services .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:760px){#trade-services .cards{grid-template-columns:1fr}}
+.cards.tech,#trade-services .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.cards.tech,#trade-services .cards{grid-template-columns:1fr}}
 .tech h2{font-size:clamp(1.45rem,2.12vw,2rem)}.sub{margin-bottom:32px}section#trade-services{padding-bottom:0}
 </style>

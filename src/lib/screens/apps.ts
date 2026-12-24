@@ -1,55 +1,50 @@
-import {ink,muted,white,line,green,mint,blue,ice,brown,peach,rect,card,circ,path,rule,text,heading,cap,frame,icon,pill,mark,button,tag,photo,avatar,logo,at} from './common';
+import {white,rect,circ,path,rule,text as t,icon,at,photo,mark} from './common';
 
-export function portal(staff:boolean,image:string){
- if(staff){
-  const tasks=['Request received','Assigned to sample desk','Check fabric availability','Confirm dispatch'];
-  return frame('Sample desk','Request SR-018',heading(94,108,'Sample request SR-018')+pill(672,84,140,'In review',blue,ice)+
-    card(94,143,720,162)+photo('swatches',image,113,163,136,121)+text(273,196,'Cotton percale',23,700)+
-    tag(273,228,'Ivory   /   240 × 280 cm')+tag(273,260,'Request for one sample')+avatar(651,226,'MS',peach,brown,20)+tag(689,220,'Assigned to')+text(689,243,'M. Shah',17,600)+
-    card(94,326,720,245)+text(117,364,'Request progress',20,700)+
-    tasks.map((s,i)=>{const y=395+i*44;return (i<3?path(`M129 ${y+6}v38`,i<1?green:line,2):'')+(i<2?mark(129,y):circ(129,y,10,i===2?blue:line)+circ(129,y,5,white))+text(155,y+6,s,17,i===2?700:400,i===2?blue:ink)+text(782,y+6,['09:24','09:28','Up next','Waiting'][i],15,500,muted,'end')}).join(''),green,1);
- }
- return rect(0,0,840,600,'#f9f7f0')+rect(0,0,840,78,white)+rule(0,78,840)+logo(28,23,'#27453e')+
- text(73,48,'Sample room',22,700)+text(385,46,'Collection',17,600)+text(508,46,'Requests',17,500,muted)+text(624,46,'Help',17,500,muted)+avatar(787,40,'NK',peach,brown,21)+
- icon('left',28,102,muted,18)+tag(57,117,'Collection    /    Bed linen')+photo('fabric',image,29,145,377,419,15)+
- cap(444,166,'Bedding   /   01')+heading(443,215,'Cotton percale',34)+text(444,247,'Choose a finish for your sample.',17,400,muted)+
- rule(444,272,360)+text(444,304,'Colour',16,700)+text(514,304,'Ivory',16,400,muted)+
- ['#efe9dc','#b6bfae','#95979e','#a37b63'].map((color,i)=>circ(467+i*54,345,22,i===0?'#285b49':'none')+circ(467+i*54,345,20,white)+circ(467+i*54,345,17,color)).join('')+
- text(444,407,'Finished size',16,700)+card(444,424,356,55,8)+text(462,458,'240 × 280 cm',18,500)+icon('down',756,441)+
- rect(444,505,356,57,'#24483e',10)+text(469,541,'Request a sample',18,600,white)+icon('arrow',751,521,white,24);
+const ink='#111927',blue='#144fe1',gray='#626d81',green='#056f4d',mint='#d6f8e4';
+function handset(x:number,y:number,id:string,body:string,night:boolean,online:boolean){
+ const fg=night?white:ink;
+ const battery=rect(224,11,17,8,'none',2,fg)+rect(225.5,12.5,11,5,fg,1)+rect(242,13,1.5,4,fg,1);
+ const chrome=t(17,20,online?'10:47':'10:43',12,700,fg)+
+  (online?icon('bars',198,6,fg,17):path('M201 19l11-10v10Z',fg,1)+path('M197 7l19 15',fg,1.6))+
+  battery+circ(130,16,6,'#0c0e13')+circ(130,16,3,'#242934')+circ(129,15,1,'#4c5666')+rect(88,504,84,4,fg,2);
+ return at(x,y,rect(-11,84,4,64,'#25272d',2)+rect(267,148,4,46,'#161823',2)+
+    rect(-8,-8,276,534,'#090a10',32,'#868a93',2.5)+rect(-5,-5,270,528,'#070708',30,'#292b30')+
+    `<clipPath id="${id}">${rect(0,0,260,518,white,25)}</clipPath><g clip-path="url(#${id})">${body}${chrome}</g>`);
 }
-
-export function cloud(recovered:boolean){
- const bg='#192633',border='#334657',fog='#aec2d5',light='#edf6ff',ok='#70dfba',warn='#ffb381';
- const c=recovered?ok:warn;
- const head=heading(94,111,'Release monitor',29,light)+pill(649,84,163,recovered?'Checks passed':'Import failed',c,recovered?'#173e3c':'#47312b');
- const health=card(94,142,720,170,15,bg,border)+icon('server',116,164,fog,21)+text(150,182,'Inventory import',18,600,light)+
- text(789,182,recovered?'v1.8.2   /   Restored':'v1.8.3   /   Test',16,600,c,'end')+
- Array.from({length:54},(_,i)=>{
-   const v=i+(recovered?14:0);
-   const base=v>=46&&v<54?warn:ok;
-   return rect(117+i*12.5,209,8,44,i===53?c:base,2);
- }).join('')+
- tag(117,284,recovered?'10:20':'10:06',fog)+text(451,284,'One check per minute',15,400,fog,'middle')+text(786,284,recovered?'11:13':'10:59',15,400,fog,'end');
- const events=recovered?[['11:00','Previous version restored'],['11:02','Import completed'],['11:13','Records reconciled']]:[['10:47','New version deployed'],['10:52','First missed import'],['10:59','Support alerted']];
- const log=card(94,333,457,237,15,bg,border)+text(117,372,'Event log',19,600,light)+events.map(([time,label],i)=>rule(117,393+i*54,410,border)+text(117,427+i*54,time,15,500,fog)+circ(183,421+i*54,4,i===0?ok:c)+text(201,427+i*54,label,17,500,light)).join('');
- const next=card(569,333,245,237,15,bg,border)+icon(recovered?'check':'time',591,351,c,23)+text(627,371,recovered?'Recovered':'Recovery',18,600,light)+
- tag(591,416,'Last good version',fog)+heading(591,455,'v1.8.2',29,light)+rect(590,494,202,49,recovered?'#20423d':'#fcb078',8)+text(691,524,recovered?'View checks':'Review rollback',16,600,recovered?ok:'#212934','middle');
- return frame('Cloud operations','Test environment',head+health+log+next,'#387c70',0,true);
-}
-
-export function mobile(synced:boolean,image:string){
- const back=`<defs><linearGradient id="mint" x2="1" y2="1"><stop stop-color="#ebf1e9"/><stop offset="1" stop-color="#b9ccbf"/></linearGradient><pattern width="18" height="18" id="paper" patternUnits="userSpaceOnUse">${circ(4,4,1.1,'#b0c6b856')}</pattern></defs>`+rect(0,0,840,600,'url(#mint)')+rect(0,0,840,600,'url(#paper)');
- const phone=rect(2,9,284,551,'#1a302531',44)+rect(0,0,284,551,'#0f1816',43,'#50645a',3)+rect(8,8,268,535,'#f9faf8',36)+
- text(30,35,synced?'10:15':'10:12',14,700)+rect(105,17,75,22,'#101715',11)+icon('bars',209,18,ink,19)+rect(234,24,19,10,ink,2)+rect(252,27,3,4,ink,1)+
- icon('left',23,61,ink,23)+text(58,79,'Receive stock',20,700)+
- photo('camera',image,21,105,242,216,15)+path('M44 196v-15h17m162 0h17v15m0 59v15h-17m-162 0H44v-15',white,3)+path('M46 226h192','#7fffd7',2)+
- pill(32,116,107,synced?'Online':'Offline',synced?green:brown,synced?mint:peach)+
- tag(25,355,'Last scan')+heading(24,385,'CTN-030',23)+rect(217,350,41,41,mint,11)+icon('check',226,359,green,23)+
- rule(26,405,230)+icon(synced?'cloud':'time',25,422,synced?green:brown,21)+text(54,439,synced?'3 records synced':'3 saved on device',16,600,synced?green:brown)+button(23,465,238,'Scan next carton','#194c3b')+rect(92,525,101,5,ink,3);
- const desk=rect(400,107,390,397,'#12302216',23)+card(399,100,390,395,23)+rect(423,126,43,43,mint,12)+icon('box',433,136,green,23)+
- text(478,143,'Stock register',20,700)+tag(478,165,'Receiving bay 04')+rule(423,190,341)+
- ['CTN-028','CTN-029','CTN-030'].map((label,i)=>icon('scan',423,214+i*64,muted)+text(459,232+i*64,label,17,600)+pill(643,210+i*64,120,synced?'Synced':'Waiting',synced?green:brown,synced?mint:peach)).join('')+
- rule(424,400,340)+text(424,443,synced?'3 of 3 received':'0 of 3 received',19,600)+text(759,443,synced?'10:15':'10:12',15,400,muted,'end')+rect(424,462,338,7,synced?green:line,4);
- return back+path('M337 302h65',synced?green:'#849d89',2,'none','4 7')+at(55,24,phone)+desk+circ(372,302,23,synced?green:white)+icon(synced?'check':'sync',361,291,synced?white:muted);
+export function mobile(online:boolean,image:string){
+ const stage=`<defs><linearGradient id="floor" x1="10%" x2="90%" y2="100%"><stop stop-color="#7badff"/><stop offset=".61" stop-color="#3560df"/><stop offset="1" stop-color="#1630a1"/></linearGradient><filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>`+
+  rect(0,0,840,600,'url(#floor)')+path('M0 550L840 80V600H0Z','none',0,'#111e9024')+
+  `<g filter="url(#shadow)">${rect(109,56,278,533,'#09144496',35)}${rect(460,80,278,528,'#09144491',35)}</g>`;
+ const badge=online?mint:'#ffedae',tone=online?green:'#884609';
+ const camera=rect(0,0,260,518,'#101318')+
+    icon('left',13,45,white,23)+t(50,63,'Scan carton',18,600,white)+icon('bolt',221,46,white,21)+
+    photo('barcode',image,0,83,260,256,0)+
+    path('M0 83H260V172H0ZM0 172H31V279H0ZM229 172H260V279H229ZM0 279H260V339H0Z','none',0,'#10131965')+
+    path('M32 193v-21h22M206 172h22v21M32 258v21h22M206 279h22v-21',white,3)+
+    path('M40 225h180','#ff3d4b',2)+rect(50,297,160,27,'#090b10bf',15)+t(130,315,'Centre the barcode',13,500,white,'middle')+
+    t(17,368,'Last scanned',13,500,'#bbc4cf')+rect(167,351,78,24,badge,13)+circ(180,363,3,tone)+t(191,368,'Offline',13,600,tone)+
+    icon('box',17,385,'#82a9ff',21)+t(47,402,'CTN-030',19,600,white)+icon('check',221,383,'#85ebbd',23)+
+    t(17,427,'3 saved on device',15,500,'#c5cddc')+
+    rect(15,446,230,40,'#374254',21)+t(130,471,'View receipt',15,600,white,'middle');
+ const history=rect(0,0,260,518,'#111a29')+icon('left',13,45,white,23)+t(49,63,'Sync history',18,600,white)+icon('sync',222,47,white,18)+
+  circ(130,136,39,'#1d443d')+circ(130,136,26,'#48d8a5')+icon('check',114,120,ink,32)+
+  t(130,207,'3 of 3 received',22,700,white,'middle')+t(130,233,'WH/IN/00027',15,500,'#aebedb','middle')+
+  path('M24 276v109','#40516f',2)+
+  [['10:43','Saved on this device'],['10:46','Connection restored'],['10:47','Receipt confirmed']].map(([time,state],i)=>
+    circ(24,279+51*i,5,i===2?'#48d8a5':'#adc1db')+t(39,284+51*i,time,13,500,'#adbfdd')+t(86,284+51*i,state,13.5,500,white)).join('')+
+  rule(15,405,230,'#3d4e69')+t(17,430,'Last item',14,400,'#adbfdd')+t(242,430,'CTN-030',15,700,white,'end')+
+  rect(15,449,230,40,'#33425f',20)+t(130,474,'View receipt',15,600,white,'middle');
+ const lines=['028','029','030'].map((id,i)=>{
+    const y=178+74*i;
+    return icon('box',16,y+15,gray,19)+t(43,y+21,'CTN-'+id,15.5,600,ink)+t(43,y+43,'A-03   /   Bin '+(4+i),12.5,500,gray)+
+     (online?t(180,y+30,'1 unit',14,500,gray)+mark(231,y+25,green):
+      rect(155,y+8,90,34,white,7,'#cbd0da')+t(169,y+31,'−',19,500,blue,'middle')+t(200,y+30,1,16,700,ink,'middle')+t(231,y+31,'+',19,500,blue,'middle'))+
+     rule(15,y+62,229,'#dde0e6');
+ }).join('');
+ const entries=rect(0,0,260,518,white)+icon('left',13,45,ink,22)+t(47,62,'Receipts',18,600,ink)+
+   [0,6,12].map(d=>circ(236,49+d,1.55,ink)).join('')+t(15,105,'WH/IN/00027',23,700,ink)+
+   rect(15,122,230,34,badge,6)+icon(online?'check':'sync',25,130,tone,18)+t(54,144,online?'Synced at 10:47':'Waiting for a connection',13.5,600,tone)+lines+
+   t(16,422,online?'Received':'Total scanned',14,500,gray)+t(244,422,'3 cartons',15,600,ink,'end')+
+   rect(15,446,230,40,online?green:blue,21)+t(130,471,online?'Done':'Save for sync',15,600,white,'middle');
+ return stage+handset(111,29,'scan',online?history:camera,true,online)+handset(468,51,'receipt',entries,false,online);
 }

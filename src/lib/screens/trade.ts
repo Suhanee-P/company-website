@@ -1,69 +1,53 @@
-import {ink,muted,white,line,green,mint,blue,ice,brown,peach,rect,card,circ,path,rule,text,heading,cap,frame,icon,pill,mark,tag,photo,avatar} from './common';
-
-export function buyers(detail:boolean){
- const top=heading(94,109,'Buyer research')+pill(610,84,204,'Illustrative accounts',blue,ice,false);
- if(detail){
-  const lines=[['Range evidence','White hotel sheets in the range'],['Unconfirmed','Who approves the wash test?'],['Before contact','Check for an existing distributor']];
-  return frame('Trade research','Account notes',top+card(94,141,720,433)+rect(119,166,58,58,ice,15)+icon('shop',133,179,blue,30)+heading(192,189,'Account NL-04',23)+tag(192,216,'Netherlands   /   Hospitality wholesale')+pill(618,179,167,'Check route',brown,peach)+
-  lines.map(([a,b],i)=>rule(120,249+i*60,665)+text(120,286+i*60,a,16,500,muted)+text(320,286+i*60,b,17,600)).join('')+
-  rect(119,435,670,110,'#ecf5f0',11)+cap(140,463,'Question to prepare',green)+text(139,495,'Which wash programme and finished dimensions',20,500)+text(139,521,'would your laundry use to accept one test sheet?',20,500),'#276c56',4);
- }
- const list=[['NL','NL-04','Hotel sheets','Wholesaler','Check route'],['DK','DK-03','Contract linen','Distributor','Check size'],['NL','NL-08','Printed covers','Online shop','Exclude']];
- const table=card(94,141,720,433)+text(119,180,'White cotton sheets',22,700)+tag(120,207,'Two markets   /   Three profiles')+card(639,163,148,42,8)+text(655,190,'All markets',16,600)+icon('down',755,175,muted,19)+
- rect(95,232,718,48,'#edf3f0')+['Account','Range','Channel','Decision'].map((v,i)=>text([120,287,468,654][i],262,v,15,600,muted)).join('')+
- list.map(([iso,code,category,channel,status],i)=>{
-  const y=322+i*76;return rect(119,y-23,39,36,iso==='DK'?peach:ice,9)+text(138,y,iso,14,700,iso==='DK'?brown:blue,'middle')+text(169,y,code,16,600)+text(287,y,category,16,500)+text(468,y,channel,16,500)+pill(639,y-20,149,status,i===2?muted:i===1?blue:brown,i===2?'#edf0ef':i===1?ice:peach)+rule(119,y+32,666)
- }).join('')+circ(129,542,5,brown)+text(147,548,'Buyer interest has not been confirmed.',16,500,muted);
- return frame('Trade research','Account list',top+table,'#276c56',4);
-}
-
-export function suppliers(detail:boolean){
- const top=heading(94,109,'Supplier comparison')+pill(627,85,185,'Sample review',blue,ice);
- if(detail){
-  const checks=[['Finished dimensions','Supplier statement','70 × 140 cm'],['Fabric weight','Supplier statement','500 g/m²'],['Wash performance','Test report','Missing'],['Sample reference','Matching lot ID','Pending']];
-  const box=card(94,141,720,433)+text(119,181,'Mill A   /   Bath towel',22,700)+tag(119,211,'Evidence required for this exact item')+pill(609,171,177,'2 open checks',brown,peach)+
-    checks.map(([item,source,status],i)=>{
-      const y=274+i*59;return rule(116,y-34,674)+text(117,y,item,17,600)+tag(357,y,source)+text(770,y,status,17,600,i<2?ink:brown,'end')
-    }).join('')+rect(115,482,678,66,'#fff1e5',9)+icon('flag',134,502,brown)+text(171,521,'Obtain a matching sample and wash report before approval.',17,500,brown);
-  return frame('India sourcing','Evidence',top+box,'#8a5130',5);
- }
- const rows=[['Dimensions','70 × 140 cm','70 × 140 cm','70 × 140 cm'],['Weight','500 g/m²','500 g/m²','450 g/m²'],['Minimum batch','Up to 1,000','800 pcs','600 pcs'],['Wash report','Same item','Pending','Other item']];
- const content=card(94,141,720,433)+heading(119,181,'White bath towel',23)+tag(119,209,'Two illustrative mill responses')+rect(95,233,718,48,'#eff1ec')+
- ['Requirement','Target','Mill A','Mill B'].map((v,i)=>text([117,316,489,648][i],263,v,16,600,muted)).join('')+
- rows.map((row,i)=>{const y=316+i*55;return rule(116,y+20,675)+row.map((v,j)=>{const alert=(i===1&&j===3)||(i===3&&j>1);return (alert?rect([117,316,489,648][j]-6,y-21,112,30,peach,6):'')+text([117,316,489,648][j],y,v,16,j===0||alert?600:400,alert?brown:ink)}).join('')}).join('')+
- tag(117,548,'Next action')+text(316,548,'Request a sample',17,600,green)+text(649,548,'Hold',17,600,brown);
- return frame('India sourcing','Specifications',top+content,'#8a5130',5);
-}
-
-export function orders(detail:boolean,image:string){
- const top=heading(94,109,'Sample board')+pill(630,84,183,'3 active samples',green,mint);
- if(detail){
-  const history=[['1 Mar','Sent to buyer'],['4 Mar','Delivery confirmed'],['6 Mar','Wash test requested'],['8 Mar','Awaiting review']];
-  const inside=card(94,141,720,433)+photo('packed',image,116,166,285,183)+text(117,392,'Sheet   /   S-027',23,700)+tag(117,421,'Revision 02   •   Ivory')+
-  pill(117,453,185,'Awaiting review',brown,peach)+path('M429 171v322',line,1.3)+text(454,192,'Approval history',20,700)+
-  history.map(([date,label],i)=>{const y=238+i*58;return (i<3?path(`M463 ${y}v58`,line,2):'')+(i<3?mark(463,y):circ(463,y,8,brown))+tag(484,y+6,date)+text(550,y+6,label,16,500)}).join('')+
-  rect(115,505,676,49,'#eaf2ed',9)+text(133,536,'M. Shah  ·  Confirm the buyer’s wash result on 8 March.',17,600,green);
-  return frame('Export desk','Sample S-027',top+inside,green,1);
- }
- const items=[['Ready to send','S-029','Hand towel','Check the label','9 Mar','MF'],['In transit','S-028','Duvet cover','Confirm receipt','8 Mar','PV'],['Buyer review','S-027','Sheet','Ask for wash test','8 Mar','MS']];
- const board=items.map(([name,code,item,action,date,initial],i)=>{
-  const x=94+i*245,c=[green,blue,brown][i],bg=[mint,ice,peach][i];
-  return rect(x,143,229,419,'#e9eeeb',13)+circ(x+19,175,5,c)+text(x+34,181,name,17,600)+text(x+202,181,'1',15,600,muted,'middle')+card(x+10,206,209,314,11)+
-  (i===2?photo('box',image,x+20,217,189,107,8):rect(x+20,217,189,107,bg,8)+icon(i===1?'track':'box',x+89,244,c,52))+
-  tag(x+24,357,code)+text(x+24,387,item,20,700)+text(x+24,420,action,16,400,muted)+rule(x+24,440,178)+avatar(x+45,479,initial,bg,c,17)+icon('time',x+117,469,muted,18)+text(x+144,485,date,15,500)
- }).join('');
- return frame('Export desk','Pipeline',top+board,green,1);
-}
+import {white,rect,circ,path,rule,text as t,icon,at,avatar} from './common';
+const ink='#243246',edge='#d5dadd',teal='#007978',purple='#704761',muted='#5a6672',rust='#98470d';
 
 export function documents(detail:boolean){
- const top=heading(94,109,'Lot evidence')+pill(609,85,205,'One missing link',brown,peach);
- const entries=[['Cotton yarn','Batch Y-809','Invoice linked'],['Weaving','Roll W-044','Lot recorded'],['Finishing','Batch F-102','Link missing'],['Packing','Lot PK-82','List received']];
- const list=entries.map(([name,id],i)=>{const y=180+102*i;return(i<3?path(`M123 ${y+12}v90`,i===1?'#d59460':line,2.8,'none',i===1?'5 6':''):'')+
-  (i===2?circ(123,y+12,13,peach)+icon('alert',114,y+3,brown,18):mark(123,y+12))+
-  rect(148,y-26,264,85,i===2?'#fff3ea':white,11,i===2?'#dda574':line)+text(165,y+1,name,18,700)+tag(165,y+30,id)+(i===2?icon('flag',367,y-2,brown):icon('document',368,y-2,muted))}).join('');
- const side=detail?card(434,154,379,390)+icon('mail',458,183,blue)+text(492,202,'Question for the mill',20,700)+rule(458,227,330)+cap(458,264,'Needed record')+
- text(458,297,'Roll-to-batch register',20,600)+text(458,342,'Which record ties roll W-044',18)+text(458,369,'to finishing batch F-102?',18)+text(458,407,'Please include the lot IDs,',18)+text(458,434,'units and processing date.',18)+pill(459,479,186,'Draft for review',blue,ice):
- card(434,154,379,390)+icon('folder',457,182,green)+text(492,202,'Lot PK-82',21,700)+rule(458,227,330)+entries.map(([a,,state],i)=>{const y=267+i*51;return text(458,y,a,16,500,muted)+text(788,y,state,16,600,i===2?brown:ink,'end')}).join('')+
- rect(457,455,333,64,peach,9)+text(473,481,'Check W-044 against F-102',17,600,brown)+text(473,505,'before adviser review.',16,400,brown);
- return frame('Trade records','Trace a lot',top+list+side,'#235965',5);
+ if(detail)return draft();
+ const shell=rect(0,0,840,600,white)+rect(0,0,840,52,purple)+
+  icon('grid',16,16,white,20)+t(48,33,'Inventory',19,600,white)+
+  ['Overview','Operations','Products','Reporting'].map((s,i)=>t([167,261,368,468][i],32,s,15,500,white)).join('')+
+  icon('time',665,15,white,22)+avatar(721,26,'RS','#f8d09f',purple,16)+t(749,32,'R. Shah',15,500,white)+
+  t(16,81,'Lots   /   PK-82',16,500,teal)+t(16,116,'Traceability report',24,600,ink)+
+  rect(465,73,354,38,white,4,edge)+icon('magnify',474,83,muted,17)+rect(500,79,35,26,teal,3)+icon('box',508,83,white,17)+
+  rect(535,79,91,26,'#ededef')+t(546,97,'PK-82',14,500,ink)+t(609,97,'×',16,500,muted)+t(638,97,'Search…',14,400,muted)+icon('down',795,84,muted,16)+
+  rect(16,139,110,35,purple,3)+t(71,162,'Expand all',15,500,white,'middle')+t(146,162,'Print',15,600,teal)+t(209,162,'Actions',15,600,teal)+icon('down',268,149,teal,14)+
+  t(686,162,'1 – 4 / 4',15,400,ink)+rect(751,139,68,35,'#eaecee',3)+t(768,162,'‹',21,500,muted,'middle')+t(801,162,'›',21,500,muted,'middle');
+ const x=[21,271,384,492,609,694];
+ const table=rect(0,190,840,44,'#f0f2f3')+rule(0,190,840,edge)+
+ ['Reference','Date','Product','Lot / Batch','Qty','Evidence'].map((s,i)=>t(x[i],218,s,15,600,ink)).join('')+
+ path('M33 260v52h27v50h27v50h16','#a6adb2',1.4,'none','2 3')+
+ [['Packing list','8 Mar','Sheets','PK-82','48 pcs','Received'],['Finishing','6 Mar','Percale','F-102','120 m','Received'],['Weaving','4 Mar','Greige','W-044','124 m','Link missing'],['Yarn issue','2 Mar','Cotton','Y-809','48 kg','Received']].map(([ref,date,product,lot,qty,status],i)=>{
+    const y=234+50*i,start=24+27*i,gap=i===2;
+    return (gap?rect(0,y,840,50,'#fff2e5c9'):'')+rule(0,y,840,edge)+
+     (i<3?icon('down',start,y+16,gap?rust:ink,16):circ(start+8,y+25,3,muted))+
+     icon(i===0?'document':'box',start+25,y+15,teal,20)+t(start+52,y+31,ref,15,600,teal)+
+     [date,product,lot,qty].map((v,j)=>t(x[j+1],y+31,v,15,j===2?600:500,j===2?teal:ink)).join('')+
+     icon(gap?'alert':'check',691,y+16,gap?rust:teal,17)+t(715,y+31,status,14,600,gap?rust:teal);
+ }).join('')+rule(0,434,840,edge);
+ const warning=rect(0,460,840,140,'#f5f6f7')+rect(19,478,800,94,white,3,edge)+rect(19,478,5,94,'#df8c34')+
+ icon('alert',43,498,rust,21)+t(77,516,'Unverified link     W-044  →  F-102',17,600,ink)+
+ t(44,548,'The finishing record does not identify the input roll.',16,400,muted)+
+ rect(628,504,168,42,purple,4)+t(712,531,'Draft a question',15,600,white,'middle');
+ return shell+table+warning;
+}
+
+function draft(){
+ const bg='#f0f4f9',blue='#1652b8',light='#d9e7fb',grey='#4a586d';
+ const mail=rect(0,0,840,600,bg)+icon('mail',20,19,blue,28)+t(59,41,'Mail',21,500,ink)+
+ rect(190,10,524,47,'#e1e9f5',26)+icon('magnify',207,23,grey,21)+t(246,40,'Search messages',16,400,grey)+
+ avatar(799,33,'RS','#9860a8',white,18)+
+ rect(13,80,145,53,'#bee4fb',15)+path('M32 112l-1 5 5-1 13-13-4-4zM42 102l4 4',ink,1.6)+t(64,112,'Compose',15,600,ink)+
+ ['Inbox','Starred','Snoozed','Sent','Drafts','Archive'].map((s,i)=>at(0,151+i*41,(i===4?rect(-20,-2,196,37,light,19):'')+
+  icon(['inbox','flag','time','arrow','document','box'][i],22,7,grey,19)+t(57,22,s,15,i===4?700:500,ink)+(i===4?t(150,22,1,14,600,ink):''))).join('')+
+ rect(189,75,632,509,white,12,'#d5ddea')+rect(190,75,630,46,'#e2edff',10)+rect(190,107,630,14,'#e2edff')+
+ t(208,104,'New message',15,600,ink)+t(681,104,'Draft saved',13,500,grey)+path('M790 92l11 11m-11 0 11-11',ink,1.5)+
+ t(211,154,'To',15,500,grey)+rect(247,132,184,33,white,18,'#ccd4df')+avatar(265,149,'M',purple,white,12)+t(284,154,'Mill records team',14,500,ink)+
+ t(748,154,'Cc    Bcc',14,500,grey)+rule(208,174,591,edge)+
+ t(211,204,'Roll reference for finishing batch F-102',17,600,ink)+rule(208,222,591,edge);
+ const letter=['Hello,','','The packing list for PK-82 refers to finishing batch F-102.','We have a weaving note for W-044, but the input roll is blank','on the finishing record.','','Was W-044 used for F-102? Please share the register entry','showing the roll ID, date and length used in metres.','','Thank you,','R. Shah'].map((line,i)=>line?t(212,256+22*i,line,16.5,400,ink):'').join('');
+ const tools=rect(211,521,114,43,blue,22)+t(246,549,'Send',16,600,white)+path('M289 523v39','#ffffff60',1)+icon('down',296,535,white,15)+
+ t(347,550,'Aa',19,500,ink)+rule(347,553,21,ink)+path('M393 541l10-10c8-8 14 1 8 7l-14 14c-6 6-13 0-8-6l12-12m5 4-9 9',grey,2)+
+ icon('time',438,532,grey,21)+icon('box',489,532,grey,21)+[0,6,12].map(d=>circ(551,537+d,1.8,grey)).join('')+
+ path('M774 536h18m-14-4h10m-12 8 1 14h12l1-14',grey,1.8);
+ return mail+letter+tools;
 }

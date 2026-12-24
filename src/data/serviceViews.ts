@@ -7,7 +7,7 @@ export type ServiceView={
 };
 export const serviceViews:Record<string,ServiceView>={
  ai:{
-   labels:['Flag a conflict','Review the date'],
+   labels:['Check the PDF','Review the reply'],
    captions:['The order says 6 March. An email asks for 4 March. The date stays on hold.','A reviewer keeps the original date and flags the request for a reply. Nothing is sent automatically.'],
    heading:'Which parts of the inbox can we automate?',
    includes:[
@@ -18,7 +18,7 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  integrations:{
-   labels:['Incoming update','Replay check'],
+   labels:['Workflow','Replay check'],
    captions:['A shop changes an order from 96 to 112 pieces. The ERP still shows the previous quantity.','The approved update runs once. When the same message arrives again, the order stays at 112.'],
    heading:'Which systems can we connect?',
    includes:[
@@ -29,8 +29,8 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  data:{
-   labels:['Weekly report','Source records'],
-   captions:['The report separates 120 dispatched pieces from eight returns to show 112 net.','The same total can be traced to four dispatch records and the returns against them.'],
+   labels:['Delivery map','Source records'],
+   captions:['A regional report traces 112 net pieces to four countries after subtracting eight returns from 120 dispatched.','The same total can be traced to four dispatch records and the returns against them.'],
    heading:'Which numbers can your team verify?',
    includes:[
     ['Operational dashboards','Track open orders, dispatches, inventory or returns by date, site and product. Show when each measure was updated.'],
@@ -106,8 +106,8 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  documents:{
-   labels:['Trace a lot','Missing record'],
-   captions:['The packing list names a lot, but the link back to the finishing batch is missing.','A precise question goes to the mill before the records reach the customs adviser.'],
+   labels:['Trace a lot','Question for the mill'],
+   captions:['The packing list names a finishing batch. The record does not show which woven roll went into it.','A draft asks the mill for the roll ID, date and length needed to link weaving to finishing.'],
    heading:'What can we prepare for a document review?',
    includes:[
     ['An evidence index','Group invoices, packing lists, production records and supplier statements by order, item and lot.'],

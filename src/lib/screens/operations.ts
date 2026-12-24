@@ -1,49 +1,125 @@
-import {ink,muted,white,green,mint,blue,ice,brown,peach,rect,card,circ,path,rule,text,heading,cap,frame,icon,pill,mark,button,tag} from './common';
+import geography from '../../data/europe.json';
+import {ink,white,rect,card,circ,path,rule,text as t,heading,icon,at} from './common';
 
+// A document labelling workstation. Coloured field keys match the bounding boxes on the source.
 export function ai(done:boolean){
- const purple='#5953ab';
- const fields=[['Order number','PO-0738'],['Quantity','112 pcs'],['Delivery date','6 March']];
- const panel=heading(94,109,'Check the order')+pill(659,84,153,done?'Date reviewed':'Date conflict',done?green:brown,done?mint:peach)+
- card(94,140,340,433,15,'#e8ecef','#d8dfdf')+icon('document',113,159,muted,19)+text(142,175,'Order-0738.pdf',16,600)+tag(382,175,'1 / 1')+
- rect(120,202,291,247,'#d8dedf',4)+card(117,198,292,246,4)+rect(136,220,23,22,'#1e424b',4)+path('M142 235l6-10 5 10',white,2)+
- text(171,238,'Purchase order',20,700)+rule(136,261,255)+tag(136,289,'Reference')+text(389,289,'PO-0738',16,600,ink,'end')+
- tag(136,319,'Deliver by')+rect(315,301,77,24,done?mint:'#ffe5a7',3)+text(386,319,'6 March',16,700,ink,'end')+
- rule(136,342,255)+cap(136,367,'Item')+cap(360,367,'Qty')+text(136,395,'Cotton towel',17,500)+text(389,395,'112',17,600,ink,'end')+rule(136,414,255)+
- card(117,463,292,87,9)+icon('mail',134,478,muted,20)+text(163,495,'Buyer’s email',16,600)+text(135,526,'“Could we get it on 4 March?”',16,400)+
- card(450,140,362,433)+icon('bolt',473,164,purple)+text(505,183,'Extracted fields',20,700)+
- fields.map(([name,val],i)=>{const y=222+i*64;return tag(475,y,name)+text(475,y+25,val,20,600)+(i===2&&!done?icon('alert',765,y+3,brown):mark(775,y+15))+rule(475,y+39,312)}).join('')+
- rect(472,411,318,69,done?mint:'#fff4df',9)+text(486,438,done?'Original date retained':'Two dates found',17,700,done?green:brown)+text(486,462,done?'Reply still needs approval.':'Check the email before export.',16,400,ink)+
- button(472,502,318,done?'Review draft reply':'Review the date',done?green:purple);
- return frame('Document inbox','PO-0738',panel,purple,1);
+ const navy='#273850',field='#1567bc',gray='#627080',edge='#d5dce5',orange='#a13e02';
+ const take=(x:number,y:number,w:number,s:string,c:string,bg:string)=>rect(x,y-17,w,24,bg,1,c,1.25)+t(x+5,y,s,15,600,c);
+ const top=rect(0,0,840,600,'#e3e6ea')+rect(0,0,840,49,navy)+icon('left',13,14,white,20)+
+ t(48,30,'Review queue',15,500,'#bbcee4')+t(159,30,'/',15,400,'#abbdd6')+t(178,30,'PO-0738',15,600,white)+
+ t(551,30,'‹     12 of 38     ›',14,500,'#d6e3f1')+rect(687,9,137,31,done?'#23714b':'#2679cf',4)+t(755,30,done?'Saved to queue':'Save review',14,600,white,'middle');
+ const fields=[['Order number','PO-0738',field],['Article','Terry towel   /   TW-70','#8631bd'],['Quantity','112 pcs','#037c65'],['Delivery date','6 March',done?'#037c65':orange]];
+ const left=rect(0,49,306,551,white)+rule(0,96,306,edge)+t(19,79,'Fields',16,700,field)+rect(17,94,50,3,field)+t(90,79,'Source text',15,500,gray)+t(214,79,'History',15,500,gray)+
+ fields.map(([name,val,c],i)=>{
+   const y=122+77*i;
+   return rect(19,y-11,9,9,c,2)+t(36,y,name,14,600,navy)+card(18,y+10,267,38,4,i===3?'#fcf6eb':white,i===3?'#d98f44':edge)+
+    t(29,y+35,val,16,500,navy)+(i!==3||done?icon('check',257,y+19,'#288564',17):icon('alert',257,y+19,orange,17));
+ }).join('')+rect(18,423,267,103,done?'#e8f5ed':'#fff4dd',5)+
+ t(30,449,done?'Date confirmed for review':'Conflicting instruction',15,700,done?'#037c65':orange)+
+ t(30,474,done?'6 March remains on the order.':'4 March appears in the email.',14,400,navy)+t(30,497,done?'Reply needs approval.':'6 March appears in the PDF.',14,400,navy)+
+ icon('time',18,555,gray,16)+t(44,568,done?'Reviewer saved changes':'One field needs a decision',14,500,gray);
+ const toolbar=rect(306,49,534,47,'#f8fafb')+path('M306 49v551',edge,1)+icon(done?'mail':'document',324,63,gray,18)+
+ t(351,77,done?'Revised delivery.eml':'Order-0738.pdf',14,600,navy)+icon('down',500,65,gray,16)+t(570,78,'1  /  1',13,400,gray)+t(681,78,'−     95%    +',15,500,navy)+icon('magnify',805,64,gray,17);
+ const colors=['#e3f0ff','#f3eaff','#dff7ec','#ffeabc'];
+ const sheet=rect(336,120,478,449,'#b4bec8',1)+rect(334,118,478,449,'#fffefc',1)+
+ t(362,160,'PURCHASE ORDER',23,700,'#111c25','start',.65)+t(784,158,'PRINT COPY   /   1',11,500,gray,'end',.75)+
+ rule(362,178,421,navy)+t(362,206,'Receiving office',13,700,navy)+t(362,226,'Rotterdam, NL',14,400,ink)+
+ t(588,207,'PO no.',13,500,gray)+take(675,207,95,'PO-0738',field,colors[0])+t(588,240,'Deliver by',13,500,gray)+take(675,240,95,'6 March',orange,colors[3])+
+ rect(361,277,421,33,'#e7eaec')+t(370,298,'Item',13,600)+t(448,298,'Description',13,600)+t(690,298,'Qty',13,600)+t(745,298,'Unit',13,600)+
+ t(370,336,'TW-70',14,500)+take(443,336,102,'Terry towel','#8631bd',colors[1])+take(684,336,42,'112','#037c65',colors[2])+t(745,336,'pcs',14,500)+
+ rule(362,356,421,edge)+t(370,381,'Colour',13,400,gray)+t(448,381,'Ivory',14)+rule(362,400,421,edge)+t(363,431,'Dispatch instructions',14,700)+
+ t(363,455,'Quote the order number on all delivery notes.',14,400,'#45515d')+
+ rule(363,507,421,edge)+t(363,529,'Purchasing   /   Rev. 01',12,400,gray)+t(782,529,'Page 1',12,400,gray,'end');
+ const email=card(330,119,484,247,2,white,edge)+t(350,155,'Revised delivery for PO-0738',20,600,navy)+
+ t(350,189,'Purchasing team',15,600,ink)+t(788,189,'Today, 10:45',13,500,gray,'end')+rule(350,204,440,edge)+
+ t(350,238,'Hello,',16,400,ink)+t(350,273,'Could we receive the towels on',16)+take(582,273,78,'4 March',orange,colors[3])+t(665,273,'instead?',16)+t(350,307,'Please let us know if that is possible.',16)+
+ rect(350,327,158,25,'#e7edf3',3)+icon('document',358,332,field,14)+t(381,344,'Order-0738.pdf',13,500,field)+
+ card(330,385,484,183,3,white,edge)+icon('mail',350,403,gray,19)+t(380,418,'Suggested reply',16,600,navy)+
+ t(790,417,'DRAFT',12,700,orange,'end',.9)+rule(350,432,440,edge)+t(350,467,'Our order still shows 6 March. We’ll confirm',16,400,ink)+t(350,492,'whether an earlier delivery is possible.',16,400,ink)+
+ t(350,545,'Awaiting the dispatch team’s decision',14,500,gray);
+ return top+left+toolbar+(done?email:sheet);
 }
 
+// Integration editor with labelled input/output ports, a split branch and a run inspector.
 export function integrations(done:boolean){
- const node=(x:number,label:string,amount:string,symbol:string,c:string,bg:string)=>card(x,146,250,143)+rect(x+19,165,39,39,bg,10)+icon(symbol,x+28,174,c,21)+text(x+70,191,label,18,600)+heading(x+19,245,amount,32)+tag(x+19,271,'Order  •  SO-1042');
- const details=done?[['10:12','Quantity updated','ERP now holds 112 pieces','Applied'],['10:13','Same update received','Revision 02 already processed','Skipped'],['10:14','Warehouse check','One order with 112 pieces','Matched']]:[['10:05','Order created','96 pieces in both systems','Matched'],['10:10','New shop quantity','112 pieces requested','Changed'],['10:11','ERP update paused','A person needs to review','On hold']];
- const content=heading(94,109,'Order sync')+pill(633,84,180,done?'Records match':'Review needed',done?green:brown,done?mint:peach)+
- node(94,'Online store','112 pieces','shop',blue,ice)+node(563,'Warehouse',done?'112 pieces':'96 pieces','box',green,mint)+
- path('M344 215h71m81 0h67',done?green:'#9cacae',2,'none',done?'':'6 7')+path('M551 209l8 6-8 6',done?green:'#8a9c9d',2)+circ(453,215,35,done?green:'#ffc78d')+icon(done?'check':'sync',438,200,done?white:'#7b3b0f',30)+
- text(453,164,'Revision 02',16,600,ink,'middle')+text(453,275,done?'Applied once':'+16 pieces',17,600,done?green:brown,'middle')+
- card(94,313,719,260)+text(118,352,'Activity',21,700)+tag(653,352,'SO-1042  /  v2')+
- details.map(([time,title,note,status],i)=>{const y=391+i*66;const c=status==='Skipped'||status==='Changed'?blue:status==='On hold'?brown:green;
- return rule(115,y-21,676)+tag(116,y+17,time)+text(193,y+5,title,18,600)+tag(193,y+28,note)+pill(676,y-4,114,status,c,c===blue?ice:c===green?mint:peach)
- }).join('');
- return frame('Connections','Order history',content,'#2863a0',2);
+ const accent='#bf4c3f',green='#148157',gray='#686b74',border='#dfdfe5',off='#f8f8fa';
+ const header=rect(0,0,840,600,'#fcfcfd')+rect(0,0,840,52,white)+rule(0,52,840,border)+
+ icon('folder',15,18,gray,18)+t(42,33,'Operations',14,500,gray)+t(128,33,'/',15,400,gray)+t(145,33,'Sync order changes',16,600)+
+ t(542,32,'Saved',14,400,gray)+rect(614,11,89,30,'#eff8f0',5)+circ(628,26,4,green)+t(640,31,'Active',14,600,green)+
+ rect(716,10,108,32,'#2a2931',5)+t(770,31,'Publish',14,600,white,'middle')+
+ `<defs><pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse">${circ(3,3,1,'#dbdbe0')}</pattern></defs>`+rect(0,53,840,340,'url(#grid)')+
+ card(298,66,244,34,7,white,border)+rect(done?417:301,69,done?122:115,28,'#eeeeef',5)+t(358,89,'Editor',14,600,ink,'middle')+t(478,89,'Executions',14,600,ink,'middle');
+ const mono=(x:number,y:number,label:string,c=ink)=>`<g font-family="Menlo,Consolas,monospace">${t(x,y,label,14,400,c)}</g>`;
+ if(done){
+  const panel=rect(0,109,840,491,white)+rule(0,109,840,border)+rect(0,110,216,490,off)+path('M216 110v490',border,1)+
+   t(18,147,'Run history',18,600,ink)+icon('list',172,131,gray,20)+
+   [['#4103','10:24:02','43 ms'],['#4102','10:12:59','3 min 11 s'],['#4101','09:56:10','390 ms'],['#4100','09:45:37','127 ms']].map(([id,time,duration],i)=>at(0,170+i*86,
+     (i===0?rect(0,0,215,86,'#e1f1ec')+rect(0,0,4,86,green):'')+rule(0,0,215,border)+circ(23,23,4,green)+
+      t(37,28,id,15,600,ink)+t(190,28,duration,14,400,gray,'end')+t(19,57,'6 Mar, '+time,15,400,gray))).join('')+
+   t(18,565,'Load older runs',14,600,gray)+t(244,152,'Execution #4103',22,700,ink)+
+   rect(679,127,134,33,'#e0f3ea',5)+icon('check',690,134,green,19)+t(716,148,'Succeeded',15,600,green)+
+   t(245,187,'6 March at 10:24:02   /   43 ms',15,400,gray)+
+   rect(245,210,568,46,'#f0f8f4',5,'#c9e6d5')+icon('check',259,222,green,20)+t(289,239,'Applied once',15,600,green)+t(401,239,'Revision 02 was written by run #4102.',15,500,ink)+
+   icon('sync',245,282,'#7459ba',21)+t(276,299,'Keep existing',17,600,ink)+t(812,298,'1 item',14,500,gray,'end')+
+   rect(245,319,568,172,'#282834',6)+mono(265,349,'{','#d4deed')+
+   ['"order": "SO-1042",','"revision": 2,','"duplicate": true,','"writes": 0'].map((s,i)=>mono(291,375+i*26,s,i<2?'#85cbff':'#a0e4b5')).join('')+mono(265,478,'}','#d4deed')+
+   t(245,530,'Skipped',18,600,'#4e3884')+t(245,563,'ERP still holds 112 pieces.',17,500,ink);
+  return header+panel;
+ }
+ const node=(x:number,y:number,sym:string,c:string,label:string,note:string,active:boolean,split=false,entry=false,pending=false)=>{
+  const highlight=pending?'#d38a23':active?green:'#adb0bb';
+  return rect(x,y+2,70,70,'#20212b10',15)+rect(x,y,70,70,white,entry?28:15,highlight,active?2.3:1.5)+
+   (!entry?circ(x,y+35,5,highlight)+circ(x,y+35,3,white):icon('bolt',x-20,y+27,'#e37c42',16))+
+   circ(x+70,y+(split?20:35),5,highlight)+(split?circ(x+70,y+50,5,highlight):'')+
+   (sym==='if'?path(`M${x+19} ${y+35}h10q7 0 7-8t7-8h8m-7-6 7 6-7 6M${x+29} ${y+35}q7 0 7 8t7 8h8m-7-6 7 6-7 6`,c,3.5):icon(sym,x+18,y+18,c,34))+
+   t(x+35,y+93,label,14.5,600,'#22232b','middle')+t(x+35,y+111,note,12.5,400,gray,'middle')+
+   (pending?icon('time',x+48,y+48,'#b76811',16):active?icon('check',x+49,y+49,green,15):'');
+ };
+ const wire=(d:string,active=true)=>path(d,active?green:'#c0c0cc',2);
+ const graph=wire('M116 223H218')+wire('M288 223H392')+wire('M462 208C531 208 536 161 603 161',true)+wire('M462 238C529 238 539 313 603 313',false)+
+ node(46,188,'shop','#297757','Store event','SO-1042',true,false,true)+node(218,188,'sync','#4261c6','Match order','Revision 02',true)+
+ node(392,188,'if','#168b74','Seen before?','Order + revision',true,true)+node(603,126,'server','#db772c','Update ERP','112 pieces',true,false,false,true)+node(603,278,'list','#6753aa','Keep existing','Skip duplicate',false)+
+ t(139,211,'1 item',12,500,green)+t(317,211,'1 item',12,500,green)+t(476,188,'No',13,600,gray)+t(477,265,'Yes',13,600,gray)+
+ [0,1,2].map((i)=>card(784,105+i*43,35,35,6,white,border)+[t(802,129,'+',21,500,ink,'middle'),icon('magnify',793,157,gray,17),icon('time',793,201,gray,17)][i]).join('')+
+ card(16,342,105,34,4,white,border)+t(68,364,'−   90%   +',15,500,gray,'middle');
+ const inspect=rect(0,398,840,202,white)+rule(0,398,840,border)+t(20,425,'Execution #4102',16,700)+
+ circ(184,420,4,accent)+t(194,425,'Waiting for approval',14,600,accent)+
+ t(815,425,'10:12:59',13,400,gray,'end')+rule(0,442,840,border)+rect(0,443,247,157,off)+path('M247 443v157M545 443v157',border,1)+
+ ['Store event','Match order','Seen before?','Update ERP'].map((v,i)=>(i===3?rect(6,550,234,34,'#e8e8ed',5):'')+icon(i===3?'time':'check',18,455+35*i,i===3?accent:green,17)+t(46,469+35*i,v,14,500)).join('')+
+ t(265,469,'INPUT',12,700,gray,'start',.6)+mono(265,494,'{')+mono(282,516,'"order": "SO-1042",','#1f5b9c')+
+ mono(282,538,'"revision": 2,','#1f5b9c')+mono(282,560,'"quantity": 112','#1f5b9c')+mono(265,582,'}')+
+ t(564,469,'OUTPUT',12,700,gray,'start',.6)+t(564,502,'Quantity change',19,700,ink)+
+ t(563,533,'96 pieces  →  112 pieces',15,400)+t(563,562,'+16 pieces · Review required.',14,500,gray);
+ return header+graph+inspect;
 }
 
 export function data(detail:boolean){
- const c='#235f52';
- const stats=[['Dispatched','120',blue,ice,'box'],['Returned','8',brown,peach,'left'],['Net pieces','112',green,mint,'charts']].map(([label,total,color,bg,sym],i)=>{
- const x=94+i*244;return card(x,141,230,110)+text(x+19,175,label,17,500,muted)+heading(x+19,225,total,38)+rect(x+166,165,44,44,bg,12)+icon(sym,x+176,175,color,24)
+ const steel='#263853',azure='#447bc1',gray='#667991',border='#dce3ed';
+ const top=rect(0,0,840,600,'#f7f9fc')+rect(0,0,840,55,white)+
+ Array.from({length:9},(_,i)=>circ(18+i%3*7,20+Math.floor(i/3)*7,2.45,azure)).join('')+
+ t(50,33,'Operations',15,600,steel)+t(147,33,'/',15,400,gray)+t(164,33,'Dispatch report',15,600,steel)+
+ rect(487,10,236,34,'#eff3f8',6)+icon('magnify',500,19,gray,16)+t(526,32,'Search reports',14,500,gray)+
+ rect(738,10,86,34,azure,5)+t(780,32,'+   New',14,600,white,'middle')+rule(0,55,840,border)+
+ heading(22,96,detail?'Four dispatch records':'European deliveries',25,steel)+
+ card(539,69,153,36,6,white,border)+icon('time',550,78,azure,17)+t(577,92,'1–7 March',14,500,steel)+icon('down',665,79,gray,14)+
+ card(703,69,117,36,6,white,border)+t(715,92,'All items',14,500,steel)+icon('down',792,79,gray,14)+
+ ['Overview','Source rows','Returns'].map((s,i)=>t([23,130,253][i],137,s,15,600,i===Number(detail)?azure:gray)).join('')+
+ rule(20,150,800,border)+rect(detail?130:22,149,detail?91:74,3,azure);
+ const rows=[['D-510','Cotton towels','Germany',48,4,'#2e63ad'],['D-511','Bed sheets','France',36,0,'#5f97d9'],['D-512','Hand towels','Netherlands',24,2,'#81b6ec'],['D-513','Pillowcases','Italy',12,2,'#a8cff3']] as const;
+ const totals=['Dispatched','Returns','Net pieces'].map((label,i)=>{const x=27+i*266;return t(x,200,label,15,500,gray)+t(x,239,[120,8,112][i],35,700,steel)+
+   path(`M${x+115} 228${['l14 -10 14 4 13-12 14 5 14-10 14 3 14-12','l14-3 14 5 13-7 14 2 14-17 14 16 14-5','l14-12 14 7 13-10 14 4 14-12 14 3 14-16'][i]}`,[azure,'#bc805c','#3a9985'][i],2.4)
  }).join('');
- const top=heading(94,109,'Dispatch overview')+card(602,77,211,45,9)+icon('grid',616,90,muted,19)+text(647,105,'1 – 7 March',16,600)+icon('down',778,90)+stats;
- const weekly=[68,85,76,103,96,112];
- const chart=card(94,270,719,303)+text(116,310,'Net pieces by week ending',20,700)+tag(650,310,'Latest 6 weeks')+
- [0,40,80,120].map(v=>text(149,520-v*1.26,v,14,400,muted,'end')+rule(165,515-v*1.26,617)).join('')+
- weekly.map((qty,i)=>{const x=191+i*101,y=515-qty*1.26;return rect(x,y,57,515-y,i===5?c:'#b6d6ca',6)+text(x+29,y-10,qty,16,600,ink,'middle')+text(x+29,545,['31 Jan','7 Feb','14 Feb','21 Feb','28 Feb','7 Mar'][i],14,500,muted,'middle')}).join('');
- const rows=[['D-510','Cotton towels',48,4],['D-511','Bed sheets',36,0],['D-512','Hand towels',24,2],['D-513','Pillowcases',12,2]] as const;
- const table=card(94,270,719,303)+text(116,309,'Source records',20,700)+tag(707,309,'4 records')+rect(95,326,717,41,'#edf4f1')+
- ['Dispatch','Product','Sent','Returns','Net'].map((label,i)=>text([115,260,523,649,764][i],352,label,15,600,muted,i>1?'end':'start')).join('')+
- rows.map(([id,item,qty,returns],i)=>{const y=397+i*46;return text(116,y,id,16,600,blue)+text(260,y,item,16)+text(523,y,qty,17,400,ink,'end')+text(649,y,returns,17,400,ink,'end')+text(764,y,qty-returns,17,700,green,'end')+(i<3?rule(116,y+15,672):'')}).join('');
- return frame('Reporting','Weekly dispatch',top+(detail?table:chart),c,3);
+ const bars=card(496,275,324,305,7,white,border)+t(515,308,'By destination',17,600,steel)+
+ rows.map(([, ,name,q,r,c],i)=>{const y=352+i*58;return t(515,y,name,15,500,steel)+t(795,y,q-r,16,600,steel,'end')+rect(515,y+11,277,9,'#f1f3f7',3)+rect(515,y+11,(q-r)*6,9,c,3)}).join('');
+ const shades:Record<string,string>={DEU:rows[0][5],FRA:rows[1][5],NLD:rows[2][5],ITA:rows[3][5]};
+ const map=card(20,275,462,305,7,white,border)+t(37,308,'Net pieces by country',17,600,steel)+
+ `<clipPath id="map">${rect(24,323,452,251)}</clipPath><g clip-path="url(#map)">`+
+ at(12,213,path(geography.context,white,1.2,'#ecf0f6')+Object.entries(geography.markets).map(([id,g])=>path(g.d,white,1.5,shades[id]||'#e6ebf2')).join(''),.97)+'</g>'+
+ rect(33,339,35,66,white,5,border)+rule(34,372,32,border)+t(50,363,'+',18,500,gray,'middle')+t(50,396,'−',18,500,gray,'middle')+
+ path('M259 446l47-40',steel,1.2)+circ(259,446,4,'#223957')+rect(301,366,148,53,steel,5)+t(314,387,'Germany',14,600,white)+t(314,407,'44 net pieces',13,500,'#c9e2ff');
+ const table=card(20,275,800,256,7,white,border)+rect(21,276,798,45,'#edf3fa',4)+
+ ['Dispatch','Product','Country','Sent','Returned','Net'].map((s,i)=>t([43,176,391,582,694,783][i],305,s,14,600,gray,i>=3?'end':'start')).join('')+
+ t(21,562,'4 of 4 rows   /   Sorted by net pieces',14,500,gray)+t(820,562,'Download CSV   ↓',14,600,azure,'end')+
+ rows.map(([id,item,country,q,r],i)=>{const y=353+i*51;return rule(21,y-32,798,border)+t(44,y,id,16,600,azure)+t(176,y,item,16,500,steel)+t(391,y,country,15,500,steel)+t(582,y,q,17,400,steel,'end')+t(694,y,r,17,400,steel,'end')+t(783,y,q-r,17,600,steel,'end')}).join('');
+ return top+totals+(detail?table:map+bars);
 }

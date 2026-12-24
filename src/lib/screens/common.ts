@@ -1,21 +1,17 @@
 // Native vector UI for the ten service explanations. No customer records or live connections.
-export const ink='#192928', muted='#596969', line='#dee5e3', paper='#f4f7f6', green='#116e54', mint='#ddf5ea', brown='#a24215', peach='#ffebd8',blue='#3459a8',ice='#e8efff';
+export const ink='#192928', muted='#596969', line='#dee5e3', green='#116e54', mint='#ddf5ea';
 export const white='#ffffff';
 export const escapeText=(s:string|number)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 export const text=(x:number,y:number,label:string|number,size=17,weight=400,color=ink,align='start',spacing=0)=>
  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${align}" letter-spacing="${spacing}">${escapeText(label)}</text>`;
 export const heading=(x:number,y:number,label:string,size=28,c=ink)=>text(x,y,label,size,700,c,'start',-.72);
-export const cap=(x:number,y:number,label:string,c=muted)=>text(x,y,label.toUpperCase(),13,700,c,'start',1.15);
 export const rect=(x:number,y:number,w:number,h:number,c=white,r=0,s='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${s}" stroke-width="${sw}"/>`;
 export const card=(x:number,y:number,w:number,h:number,r=13,c=white,s=line)=>rect(x,y,w,h,c,r,s,1.35);
 export const circ=(x:number,y:number,r:number,c:string)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 export const path=(d:string,c=ink,w=1.6,fill='none',dash='')=>`<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
 export const rule=(x:number,y:number,w:number,c=line)=>path(`M${x} ${y}h${w}`,c,1.25);
 export const at=(x:number,y:number,svg:string,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${svg}</g>`;
-export const pill=(x:number,y:number,w:number,label:string,c=green,bg=mint,dot=true)=>rect(x,y,w,30,bg,15)+(dot?circ(x+15,y+15,4,c):'')+text(x+w/2+(dot?6:0),y+20,label,14.5,600,c,'middle');
-export const tag=(x:number,y:number,label:string,color=muted)=>text(x,y,label,15,500,color);
 export const mark=(x:number,y:number,c=green)=>circ(x,y,10,c)+path(`M${x-4.5} ${y}l3 3 6-6`,white,2.3);
-export const button=(x:number,y:number,w:number,label:string,bg=green,c=white)=>rect(x,y,w,42,bg,9)+text(x+w/2,y+27,label,16,600,c,'middle');
 export const photo=(id:string,url:string,x:number,y:number,w:number,h:number,r=9)=>`<clipPath id="${id}">${rect(x,y,w,h,white,r)}</clipPath><image href="${url}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
 const icons:Record<string,string>={
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -45,15 +41,6 @@ const icons:Record<string,string>={
 };
 export const icon=(key:string,x:number,y:number,c=muted,size=22)=>at(x,y,path(icons[key]||icons.grid,c,1.8),size/24);
 export const avatar=(x:number,y:number,initials:string,c=mint,fg=green,r=17)=>circ(x,y,r,c)+text(x,y+5,initials,13.5,700,fg,'middle');
-export const logo=(x:number,y:number,c=green)=>at(x,y,rect(0,0,32,32,c,9)+path('M8 22 15.8 8 24 22M11 17h8',white,3.3));
-export function frame(title:string,section:string,inside:string,accent=green,active=0,dark=false){
- const bg=dark?'#111d29':white,fg=dark?'#e8eef9':ink,edge=dark?'#32414f':line;
- const rail=rect(0,0,67,600,bg)+path('M66 0v600',edge,1.2)+logo(17,14,accent)+
- ['grid','inbox','sync','charts','people','folder'].map((name,i)=>{
-  const y=91+i*57;return (i===active?rect(11,y-11,44,44,accent,11):'')+icon(name,22,y,i===active?white:dark?'#9aabbd':muted,22)
- }).join('')+avatar(33,557,'HP',dark?'#223e49':mint,dark?'#90edc9':green,19);
- return rect(0,0,840,600,dark?'#111a25':paper)+rail+rect(67,0,773,59,bg)+rule(67,59,773,edge)+text(93,37,title,18,700,fg)+text(287,37,'/',19,400,dark?'#94a6bf':'#9faea9')+text(314,37,section,17,500,dark?'#b0c5d6':muted)+icon('magnify',732,20,dark?'#9aabbd':muted,21)+[0,8,16].map(dx=>circ(786+dx,30,2.6,fg)).join('')+inside;
-}
 export function documentSvg(title:string,desc:string,body:string){
  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="600" viewBox="0 0 840 600" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc"><title id="title">${escapeText(title)} · sample screen</title><desc id="desc">${escapeText(desc)} Fictional data.</desc>${body}</svg>`;
 }

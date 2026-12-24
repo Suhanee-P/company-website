@@ -58,10 +58,10 @@ test('sample calculations and operational decisions match across both views',()=
  assert.ok(after.includes('Applied once')&&after.includes('Skipped')&&after.includes('112 pieces'));
  const [weekly,rows]=pair('data');
  for(const n of [120,8,112])assert.ok(weekly.includes('>'+n+'</text>')&&rows.includes('>'+n+'</text>'));
- const amounts=[...rows.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(x=>x[1]).slice(-20);
+ const amounts=[...rows.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(x=>x[1]).slice(-24);
  const tot=[0,0,0];
- for(let i=0;i<20;i+=5){
-   const [qty,ret,net]=amounts.slice(i+2,i+5).map(Number);
+ for(let i=0;i<24;i+=6){
+   const [qty,ret,net]=amounts.slice(i+3,i+6).map(Number);
    assert.equal(qty-ret,net);
    [qty,ret,net].forEach((n,j)=>tot[j]+=n);
  }
@@ -69,4 +69,30 @@ test('sample calculations and operational decisions match across both views',()=
  const [offline,online]=pair('mobile');
  assert.ok(offline.includes('3 saved on device')&&online.includes('3 of 3 received'));
  for(const img of [offline,online])assert.equal(img.match(/CTN-0\d+/g).length,4);
+});
+
+test('each interface shows the right work and a genuine change of state',()=>{
+ const views={
+  ai:[['PURCHASE ORDER','Conflicting instruction'],['Suggested reply','Reply needs approval.']],
+  integrations:[['Seen before?','Waiting for approval'],['Run history','&quot;writes&quot;: 0']],
+  data:[['Net pieces by country','By destination'],['Four dispatch records','D-513']],
+  web:[['Cotton percale','REQUEST A SAMPLE'],['SR-018','Cotton percale','Timeline']],
+  cloud:[['Imports per minute','v1.8.3','100%'],['Parsed fields','rollback complete','scheduled import passed']],
+  mobile:[['Scan carton','Waiting for a connection'],['Sync history','Receipt confirmed']],
+  buyers:[['NL-04','Group by market'],['NL-04','Confirm wash requirements']],
+  suppliers:[['RFQ 17','B below spec','450'],['RFQ 17','Wash test','Missing']],
+  orders:[['S-027','In transit'],['S-027','Approval checklist','Shrinkage 2.1%']],
+  documents:[['Traceability report','Link missing','W-044'],['Draft saved','Was W-044 used for F-102?']]
+ };
+ assert.equal(Object.keys(views).length,all.length);
+ for(const [topic,steps] of Object.entries(views)){
+   const [first,last]=steps.map((labels,i)=>{
+    const markup=read('screens/'+topic+'-'+(i+1)+'.svg').split('</desc>')[1];
+    for(const label of labels)assert.ok(markup.includes(label),topic+' missing '+label);
+    assert.doesNotMatch(markup,/<rect x="0" y="0" width="67" height="600"/);
+    for(const id of markup.matchAll(/url\(#([^)]+)\)/g))assert.ok(markup.includes('id="'+id[1]+'"'),topic+' unresolved reference');
+    return markup;
+   });
+   assert.notEqual(first,last);
+ }
 });
