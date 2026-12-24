@@ -29,7 +29,3 @@ The collaboration ran over several months. It started with product ideation, sha
 ## The result
 
 In her words, the team went beyond writing code and helped shape her vision into something she is genuinely proud of.
-
-## For practitioners and wellness founders
-
-Many of the best health and wellness apps come from practitioners, not from technology companies. If you have expertise and an idea but no engineering team, see how we work with [healthcare and wellness businesses](/industries/healthcare-and-wellness) and what a [mobile app project](/services/mobile-app-development) looks like with us.

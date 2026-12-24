@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Intro from '../components/Intro.astro';
+import Cta from '../components/Cta.astro';
+import Arrow from '../components/Arrow.astro';
+import {profiles,een,cbi,advisor} from '../data/profiles';
+import {market,pct} from '../data/markets';
+import {article} from '../lib/seo';
+import {site} from '../data/site';
+const title='Cotton bed linen buyers in Europe | A sample shortlist';
+const description='Five Dutch and Danish accounts screened for an Indian cotton bedding mill. See product evidence, unanswered questions, sample decisions and a Finnish sourcing request.';
+---
+<Base title={title} description={description} path="/research" ogType="article" schema={[article({title,description,path:'/research',datePublished:new Date(site.updated)})]}>
+ <Intro label="Sample research · 24 December 2026" title="Who should receive a cotton bedding sample?" intro="An Indian mill makes white woven cotton sheets and pillowcases. We’d check a Dutch hospitality wholesaler first and ask a Danish agency about gaps in its range before sending anything.">
+   <div class="actions"><a class="btn" href="/cotton-bedding-brief.pdf" download>Download one-page brief ↓</a><a class="link" href="/tools/brief">Build your own brief <Arrow/></a></div>
+ </Intro>
+ <section class="wrap split rule section">
+   <div><div class="eyebrow">The decision</div><h2>Market size or an established route?</h2><p>In 2025 the Netherlands bought more in this category overall, but Denmark imported more from India. Look at both measures alongside the buyer’s sales channel.</p><p class="small">HS 630231 covers non-printed cotton bed linen excluding knitted or crocheted goods. Country data includes intra-EU trade. Shares use unrounded import values.</p></div>
+   <div class="panel sage">
+    <h3>India’s share by reporting market</h3>
+    {['DNK','NLD'].map(iso=>{const row=market(iso);const prev=market(iso,'630231','2024');return <div class="country"><div class="between"><strong>{row.name}</strong><span>{pct(row.share)}</span></div><div class="small"><a href={row.url}>2025 WITS</a> · {pct(prev.share)} in <a href={prev.url}>2024</a></div></div>})}
+    <a class="link" href="/tools/markets">Compare all ten markets <Arrow/></a>
+   </div>
+ </section>
+ <section class="wrap">
+   <div class="eyebrow">Account review</div><h2>Five companies, five decisions</h2>
+   <p class="lead indent">This is an illustrative screen using public company pages. None of these companies has confirmed interest in this mill or endorsed Aresyn.</p>
+   <div class="indent">{profiles.map(record=>
+     <article class="split rule account">
+       <div><div class="tag">{record.status}</div><h3>{record.name}</h3><p>{record.region} · {record.type}</p><a class="link" href={record.url}>Company source <Arrow diagonal/></a></div>
+       <div><p><strong>Public evidence. </strong>{record.evidence}</p><p><strong>What to check. </strong>{record.next}</p><p class="note">{record.decision}</p></div>
+     </article>)}</div>
+ </section>
+ <section class="wrap panel sage indent">
+   <div class="eyebrow">A separate published request · Finland</div>
+   <h2>Is a collection ready for distribution?</h2>
+   <p>A Finnish importer has published a search for home products including bed and table linen. A manufacturer with an existing collection should clarify territory, exclusivity, sample requirements and whether private label is acceptable. A generic mill capability sheet may be insufficient.</p>
+   <p>Check whether <a href={een}>EEN profile BRFI20261125023</a> is still open through the <a href={advisor}>network’s Indian contact points</a>. Aresyn is independent of the network and the importer. No order or introduction is implied.</p>
+ </section>
+ <section class="wrap split indent">
+   <h2>Before a courier collects anything</h2><div><p>Get the recipient’s approval, item reference, dimensions after washing, tolerance, packaging, number of pieces and decision date in writing. Log the owner and follow-up date against the sample.</p><p class="small">Further reading from the Netherlands Centre for the Promotion of Imports, <a href={cbi}>European bed textile channels</a>.</p><a class="link" href="/tools/tracker">Track a sample <Arrow/></a></div>
+ </section>
+ <Cta heading="Which accounts fit your actual range?" body="Tell us one product, two target markets and the factors that would rule a buyer out."/>
+</Base>
+<style>
+.country{padding:17px 0;border-bottom:1px solid #cbd3c7;margin-bottom:10px}
+.country span{font-size:1.85rem;letter-spacing:-.045em}
+.account{padding-block:34px}
+.account h3{margin-top:12px;font-size:clamp(1.7rem,2.4vw,2.4rem)}
+.account h3+p{margin-top:7px}.account .link{font-size:.925rem;margin-top:8px}
+.panel.indent p{max-width:80ch}
+@media(max-width:760px){.account{gap:12px}.account .link{margin-top:0}}
+</style>

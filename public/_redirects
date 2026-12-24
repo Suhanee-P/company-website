@@ -1,4 +1,24 @@
-# Old flat URLs are handled by Cloudflare Pages automatically (/about.html -> /about).
-# Keep legacy entry points pointing at the new structure.
+# Keep valid portfolio routes. Retire old estimates and calculators.
 /index.html / 301
 /services.html /services 301
+/cost /services/trade-workflow-software 301
+/tools/app-development-cost-calculator /services/trade-workflow-software 301
+/guides/custom-web-app-development-cost /services/trade-workflow-software 301
+/guides/custom-software-vs-saas /guides/when-to-automate-order-entry 301
+/guides/how-to-write-a-software-project-brief /guides/when-to-automate-order-entry 301
+/guides/part-time-developer-vs-freelancer-vs-agency /work 301
+/industries /services 301
+/industries/manufacturing /services/eu-buyer-research 301
+/industries/logistics-and-shipping /services/trade-workflow-software 301
+/industries/pharmaceuticals /work/vimsonderma-3d-expo-website 301
+/industries/beauty-and-skincare /work/morphology-skincare-website 301
+/industries/healthcare-and-wellness /work/health-and-lifestyle-mobile-app 301
+/industries/fashion-and-retail /work/whatiwear-ai-style-assistant 301
+/services/ai-solutions /services/trade-workflow-software 301
+/services/custom-web-applications /services/trade-workflow-software 301
+/services/mobile-app-development /work/health-and-lifestyle-mobile-app 301
+/services/product-design-branding /work 301
+/sitemap.xml /sitemap-index.xml 301
+/cost/* /services/trade-workflow-software 301
+/industries/* /work 301
+/og/* /trade-card.jpg 301

@@ -1,23 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
-import { site } from '../data/site';
-import { breadcrumb } from '../lib/seo';
-const crumbs = [{ name: 'Home', href: '/' }, { name: 'Privacy', href: '/privacy' }];
+import Intro from '../components/Intro.astro';
+import {site} from '../data/site';
 ---
-<Base title="Privacy | Aresyn Technologies" description="What Aresyn Technologies collects through this website, why, and how to contact us about your data." path="/privacy" schema={[breadcrumb(crumbs)]}>
-  <PageHeader crumbs={crumbs} eyebrow="Privacy" title="Privacy note" lead="Short version: we collect what you send us through the contact form and nothing else we do not need." />
-  <section class="section">
-    <div class="container-narrow prose">
-      <h2>What we collect</h2>
-      <p>When you use the contact form, WhatsApp or email, we receive the details you send: your name, email address, company, message and any attachments. We use them to reply to you and, if we work together, to run the project.</p>
-      <h2>Hosting and logs</h2>
-      <p>This site is served by Cloudflare, which keeps standard server logs (IP address, browser type, pages requested) for security and reliability. We do not run advertising trackers. If we add analytics, it will be a privacy-focused tool that does not use cross-site cookies, and this page will say so.</p>
-      <h2>Sharing</h2>
-      <p>We do not sell or share your details. Contact form messages are delivered to our mailbox through a transactional email provider under contract with us.</p>
-      <h2>Retention and your rights</h2>
-      <p>We keep enquiry emails for as long as they are useful for the conversation or the project. You can ask us to delete your details at any time by writing to <a href={`mailto:${site.email}`}>{site.email}</a>. We handle personal data in line with India's Digital Personal Data Protection Act and, for clients abroad, the rules that apply where you are.</p>
-      <p class="small">Last updated: 3 September 2026.</p>
-    </div>
-  </section>
+<Base title="Privacy and contact choices | Aresyn Trade" description="How Aresyn handles enquiries, trade research, local sample tracking, business contact information and requests for access, correction or deletion." path="/privacy">
+<Intro label="Updated 24 December 2026" title="Privacy and contact choices" intro="Aresyn Technologies, Gujarat, India, operates this site. Contact Hardik Prajapati about your information or communication preferences."/>
+<article class="prose narrow">
+<h2>Browsing the site</h2>
+<p>Cloudflare serves our website and may process connection information such as IP address, browser, time and requested path for delivery, security and diagnostics. We do not add advertising pixels, third-party analytics scripts or tracking cookies to these pages. Fonts and illustrations load from this site.</p>
+<h2>Using the tools</h2>
+<p>The product brief and contact composer build drafts in your browser. We do not submit those fields to an Aresyn web form. When you open a prefilled WhatsApp or email link, the text goes to that service or app and may appear in your browser history. Aresyn receives your message when you send it. Leave sensitive information out of drafts.</p>
+<p>The sample tracker uses local storage on this browser and device. Anyone with access to that profile may be able to see it. Remove individual entries in the tracker or clear this site’s storage to remove them all. Downloads remain on your device until you delete them. Aresyn cannot recover your local records.</p>
+<h2>When you contact us</h2>
+<p>We use your contact details, project information and correspondence to answer questions, arrange discussions and deliver agreed work. Zoho Mail handles our email. WhatsApp handles chats you choose to start. Their respective privacy terms apply. We do not sell contact lists or sign enquirers up for a newsletter.</p>
+<p>We review inactive enquiries for deletion after 90 days. We retain active project records as needed for the work and keep records required for legal or accounting obligations. We may keep a minimal suppression record to honour a request to stop contact.</p>
+<h2>Research and business contacts</h2>
+<p>We review public business websites, trade directories and published opportunities to assess product fit. Where a named business contact is necessary, we limit its use to the relevant enquiry. We distinguish public information from confirmed interest and do not publish private conversations. Our team is based in India, where we handle correspondence. Agree a suitable transfer method and terms with us before sharing regulated data.</p>
+<h2>Your choices</h2>
+<p>Ask about sources, request access, correction or deletion, or object to further contact by emailing <a href={'mailto:'+site.general}>{site.general}</a>. You can also reply directly to a message. Please identify the business enquiry so that we can locate it without requesting extra personal information.</p>
+</article>
 </Base>
+<style>a{overflow-wrap:anywhere}</style>

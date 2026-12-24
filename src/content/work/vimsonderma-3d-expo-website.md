@@ -63,7 +63,3 @@ Building for the browser rather than as an installed application meant it ran on
 ## The result
 
 In the client's own words, the impact was immediate. The configurator raised their presence at the event, contributed to sales and expanded their reach, and the quality of the experience helped position the company strongly in its market.
-
-## If you have a launch or expo coming up
-
-Interactive configurators and 3D showcases work well for pharmaceutical, manufacturing and consumer brands that need to explain a catalogue quickly to a walking audience and leave with qualified leads. See how we approach [product design and interactive showcases](/services/product-design-branding) and our work for [pharmaceutical companies](/industries/pharmaceuticals).

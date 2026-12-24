@@ -31,7 +31,3 @@ Alongside the site, we gave the founders concrete social media guidance: what to
 ## The result
 
 The co-founder describes it as a collaboration where everything clicked. The site and the strategy work gave the brand a clear front door, and the social guidance gave the founders a plan they could execute themselves.
-
-## For other D2C brands
-
-Skincare and beauty brands usually need the same three things in the same order: positioning, a storefront that converts, and a content plan. Our [beauty and skincare](/industries/beauty-and-skincare) page covers the systems we build for D2C brands, including subscriptions, skin quizzes and WhatsApp commerce.

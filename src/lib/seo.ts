@@ -1,28 +1,28 @@
-import { site, socialLinks } from '../data/site';
+import { site } from '../data/site';
 
-export const abs = (path: string) => new URL(path, site.url).toString().replace(/\/$/, '') || site.url;
+export const abs = (path: string) => new URL(path, site.url).toString();
 
 export const ORG_ID = `${site.url}/#organization`;
 export const SITE_ID = `${site.url}/#website`;
 
 export function organization() {
-  const sameAs = socialLinks().map((s) => s.url);
+
   const address: Record<string, string> = { '@type': 'PostalAddress', addressCountry: site.location.countryCode };
   if (site.location.region) address.addressRegion = site.location.region;
   if (site.location.city) address.addressLocality = site.location.city;
   return {
-    '@type': ['Organization', 'ProfessionalService'],
+    '@type': 'Organization',
     '@id': ORG_ID,
     name: site.name,
     alternateName: site.shortName,
     url: site.url,
     logo: { '@type': 'ImageObject', url: abs('/logo.png'), width: 512, height: 512 },
-    image: abs('/og/default.png'),
+    image: abs('/trade-card.jpg'),
     description: site.description,
     email: site.email,
     telephone: site.phoneE164,
     address,
-    areaServed: ['IN', 'US', 'GB', 'AE', 'AU', 'CA', 'SG', 'EU'],
+    areaServed: ['India', 'European Union'],
     contactPoint: [{
       '@type': 'ContactPoint',
       contactType: 'sales',
@@ -30,12 +30,7 @@ export function organization() {
       telephone: site.phoneE164,
       availableLanguage: ['English', 'Hindi', 'Gujarati'],
     }],
-    knowsAbout: [
-      'Custom web application development', 'Mobile app development', 'AI chatbots and automation',
-      'Document data extraction', 'UI/UX design', 'Brand identity design', 'Logistics software',
-      'Real estate software', 'Healthcare apps', 'Ecommerce for D2C brands',
-    ],
-    ...(sameAs.length ? { sameAs } : {}),
+    knowsAbout: ['European buyer research', 'Indian supplier research', 'Home textiles', 'Export operations software', 'Document preparation'],
   };
 }
 
@@ -66,7 +61,7 @@ export function service(o: { name: string; description: string; path: string; se
     url: abs(o.path),
     serviceType: o.serviceType ?? o.name,
     provider: { '@id': ORG_ID },
-    areaServed: ['IN', 'US', 'GB', 'AE', 'AU', 'CA', 'SG', 'EU'],
+    areaServed: ['India', 'European Union'],
     ...(o.audience ? { audience: { '@type': 'BusinessAudience', audienceType: o.audience } } : {}),
   };
 }
@@ -83,7 +78,7 @@ export function article(o: { title: string; description: string; path: string; d
     dateModified: (o.dateModified ?? o.datePublished).toISOString().slice(0, 10),
     author: { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
-    image: o.image ?? abs('/og/default.png'),
+    image: o.image ?? abs('/trade-card.jpg'),
     inLanguage: 'en',
   };
 }

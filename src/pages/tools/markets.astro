@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cta from '../../components/Cta.astro';
+import Intro from '../../components/Intro.astro';
+import Arrow from '../../components/Arrow.astro';
+import {imports,products,market,pct} from '../../data/markets';
+const data=imports.filter(d=>d.year==='2025'&&d.iso!=='EUN'&&d.code==='630231').sort((a,b)=>b.india-a.india);
+const number=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:0});
+const path='/tools/markets';
+---
+<Base path={path} title="EU textile import markets for Indian exporters | Aresyn" description="Compare ten EU markets for cotton bed, bath and kitchen linen. Explore India’s import share by country, sort the results and check every figure in World Bank WITS.">
+  <Intro label="Market explorer · 2025" title="Which EU markets already buy from India?" intro="Compare ten countries by how much they import and the share they source from India. Use the results to narrow your search for buyers."/>
+  <div class="wrap tool">
+    <div class="formgrid no-print">
+      <label>Product group<select id="product">{['630231','630260','630291'].map(c=><option value={c}>{c} · {products[c]}</option>)}</select></label>
+      <label>Sort countries by<select id="sort"><option value="india">Imports from India</option><option value="share">India’s share</option><option value="world">Total imports</option><option value="name">Country name</option></select></label>
+    </div>
+    <p class="indent note" id="insight" role="status">Germany imported the most from India among these ten markets. Denmark sourced the largest share from India for this category.</p>
+    <h2 class="indent" id="charttitle">Cotton bed linen · HS 630231</h2>
+    <p class="small">Reported imports in thousands of current US dollars, rounded. Every bar uses a 0–100% scale.</p>
+    <table>
+      <thead><tr><th>Country</th><th>All origins</th><th>From India</th><th>India’s share</th><th>Source</th></tr></thead>
+      <tbody id="result">{data.map(d=><tr><th scope="row">{d.name}</th><td data-label="All origins">{number(d.world)}</td><td data-label="From India">{number(d.india)}</td><td data-label="India’s share"><div class="metric"><meter min="0" max="100" value={d.share} aria-label={'India’s share in '+d.name}></meter><b>{pct(d.share)}</b></div></td><td><a href={d.url} aria-label={'WITS data for '+d.name}>WITS ↗</a></td></tr>)}</tbody>
+    </table>
+    <div class="actions no-print"><button class="btn" id="download">Download table ↓</button><a class="link" id="brief" href="/tools/brief?product=630231">Prepare a product brief <Arrow/></a></div>
+    <noscript><p>Enable JavaScript for sorting and downloads. The table shows 2025 bed linen imports.</p></noscript>
+  </div>
+  <section class="wrap section split">
+    <div><div class="eyebrow">How to read the figures</div><h2>Check the channel before choosing a country.</h2><p class="lead">An importer may supply several EU countries. Local import data alone cannot tell you where the products were finally sold.</p></div>
+    <div class="stack">
+      <div><h3>What counts as trade?</h3><p>The country rows include imports from other EU members. The EU figures below measure imports from outside the bloc. Keep them separate. Adding the country totals to the EU figure would double count trade.</p></div>
+      <div><h3>How do you calculate the share?</h3><p>We divide reported imports from India by imports from all origins for the same reporter, year and six-digit product code. We round only after calculating. Each row links to World Bank WITS, which publishes UN Comtrade data.</p></div>
+      <div><h3>What should I check next?</h3><p>Look for a matching product range, an appropriate buying channel and an invitation to submit. These figures cannot establish current demand, individual purchasing volumes or eligibility for a tariff preference.</p></div>
+      <p class="small">Figures checked 24 December 2026. Historical snapshots. Source data can be revised. Product groups are for research only. Confirm classification separately.</p>
+    </div>
+  </section>
+  <section class="wrap rule"><h2 class="indent">India’s share of EU imports</h2><p class="lead indent">Six product groups, external imports only, 2025. Select a row for the original trade table.</p><div class="cards three indent">{Object.entries(products).map(([code,title])=>{const d=market('EUN',code);return <a class="card" href={d.url}><span class="tag">HS {code}</span><h3>{title}</h3><p class="figure">{pct(d.share)}</p><span class="link">Open WITS <Arrow diagonal/></span></a>})}</div></section>
+  <Cta/>
+</Base>
+<script>
+ import {imports,products,pct} from '../../data/markets';
+ import {asCsv,download} from '../../lib/files';
+ const product=document.querySelector<HTMLSelectElement>('#product')!, sort=document.querySelector<HTMLSelectElement>('#sort')!;
+ const tbody=document.querySelector<HTMLTableSectionElement>('#result')!;
+ const query=new URLSearchParams(location.search).get('product');
+ if(query&&[...product.options].some(o=>o.value===query))product.value=query;
+ const labels=['All origins','From India','India’s share'];
+ function rows(){
+   const key=sort.value as 'share'|'india'|'world'|'name';
+   return imports.filter(d=>d.iso!=='EUN'&&d.year==='2025'&&d.code===product.value).sort((a,b)=>key==='name'?a.name.localeCompare(b.name):b[key]-a[key]);
+ }
+ function update(){
+   const list=rows(),biggest=(key:'india'|'share')=>list.reduce((a,b)=>a[key]>b[key]?a:b);
+   const top=biggest('india'), high=biggest('share');
+   document.querySelector('#insight')!.textContent='Among these ten countries, '+top.name+' imported the most from India in this category. '+high.name+' sourced the highest share from India ('+pct(high.share)+').';
+   document.querySelector('#charttitle')!.textContent=products[product.value]+' · HS '+product.value;
+   document.querySelector<HTMLAnchorElement>('#brief')!.href='/tools/brief?product='+product.value;
+   list.forEach((d,i)=>{
+     const row=tbody.rows[i];
+     row.cells[0].textContent=d.name;
+     [d.world,d.india].forEach((v,j)=>{row.cells[j+1].textContent=v.toLocaleString('en-US',{maximumFractionDigits:0});row.cells[j+1].dataset.label=labels[j]});
+     const bar=row.querySelector('meter')!;bar.value=d.share;bar.setAttribute('aria-label','India’s share in '+d.name);
+     row.querySelector('b')!.textContent=pct(d.share);
+     const link=row.querySelector('a')!;link.href=d.url;link.setAttribute('aria-label','WITS data for '+d.name);
+   });
+ }
+ product.addEventListener('change',update);sort.addEventListener('change',update);update();
+ document.querySelector('#download')!.addEventListener('click',()=>download('aresyn-'+product.value+'-2025.csv',asCsv([['Reporter including intra-EU flows','HS','Product','Year','All origins USD thousands','India USD thousands','India share percent','WITS source'],...rows().map(d=>[d.name,d.code,products[d.code],d.year,d.world,d.india,d.share.toFixed(4),d.url])]),'text/csv'));
+</script>
+<style>
+table{width:100%;margin-top:22px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:16px 0;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead{font-size:.86rem}
+.metric{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+b{min-width:55px;color:var(--ink)}
+meter{width:clamp(70px,14vw,200px);height:19px;accent-color:var(--green)}
+meter::-webkit-meter-optimum-value{background:var(--green)}
+meter::-moz-meter-bar{background:var(--green)}
+.figure{font-size:2.25rem;letter-spacing:-.05em;font-weight:550;color:var(--green)}
+#charttitle{margin-bottom:10px}
+@media(max-width:760px){thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}table,tbody,tr,th,td{display:block}tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:18px 0;gap:12px 4px}th,td{border:0;padding:0;text-align:left}th{font-size:1.14rem}td[data-label]:before{content:attr(data-label);display:block;font-size:.82rem}td:last-child{grid-area:1/2;text-align:right}td:nth-child(4){grid-column:1/-1}.metric{justify-content:flex-start;gap:10px}.metric meter{width:100%}}
+</style>

@@ -1,28 +1,13 @@
 ---
+import {getCollection} from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
 import Cta from '../../components/Cta.astro';
-import { breadcrumb } from '../../lib/seo';
-import { industryBySlug } from '../../data/industries';
-import { getCollection } from 'astro:content';
-const crumbs = [{ name: 'Home', href: '/' }, { name: 'Work', href: '/work' }];
-const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+import Arrow from '../../components/Arrow.astro';
+import Intro from '../../components/Intro.astro';
+const projects=(await getCollection('work')).sort((a,b)=>Number(b.id.startsWith('vimsonderma'))-Number(a.id.startsWith('vimsonderma')));
 ---
-<Base title="Work & Case Studies | Aresyn Technologies" description="Selected projects: an AI style assistant, a 3D product configurator for a pharma expo stand, a skincare brand website and strategy, and a wellness mobile app." path="/work" pageType="CollectionPage" schema={[breadcrumb(crumbs)]}>
-  <PageHeader crumbs={crumbs} eyebrow="Work" title="Projects, in the client's words." lead="Short case studies with the client's own testimonial. We do not publish numbers a client has not shared, so these describe the brief, the work and the outcome as they told it." />
-  <section class="section">
-    <div class="container">
-      <div class="grid grid-2">
-        {work.map((w, i) => { const ind = industryBySlug(w.data.industry); return (
-          <a href={`/work/${w.id}`} class={`card fade-up stagger-${(i % 3) + 1}`}>
-            <div class="chips"><span class="chip chip-strong">{w.data.client}</span>{ind && <span class="chip small">{ind.name}</span>}</div>
-            <h2 style="font-size:1.3rem">{w.data.title}</h2>
-            <p>{w.data.summary}</p>
-            <span class="card-link">Read the case study</span>
-          </a>
-        ); })}
-      </div>
-    </div>
-  </section>
-  <Cta title="Want to be the next one?" />
+<Base path="/work" title="Software projects by Aresyn Technologies | Portfolio" description="Previous software and design projects from Aresyn Technologies, including an exhibition configurator in Mumbai, a skincare website and consumer applications." pageType="CollectionPage">
+ <Intro label="Software portfolio" title="Earlier work by Aresyn Technologies" intro="These projects show our software and product design experience. Our trade research samples are published separately."/>
+ <div class="wrap cards">{projects.map(w=><a class="card" href={'/work/'+w.id}><span class="tag">{w.data.client}</span><h2>{w.data.title}</h2><p>{w.data.summary}</p><span class="link">See project <Arrow/></span></a>)}</div>
+ <Cta topic="software" heading="Where does your sales team lose time?" body="Tell us about a step in your process that you want to improve."/>
 </Base>

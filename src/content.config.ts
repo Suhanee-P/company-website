@@ -24,20 +24,4 @@ const work = defineCollection({
   }),
 });
 
-const guides = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    datePublished: z.coerce.date(),
-    dateModified: z.coerce.date().optional(),
-    author: z.string().default('aresyn'),
-    readingMinutes: z.number().optional(),
-    keyTakeaways: z.array(z.string()).min(3).max(6),
-    faqs: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
-    related: z.array(z.string()).default([]), // absolute site paths
-    order: z.number().default(99),
-  }),
-});
-
-export const collections = { work, guides };
+export const collections = { work };

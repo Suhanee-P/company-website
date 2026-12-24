@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import Arrow from '../../components/Arrow.astro';
+import {categories} from '../../data/brief';
+import {site} from '../../data/site';
+---
+<Base path="/tools/brief" title="Export product brief builder for buyers and mills | Aresyn" description="Prepare a product specification, find missing evidence and draft questions for a buyer or supplier. Save a text brief or share it with Aresyn for review.">
+<Intro label="Product brief builder" title="Make the first sample count." intro="Build a one-product brief. Each field updates the checklist and questions. Save a copy for your team or share it with us."/>
+<section class="wrap workspace">
+  <div class="tool">
+    <div class="between"><h2>Your product</h2><button id="example" class="link">Load an example</button></div>
+    <div class="formgrid indent" id="inputs">
+      <label>Goal<select id="goal"><option value="buyers">Find European buyers</option><option value="suppliers">Find Indian suppliers</option></select></label>
+      <label>Category<select id="category">{Object.entries(categories).map(([id,k])=><option value={id}>{k.label}</option>)}</select></label>
+      <label>Product<input id="product" maxlength="90" placeholder="White hotel sheets"/></label>
+      <label>Target market<input id="market" maxlength="55" placeholder="Netherlands, Denmark"/></label>
+      <label class="wide">Specification<textarea id="spec" maxlength="220" placeholder={categories['630231'].details}></textarea></label>
+      <label>Order size and unit<input id="quantity" maxlength="70" placeholder="500 pieces per size"/></label>
+      <label>Lead time or date<input id="lead" maxlength="70" placeholder="6 weeks after approval"/></label>
+      <label class="wide">Available or required evidence<input id="evidence" maxlength="155" placeholder={categories['630231'].proof}/></label>
+      <label class="wide">Packaging and labelling<input id="pack" maxlength="95" placeholder="Bulk packs with sewn-in care labels"/></label>
+    </div>
+    <p class="small indent">Your entries stay on this page until you choose to share. Omit confidential details. Download a copy before leaving.</p>
+    <button id="reset" class="link">Clear entries</button>
+  </div>
+  <div class="stack">
+    <div class="panel sage">
+      <div class="eyebrow">Brief check</div>
+      <h2 id="check" aria-live="polite">Seven fields to review</h2>
+      <p id="missing">Start with the product and market.</p>
+      <p class="small">This checks completeness only. Confirm claims and requirements with the buyer or supplier.</p>
+    </div>
+    <div class="panel">
+      <h2>Preview</h2><pre id="output"></pre>
+      <div class="actions"><button id="save" class="btn">Save brief ↓</button><button class="link" id="copy">Copy text</button></div>
+      <div class="status" role="status"></div>
+      <hr/>
+      <h3>Ask Aresyn to review</h3><p class="small">These links open a draft with your brief. Review and send it in your app.</p>
+      <div class="actions"><a id="wa" class="btn green" href={site.whatsapp}>WhatsApp <Arrow diagonal/></a><a id="em" class="link" href={'mailto:'+site.email}>Email <Arrow diagonal/></a></div>
+    </div>
+  </div>
+</section>
+<noscript><p class="wrap">Enable JavaScript to build a brief or <a href="/contact">contact us directly</a>.</p></noscript>
+</Base>
+<script>
+import {categories,fields,makeBrief,type Brief} from '../../data/brief';
+import {emailLink,chatLink} from '../../data/site';
+import {download} from '../../lib/files';
+const el=(id:string)=>document.getElementById(id)!;
+const input=(id:string)=>el(id) as HTMLInputElement;
+const status=document.querySelector<HTMLElement>('.status')!;
+const category=input('category'),goal=input('goal');
+const params=new URLSearchParams(location.search);
+const product=params.get('product');
+if(product&&Object.hasOwn(categories,product))category.value=product;
+if(params.get('goal')==='suppliers')goal.value='suppliers';
+const values=()=>Object.fromEntries(fields.map(([k])=>[k,input(k).value])) as Brief;
+function refresh(){
+  const info=categories[category.value];
+  input('spec').placeholder=info.details;input('evidence').placeholder=info.proof;
+  const {title,text,missing}=makeBrief(category.value,goal.value==='suppliers',values());
+  el('output').textContent=text;
+  el('check').textContent=missing.length?missing.length+' '+(missing.length===1?'detail':'details')+' to confirm':'All fields filled';
+  el('missing').textContent=missing.length?missing.join(' · '):'Review your details and the questions below.';
+  status.textContent='';
+  const msg='Hello Aresyn, could we discuss this brief?\n\n'+text;
+  (el('em') as HTMLAnchorElement).href=emailLink(title,msg);
+  (el('wa') as HTMLAnchorElement).href=chatLink(msg);
+}
+function replace(sample:boolean){
+ if(Object.values(values()).some(v=>v)&&!confirm(sample?'Replace your entries with a bedding example?':'Clear these entries?'))return;
+ const example={product:'White, woven cotton hotel sheet',market:'Denmark and the Netherlands',spec:'100% cotton percale, 200 TC, 240 × 280 cm. Tolerance to agree.',quantity:'500 pieces per size',lead:'6 weeks after sample approval',evidence:'Wash shrinkage test pending',pack:'Bulk packs of 10 with care labels'};
+ category.value='630231';goal.value='buyers';
+ fields.forEach(([k])=>input(k).value=sample?example[k]:'');refresh();
+}
+el('inputs').addEventListener('input',refresh);
+el('example').addEventListener('click',()=>replace(true));
+el('reset').addEventListener('click',()=>replace(false));
+el('save').addEventListener('click',()=>download('product-brief.txt',el('output').textContent||''));
+el('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el('output').textContent||'');status.textContent='Brief copied.'}catch{status.textContent='Select the text above to copy it manually.'}});
+refresh();
+</script>
+<style>
+.workspace{display:grid;grid-template-columns:1.22fr 1fr;gap:24px;align-items:start}
+.workspace>*{min-width:0}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+pre{margin-top:16px;font-size:.94rem;line-height:1.62}
+#reset{margin-top:10px}
+.actions{gap:14px}
+@media(max-width:960px){.workspace{grid-template-columns:1fr}}
+@media print{.workspace{display:block}.workspace .tool,.workspace .sage,hr,hr~*{display:none}}
+</style>

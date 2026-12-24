@@ -1,0 +1,9 @@
+---
+import {services} from '../data/services';
+import Arrow from './Arrow.astro';
+---
+<div class="rows">{services.map((s,i)=>
+  <a href={'/services/'+s.slug} class="row">
+    <span class="num">0{i+1}</span><div><h3>{s.short}</h3><p>{s.summary}</p></div>
+    <span class="round"><Arrow diagonal /></span>
+  </a>)}</div>

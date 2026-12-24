@@ -1,0 +1,21 @@
+import {site} from '../data/site';
+import {services} from '../data/services';
+import {guides} from '../data/guides';
+import {profiles} from '../data/profiles';
+export function summary(full=false){
+ const line=(name:string,path:string,detail:string)=>'- ['+name+']('+site.url+path+') — '+detail;
+ const body=[
+   '# '+site.shortName,'','> '+site.description,'',
+   'Aresyn Trade is a practice of Aresyn Technologies. Hardik Prajapati is the contact in Gujarat, India. The business researches product fit and organises export evidence. It does not represent the companies named in its public examples, guarantee orders or certify origin.','',
+   '## Services', ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
+   '## Evidence and tools',
+   line('Sample research','/research','Cotton bed linen, Netherlands and Denmark. These profiles indicate product fit only. Interest is unconfirmed.'),
+   ...(full?profiles.map(d=>'  - ['+d.name+']('+d.url+') — '+d.evidence+' '+d.decision):[]),
+   line('Market explorer','/tools/markets','2025 reported imports across ten EU markets. Each figure links to WITS.'),
+   line('Product brief','/tools/brief','Create a product checklist in your browser.'),
+   line('Sample tracker','/tools/tracker','Track enquiries and sample follow-ups locally.'),'',
+   '## Guides',...guides.map(g=>line(g.title,'/guides/'+g.slug,g.intro)+(full?'\n\n'+g.sections.map(([t,...ps])=>'### '+t+'\n\n'+ps.join('\n\n')).join('\n\n')+'\n\n'+g.sources.map(([t,url])=>'  - ['+t+']('+new URL(url,site.url)+')').join('\n')+'\n':'')),'',
+   '## Organisation',line('About','/about','Research method and scope.'),line('Contact','/contact',site.email+' · WhatsApp '+site.phoneDisplay),line('Privacy','/privacy','Contact choices and local storage.'),''
+ ];
+ return new Response(body.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8'}});
+}
