@@ -2,109 +2,112 @@
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Cta from '../../components/Cta.astro';
-const stages=['Enquiry','Specification requested','Sample requested','Sample sent','Review pending','Quotation requested','Closed'];
+import ToolArt from '../../components/ToolArt.astro';
+import {phases,stages,limits} from '../../lib/tracker';
 ---
 <Base path="/tools/tracker" title="Export sample and trade fair follow-up tracker | Aresyn" description="Track buyer enquiries, sample requests, owners and follow-up dates in one browser. Sort by due date, update stages and export your sample log.">
-<Intro label="Sample tracker" title="Who is waiting for a sample?" intro="Give each enquiry a next step, an owner and a date. Entries stay in this browser on this device. Export a copy before clearing browser data."/>
-<div class="wrap">
-  <form class="tool" id="entry" autocomplete="off">
+<Intro label="Sample tracker" title="Who is waiting for a sample?" intro="See what needs a reply, a parcel or a decision. Give each enquiry a next step, an owner and a date. Your records stay in this browser."/>
+<noscript><div class="wrap">Enable JavaScript to try the sample board or keep a local log. You can also use our <a href="/guides/heimtextil-frankfurt-follow-up">fair follow-up checklist</a>.</div></noscript>
+<div class="wrap board" id="board" hidden>
+  <div class="between board-head">
+    <div><h2 id="log-heading">Your sample log</h2><p class="small" id="mode"></p></div>
+    <div class="buttons"><button type="button" class="link" id="demo">View example</button><button type="button" class="btn green" id="new">+ Add enquiry</button></div>
+  </div>
+  <p role="alert" id="warning" hidden></p>
+  <form class="tool" id="entry" autocomplete="off" hidden>
    <h2 id="form-title">Add an enquiry</h2><p class="small">Use short account references. Keep personal or confidential information out of this tracker.</p>
    <div class="formgrid indent">
-     <label>Account reference<input id="account" required maxlength="70" pattern=".*\S.*" placeholder="Dutch wholesaler 01"/></label>
-     <label>Product or sample ID<input id="item" required maxlength="90" pattern=".*\S.*" placeholder="White percale S-01"/></label>
+     <label>Account reference<input id="account" required maxlength={limits.account} pattern=".*\S.*" placeholder="Dutch wholesaler 01"/></label>
+     <label>Product or sample ID<input id="item" required maxlength={limits.item} pattern=".*\S.*" placeholder="White percale S-01"/></label>
      <label>Stage<select id="stage">{stages.map(s=><option>{s}</option>)}</select></label>
-     <label>Next action<input id="action" required maxlength="150" pattern=".*\S.*" placeholder="Confirm size after washing"/></label>
-     <label>Owner<input id="owner" required maxlength="50" pattern=".*\S.*" placeholder="Export team"/></label>
+     <label>Next action<input id="action" required maxlength={limits.action} pattern=".*\S.*" placeholder="Confirm size after washing"/></label>
+     <label>Owner<input id="owner" required maxlength={limits.owner} pattern=".*\S.*" placeholder="Export team"/></label>
      <label>Follow-up date<input id="due" required type="date" min="2000-01-01" max="2099-12-31"/></label>
    </div>
-   <div class="actions"><button id="save" class="btn" type="submit">Add enquiry</button><button id="cancel" class="link" type="button" hidden>Cancel edit</button></div>
-   <p id="feedback" class="status" role="status"></p>
+   <div class="actions"><button id="save" class="btn" type="submit">Save enquiry</button><button id="cancel" class="link" type="button">Cancel</button></div>
+   <p id="form-note" class="status" role="status"></p>
   </form>
-  <section class="indent">
-    <div class="between"><h2>Follow-ups</h2><button class="btn light" id="csv" disabled>Export all ↓</button></div>
+  <p id="feedback" class="status" role="status"></p>
+  <div class="process" role="group" aria-label="Filter sample log by stage">
+   {phases.map(p=><button type="button" class="phase" data-phase={p.key} aria-controls="entries" aria-pressed="false">
+    <span class="between"><span class="figure" id={'count-'+p.key}>0</span><ToolArt type={p.icon}/></span>
+    <strong>{p.name}</strong>
+    <span class="strip" aria-hidden="true"><i></i></span>
+   </button>)}
+  </div>
+  <div class="between statusline">
     <p id="counts" class="summary" aria-live="polite"></p>
-    <div class="formgrid filters">
-      <label>Show<select id="filter"><option value="open">Open enquiries</option><option value="due">Due or overdue</option><option value="closed">Closed enquiries</option><option value="all">All enquiries</option></select></label>
-      <label>Find an entry<input id="search" type="search" placeholder="Search by account, item or owner" maxlength="100"/></label>
+    <button id="show-due" class="link" type="button" aria-controls="entries">Show due only</button>
+  </div>
+  <div class="formgrid filters">
+    <label>Show<select id="filter"><option value="all">All enquiries</option><option value="open">Open enquiries</option><option value="due">Due or overdue</option>{phases.map(p=><option value={p.key}>{p.name} only</option>)}</select></label>
+    <label>Find an entry<input id="search" type="search" placeholder="Account, item, action or owner" maxlength="100"/></label>
+  </div>
+  <p id="shown" class="small" role="status"></p>
+  <div id="entries"></div>
+  <button id="more" class="link" type="button" hidden>Show more entries ↓</button>
+  <div class="panel sage" id="copy-log">
+    <h2>Keep a copy</h2>
+    <p>Export the whole log as a CSV for a spreadsheet, or download a JSON backup to open later. The backup stays on your device. Protect both files as you would your sample register.</p>
+    <div class="buttons">
+     <button class="btn light sm" id="csv" disabled>Export all CSV ↓</button>
+     <button class="btn green sm" id="backup" disabled>Save backup ↓</button>
+     <button class="link" id="restore">Open backup</button>
+     <input type="file" id="file" accept=".json,application/json" aria-label="Choose a tracker backup" hidden/>
     </div>
-    <div id="entries"></div>
-  </section>
-  <noscript>Enable JavaScript to save and review entries on this device.</noscript>
+    <p id="import-msg" role="status"></p>
+    <div id="import-preview" hidden>
+      <p id="conflicts" class="small"></p>
+      <div class="buttons"><button class="btn sm" id="merge">Add new entries</button><button class="link" id="cancel-import">Cancel import</button></div>
+    </div>
+    <p class="small">A backup adds new records only. If a saved record has changed here, your local version wins. This tool never sends reminders or syncs between devices. <a href="/privacy">How storage works</a></p>
+  </div>
+  <p id="try-real" hidden><button id="leave" class="btn green">Open my own log</button></p>
 </div>
 <Cta topic="software" heading="Need a shared tracker?" body="Tell us how you manage sample requests, handoffs and approvals across your team."/>
 </Base>
 <script>
-import {download,asCsv} from '../../lib/files';
-const get=(id:string)=>document.getElementById(id)!;
-const field=(id:string)=>get(id) as HTMLInputElement;
-const form=get('entry') as HTMLFormElement;
-const fields=['account','item','stage','action','owner','due'] as const;
-type Entry=Record<typeof fields[number],string>&{id:string};
-const storageKey='aresyn-samples-v1';
-let records:Entry[]=[],editing='',writable=true;
-const msg=(s:string)=>get('feedback').textContent=s;
-const today=()=>{const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const nextDay=()=>field('due').value=today();
-try{
- const parsed=JSON.parse(localStorage.getItem(storageKey)||'[]');
- if(!Array.isArray(parsed)||!parsed.every(r=>r&&[...fields,'id'].every(k=>typeof r[k]==='string')))throw new Error();
- records=parsed;
-}catch{writable=false;msg('Local records are unavailable. New entries will last only until this page closes. Export a copy before leaving.')}
-function storeRows(){
- if(writable){try{localStorage.setItem(storageKey,JSON.stringify(records))}catch{writable=false}}
- msg(writable?'Changes saved in this browser.':'Changes are in memory only. Export a copy before leaving.');
-}
-function reset(){
- form.reset();nextDay();editing='';get('cancel').hidden=true;get('form-title').textContent='Add an enquiry';get('save').textContent='Add enquiry';
-}
-function edit(entry:Entry){
- editing=entry.id;fields.forEach(k=>field(k).value=entry[k]);
- get('cancel').hidden=false;get('form-title').textContent='Edit enquiry';get('save').textContent='Save changes';
- field('account').focus();form.scrollIntoView({block:'start'});
-}
-function remove(entry:Entry){
- if(!confirm('Remove this entry from this browser?'))return;
- records=records.filter(r=>r.id!==entry.id);if(editing===entry.id)reset();storeRows();render();
-}
-const make=(tag:string,text:string,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
-function render(){
- const now=today(),list=get('entries'),query=field('search').value.toLowerCase().trim(),filter=field('filter').value;
- const open=records.filter(r=>r.stage!=='Closed'),due=open.filter(r=>r.due<=now);
- get('counts').textContent=open.length+' open · '+due.length+' due or overdue · '+(records.length-open.length)+' closed';
- (get('csv') as HTMLButtonElement).disabled=!records.length;
- const rows=(filter==='all'?records:filter==='closed'?records.filter(r=>r.stage==='Closed'):filter==='due'?due:open)
-  .filter(r=>[r.item,r.owner,r.account].some(v=>v.toLowerCase().includes(query))).sort((a,b)=>a.due.localeCompare(b.due));
- list.replaceChildren();
- if(!rows.length)list.append(make('p',records.length?'No entries match this view.':'No entries yet. Add your first enquiry above.'));
- rows.forEach(entry=>{
-   const card=make('article','','panel');
-   const state=entry.stage==='Closed'?'Closed':entry.due<now?'Overdue':entry.due===now?'Due today':'Upcoming';
-   card.append(make('div',state+' · '+entry.due,'tag'),make('h3',entry.account),make('p',entry.item+' · '+entry.stage),make('p',entry.action+' — '+entry.owner));
-   const controls=make('div','','actions');
-   for(const [label,callback] of [['Edit',edit],['Remove',remove]] as const){
-    const b=make('button',label,'link');b.setAttribute('aria-label',label+' '+entry.account);b.addEventListener('click',()=>callback(entry));controls.append(b);
-   }
-   card.append(controls);list.append(card);
- });
-}
-form.addEventListener('submit',e=>{
- e.preventDefault();
- const entry=Object.fromEntries(fields.map(k=>[k,field(k).value.trim()])) as Entry;
- if(fields.some(k=>!entry[k])){msg('Complete every field before saving.');return}
- entry.id=editing||crypto.randomUUID();
- if(editing) records=records.map(r=>r.id===editing?entry:r);else records.push(entry);
- reset();storeRows();field('filter').value='all';field('search').value='';render();
-});
-get('cancel').addEventListener('click',reset);
-get('filter').addEventListener('change',render);
-get('search').addEventListener('input',render);
-get('csv').addEventListener('click',()=>download('sample-tracker-'+today()+'.csv',asCsv([['Account','Product','Stage','Next action','Owner','Follow-up date'],...records.map(r=>fields.map(k=>r[k]))]),'text/csv'));
-nextDay();render();
+import {startBoard} from '../../lib/board';
+startBoard();
 </script>
 <style>
-#entries{display:grid;grid-template-columns:1fr 1fr;gap:20px;overflow-wrap:anywhere}
-#entries :global(h3){margin-top:12px}
-.filters{margin:19px 0 26px}.summary,.small,.status:not(:empty){margin-top:12px}
+.board-head h2{font-size:clamp(1.65rem,2.7vw,2.65rem)}
+.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:13px 22px}
+#entry,#copy-log,#try-real{margin-top:32px}
+#entry{scroll-margin-top:16px}
+#copy-log .buttons{margin-top:22px}
+#copy-log>p{max-width:75ch}
+#warning:not([hidden]){margin-top:24px;padding:15px;border-radius:14px;background:#f9e5d9;color:#82290c}
+.process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:25px}
+.phase{padding:clamp(16px,1.9vw,26px);min-width:0;background:white;border:1px solid var(--line);border-radius:18px;text-align:left}
+.phase[aria-pressed=true],.phase:hover{border-color:var(--green);background:var(--sage)}
+.phase[aria-pressed=true]{box-shadow:0 0 0 1px var(--green) inset}
+.phase .between{gap:4px;flex-wrap:nowrap;min-height:56px}
+.figure{font-size:clamp(1.75rem,3.2vw,3.15rem);line-height:1.1;font-weight:550;letter-spacing:-.06em}
+.phase :global(svg){width:clamp(59px,7vw,104px);max-width:49%;flex-shrink:1}
+.phase strong{display:block;font-size:clamp(1rem,1.3vw,1.2rem);margin:5px 0 14px}
+.strip{display:block;background:#e5e6de;border-radius:9px;overflow:hidden}
+.strip i{display:block;height:6px;background:var(--green);border-radius:9px;width:0}
+.phase[data-phase=sample] .strip i{background:#c3541c}
+.statusline{margin:14px 0 20px;gap:5px 22px}
+.summary{font-weight:560}
+.filters{margin:10px 0 16px}
+#entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;overflow-wrap:anywhere}
+#entries :global(h3){margin-top:16px}
+#entries :global(.panel){display:flex;flex-direction:column;align-items:flex-start}
+#entries :global(.tag){border-radius:8px;background:var(--sage);color:var(--green);padding:7px 10px;font-size:.71rem;letter-spacing:.07em}
+#entries :global(.urgent){background:#fff0e6;color:#972e00}
+#entries :global(.actions){margin-top:auto;padding-top:16px}
+#entries :global(.description){margin:8px 0;color:var(--green);font-weight:540}
+#entries :global(.task){font-size:1.12rem;color:var(--ink);margin:7px 0}
+#entries :global(.owner){margin:0}
+#shown{margin:14px 0}
+#more{margin-top:14px}
+#conflicts{overflow-wrap:anywhere}
+.small,.status:not(:empty){margin-top:10px}
 button:disabled{opacity:.55;cursor:default}
-@media(max-width:720px){#entries{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.strip i{transition:width .24s}}
+@media(max-width:760px){#entries{grid-template-columns:1fr}.process{grid-template-columns:1fr 1fr;gap:10px}.phase{padding:13px 16px}.phase .between{min-height:42px}.phase strong{margin:3px 0 9px}.phase :global(svg){width:79px}.statusline{margin-bottom:6px}.board-head .btn{padding:12px 17px}}
+@media(max-width:385px){.buttons{gap:8px 12px}.board-head .buttons{font-size:.91rem}.phase{padding:11px}.phase strong{font-size:.94rem}.figure{font-size:1.65rem}}
+@media print{#copy-log,#entry,.filters,.buttons,#show-due,#try-real{display:none!important}.phase{break-inside:avoid}}
 </style>

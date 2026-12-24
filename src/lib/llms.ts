@@ -17,7 +17,7 @@ export function summary(full=false){
    line('Flat sheet size check','/tools/sheet-size','Compare a flat sheet before washing and after drying against stated tolerances. Estimate the nominal width required for one panel.'),
    line('Order check','/tools/order-check','Compare item codes and carton counts in a redacted order, resolve exceptions and export a checked CSV.'),
    line('Lot record check','/tools/lot-trace','Trace a single production lot across stages. Flag missing records and mismatched handovers. No origin determination.'),
-   line('Sample tracker','/tools/tracker','Track enquiries and sample follow-ups locally.'),'',
+   line('Sample tracker','/tools/tracker','Filter enquiries by sample stage and due date, export a CSV and restore a local JSON backup.'),'',
    '## Guides',...guides.map(g=>line(g.title,'/guides/'+g.slug,g.intro)+(full?'\n\n'+g.sections.map(([t,...ps])=>'### '+t+'\n\n'+ps.join('\n\n')).join('\n\n')+'\n\n'+g.sources.map(([t,url])=>'  - ['+t+']('+new URL(url,site.url)+')').join('\n')+'\n':'')),'',
    '## Organisation',line('About','/about','Research method and scope.'),line('Contact','/contact',site.email+' · WhatsApp '+site.phoneDisplay),line('Privacy','/privacy','Contact choices and local storage.'),''
  ];
