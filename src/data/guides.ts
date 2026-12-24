@@ -48,6 +48,158 @@ export const guides:Guide[]=[
  sources:[['GOV.UK · Define your purchasing strategy','https://www.gov.uk/guidance/define-your-purchasing-strategy'],['GOV.UK Service Standard · Choose the right tools and technology','https://www.gov.uk/service-manual/service-standard/point-11-choose-the-right-tools-and-technology'],['Amazon Builders’ Library · Safe retries','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
  next:['Set out a test for your systems','/tools/software-brief?topic=integrations']
  },
+{
+ slug: "check-erp-import-files",
+ category: "ERP data migration",
+ topic: "data",
+ screen: "data",
+ title: "How to check a spreadsheet before an ERP import",
+ meta: "ERP data import checklist for Excel and CSV files | Aresyn",
+ intro: "Two suppliers both use item 0041. One means twill, the other linen. Match five fictional receipts and see which lines should stay out of the import.",
+ sections: [
+  [
+   "Identify the record you intend to change",
+   "A receipt line tells you what arrived. A row in an item list tells you what the product is. Keep the receipt number and line number as one reference, and use a separate rule to find the right product.",
+   "In this example the supplier, item number and warehouse together identify a catalogue entry. In your system the warehouse may belong on a stock movement instead. Check the rule with whoever maintains the item list. Preserve leading zeros when opening the file."
+  ],
+  [
+   "Separate a correction from a guess",
+   "Receipt GR-214.2 says CT-024. The only catalogue row for supplier FL-01, item 0042 and warehouse AMD says CT-042. Ask the record owner which code to use. A second receipt has two possible codes. Even a careful reviewer cannot resolve that one from the spreadsheet alone."
+  ],
+  [
+   "Check how your ERP recognises an update",
+   "TallyPrime’s Excel import templates let you choose which values distinguish records. Its default for transactions combines voucher type, date and number. In ERPNext, the data import tool uses the exported ID when updating existing entries. Keep it intact.",
+   "Download a template from your own version and label the batch as new records or changes. A file from the example needs mapping to your ERP before use."
+  ],
+  [
+   "Reconcile the first batch",
+   "Work on a test copy. Compare the number of lines and the pieces on those lines. Reconcile by supplier and unit of measure before checking a grand total. This example uses pieces throughout. The same arithmetic would be misleading if one row counted cartons.",
+   "Run the same small batch twice in the test copy. Check which rows would be created again, which would be updated and which would be skipped. Record a recovery step and the person who can stop the live import."
+  ]
+ ],
+ checklist: [
+  "New entries are separate from updates",
+  "The identifier and the unit are clear for each row",
+  "The item owner has resolved ambiguous or missing codes",
+  "Line counts and quantities agree by supplier and unit",
+  "A repeat run on a test copy has the expected effect"
+ ],
+ sources: [
+  [
+   "TallyHelp · Unique values in TallyPrime mapping templates",
+   "https://help.tallysolutions.com/set-up-unique-values-in-mapping-templates/"
+  ],
+  [
+   "ERPNext · Inserting and updating data from a template",
+   "https://docs.frappe.io/erpnext/data-import"
+  ]
+ ],
+ next: [
+  "Review the five receipts",
+  "/tools/match-records"
+ ]
+},
+{
+ slug: "customer-portal-requirements",
+ category: "Web applications",
+ topic: "web",
+ screen: "web",
+ title: "What belongs in a customer portal?",
+ meta: "Customer portal requirements and access checklist | Aresyn",
+ intro: "Start with one status question your team answers by email. Decide which record proves the answer and what the customer can do next.",
+ sections: [
+  [
+   "Write down the last question a customer asked",
+   "“Has the mill accepted our new sample size?” is a better first test than “Can we have a dashboard?” The first question tells you who needs an answer, what changed and which team can confirm it.",
+   "Check your current software first. Shopify customer accounts can show orders and support returns. ERPNext’s customer portal includes order details and issue conversations. Try the exact task with a test account before commissioning a new screen."
+  ],
+  [
+   "Show the request and the decision separately",
+   "A buyer asked for a different size after a sample was approved. The current approval should still be visible, alongside the proposed change and the next person responsible. The buyer needs to know whether to wait or approve a new specification."
+  ],
+  [
+   "Choose the source of the status",
+   "Decide whether the order system, sample team or courier can confirm each stage. If dispatch needs an actual handover, a label by itself cannot prove the parcel has left. If updates stop, show the time of the last confirmed event and a way to ask for help."
+  ],
+  [
+   "Test the boundaries with fictional accounts",
+   "Prepare two test customers and a member of staff. Give each a list of the records and actions they should have. Ask each person to complete one normal request. Check that the service enforces those boundaries on documents and downloads as well as screens.",
+   "Have someone request the same change twice and then withdraw it. A good first release leaves a clear history, shows which version is in force and gives the team a way to resolve a mistake."
+  ]
+ ],
+ checklist: [
+  "One recurring customer question is clear",
+  "The existing portal has been checked against the same task",
+  "Each status has a source, owner and last update",
+  "Customer and staff views reflect their agreed permissions",
+  "Repeat requests and withdrawals leave a readable history"
+ ],
+ sources: [
+  [
+   "Shopify Help Center · Customer accounts",
+   "https://help.shopify.com/en/manual/customers/customer-accounts/index"
+  ],
+  [
+   "ERPNext · Orders and issues in the customer portal",
+   "https://docs.frappe.io/erpnext/customer-portal"
+  ]
+ ],
+ next: [
+  "Describe a portal",
+  "/tools/software-brief?topic=web"
+ ]
+},
+{
+ slug: "test-a-backup-restore",
+ category: "Cloud and IT support",
+ topic: "cloud",
+ screen: "cloud",
+ title: "How to test a backup restore",
+ meta: "Backup restore test with RTO and RPO examples | Aresyn",
+ intro: "A backup finished overnight. Could the dispatch desk find this morning’s orders if the application stopped now? Check two separate limits in a rehearsal.",
+ sections: [
+  [
+   "Agree on two limits with the team",
+   "Ask the dispatch lead how long work can pause. That maximum interruption is the recovery time objective (RTO). Then ask how far back they could reconstruct missing orders. The maximum tolerable gap in the data is the recovery point objective (RPO).",
+   "For this fictional order desk, work needs to resume in 60 minutes. Staff can reconstruct no more than 15 minutes of entries. Use the same time zone for every timestamp."
+  ],
+  [
+   "Measure until someone can finish the job",
+   "In a rehearsal, the interruption starts at 09:00. The restored application opens at 09:38. The desk confirms the first correct order at 09:52. Recovery took 52 minutes for this workflow. The last verified data is from 08:40, leaving a 20-minute gap."
+  ],
+  [
+   "Restore into an isolated environment",
+   "Ask the system owner to approve a test location with no live delivery, billing or email actions. Restore the necessary data and application settings there. Use authorised test records and verify that the people performing the check can follow the instructions.",
+   "Choose one older order and one near the recovery point. Check the quantities, linked documents and status history. A successful sign-in alone says little about whether dispatch can restart."
+  ],
+  [
+   "Close the gaps and repeat",
+   "Write down the time of interruption, the recovered point, the first completed task and every failed check. Assign each gap to an owner. Repeat the rehearsal after the correction and when a significant change affects recovery.",
+   "If the latest deployment caused the trouble, reverting the application may restore service. Recovering missing records is a separate decision. Check the data before deciding which action is necessary."
+  ]
+ ],
+ checklist: [
+  "The team agreed how long work can pause",
+  "The maximum acceptable data gap is recorded",
+  "The rehearsal is isolated from real customers and payments",
+  "A business user verified a recent record and its attachments",
+  "The owner recorded results and a date to retest"
+ ],
+ sources: [
+  [
+   "AWS Well-Architected · Periodic recovery and backup checks",
+   "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html"
+  ],
+  [
+   "Microsoft Azure Well-Architected · Reliability testing strategy",
+   "https://learn.microsoft.com/en-us/azure/well-architected/reliability/Testing-strategy"
+  ]
+ ],
+ next: [
+  "Plan a recovery check",
+  "/tools/software-brief?topic=cloud"
+ ]
+},
  {
  slug:'heimtextil-frankfurt-follow-up',category:'Trade fairs',topic:'buyers',
  title:'A sample follow-up plan for Heimtextil Frankfurt 2027',

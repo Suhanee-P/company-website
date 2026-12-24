@@ -1,0 +1,78 @@
+---
+import {checkDrill,drill} from '../lib/recovery';
+const baseline=checkDrill(drill)!;
+const topics=[
+ {title:'Work interrupted',caption:'RTO',key:'time',planned:'allowedPause',observed:'pause'},
+ {title:'Gap in records',caption:'RPO',key:'data',planned:'allowedGap',observed:'gap'}
+] as const;
+---
+<section class="rehearsal" aria-labelledby="practice-title">
+ <div class="eyebrow">Fictional recovery test</div>
+ <h3 id="practice-title">Did both targets hold?</h3>
+ <p>Compare planned and observed minutes. Try reducing the gap from 20 to 10.</p>
+ <div id="run-drill" hidden>
+  {topics.map(t=><fieldset>
+   <legend>{t.title} <span>({t.caption})</span></legend>
+   <div class="inputs">
+   <label>Limit in minutes<input id={'drill-'+t.planned} aria-label={'Limit in minutes for '+t.title.toLowerCase()} min="0" max="10080" step="1" type="number" value={drill[t.planned]} required autocomplete="off" inputmode="numeric"/></label>
+   <label>Observed minutes<input id={'drill-'+t.observed} aria-label={'Observed minutes for '+t.title.toLowerCase()} min="0" max="10080" step="1" type="number" value={drill[t.observed]} required autocomplete="off" inputmode="numeric"/></label>
+   </div>
+  </fieldset>)}
+ </div>
+ <div role="status" aria-atomic="true">
+  <div id="drill-results">
+    {topics.map(t=><div id={'drill-'+t.key} class="comparison" data-met={String(baseline[t.key].met)}>
+     <div><span>{t.caption} · {baseline[t.key].actual} / {baseline[t.key].limit} min</span><strong>{baseline[t.key].message}</strong></div>
+     <progress value={baseline[t.key].actual} max={Math.max(1,baseline[t.key].limit,baseline[t.key].actual)} aria-label={t.title+' in minutes'}></progress>
+    </div>)}
+  </div>
+  <p id="drill-tip">{baseline.takeaway}</p>
+ </div>
+ <button id="reset-drill" type="button" hidden>Reset example</button>
+</section>
+<script>
+import {checkDrill,drill} from '../lib/recovery';
+const field=document.getElementById('run-drill');
+if(field){
+ const input=(id:string)=>document.getElementById('drill-'+id) as HTMLInputElement;
+ const reset=document.getElementById('reset-drill')!;
+ const tip=document.getElementById('drill-tip')!;
+ const results=document.getElementById('drill-results')!;
+ function refresh(){
+  const read=(id:string)=>input(id).valueAsNumber;
+  const answer=checkDrill({allowedPause:read('allowedPause'),pause:read('pause'),allowedGap:read('allowedGap'),gap:read('gap')});
+  results.hidden=!answer;
+  if(!answer){tip.textContent='Enter whole minutes from 0 to 10,080 in all four boxes.';return}
+  for(const key of ['time','data'] as const){
+   const row=answer[key],box=document.getElementById('drill-'+key)!;
+   box.dataset.met=String(row.met);
+   box.querySelector('span')!.textContent=(key==='time'?'RTO':'RPO')+' · '+row.actual+' / '+row.limit+' min';
+   box.querySelector('strong')!.textContent=row.message;
+   const line=box.querySelector('progress')!;
+   line.max=Math.max(1,row.limit,row.actual);line.value=row.actual;
+  }
+  tip.textContent=answer.takeaway;
+ }
+ reset.addEventListener('click',()=>{
+   for(const [name,value] of Object.entries(drill))input(name).value=String(value);
+   refresh();
+ });
+ field.addEventListener('input',refresh);
+ field.hidden=reset.hidden=false;refresh();
+}
+</script>
+<style>
+.rehearsal{margin:30px 0;padding:clamp(19px,3vw,30px);border-radius:17px;background:#182b35;color:#f2fafa;line-height:1.48;font-variant-numeric:tabular-nums}
+.rehearsal .eyebrow{color:#bacfdd}.rehearsal h3{font-size:1.55rem;margin:12px 0}.rehearsal p{color:#e3edf3;font-size:.98rem;margin:8px 0}
+.rehearsal fieldset{border:0;min-width:0;margin:22px 0;padding:0}
+.rehearsal legend{font-size:1.01rem;font-weight:620;padding:0}.rehearsal legend span{color:#c3d2dc;font-weight:420}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:5px}
+.inputs label{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:.81rem;color:#c5d5dd}
+.inputs input{display:block;min-width:0;width:100%;padding:10px 12px;background:#f2f8fb;color:#192834;border-radius:6px;font-size:1.1rem;border:1px solid transparent}
+.comparison{--tone:#9ee7c6;margin-top:19px;font-size:.91rem}.comparison[data-met=false]{--tone:#ffbb8c}
+.comparison>div{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.comparison strong{color:var(--tone)}
+progress{width:100%;height:8px;display:block;margin-top:10px;accent-color:var(--tone);border-radius:6px;background:#395461;border:none}
+progress::-webkit-progress-bar{background:#395461;border-radius:6px}progress::-webkit-progress-value{background:var(--tone);border-radius:6px}progress::-moz-progress-bar{background:var(--tone);border-radius:6px}
+.rehearsal #drill-tip{margin-top:20px}.rehearsal button{font-size:.9rem;font-weight:550;text-decoration:underline;text-underline-offset:4px;min-height:42px}.rehearsal :focus-visible{outline-color:#ffce9a}
+@media print{.rehearsal,.rehearsal *{color:#111!important;background:white!important}}
+</style>

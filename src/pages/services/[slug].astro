@@ -21,6 +21,14 @@ const details={
  image:[1,2].map((n,i)=>({'@type':'ImageObject',contentUrl:abs('/screens/'+topic+'-'+n+'.svg'),caption:'Sample screen with fictional data. '+view.captions[i],width:840,height:600})),
  serviceType:[s.short,...view.includes.map(([name])=>name)]
 };
+const guide:Record<string,[string,string]>={
+ ai:['test-ai-document-extraction','Check extraction results'],
+ integrations:['check-erp-import-files','Check files before an ERP import'],
+ data:['check-erp-import-files','Reconcile a first batch'],
+ web:['customer-portal-requirements','Compare customer and staff views'],
+ cloud:['test-a-backup-restore','Try a recovery test'],
+ mobile:['how-to-write-a-software-project-brief','Write a mobile app brief']
+};
 const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
 ---
 <Base title={s.meta} description={s.summary} path={path} ogImage={'/previews/'+s.slug+'.jpg'} ogAlt={s.short+' · '+view.labels[0]+'. '+view.captions[0]+' Fictional example from Aresyn.'} schema={[details,breadcrumb([{name:'Home',href:'/'},family,{name:s.short,href:path}])]}>
@@ -43,7 +51,8 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     {s.topic==='documents'&&<div class="actions"><a class="btn" href="/tools/lot-trace">Check a lot record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Trace a fictional cotton lot (PDF) ↓</a></div>}
     {s.topic==='data'&&<a class="link indent" href="/tools/match-records">Match two CSV files and review conflicts <Arrow/></a>}
     {(s.topic==='ai'||s.topic==='mobile')&&<a class="link indent" href="/tools/field-notes">Try a shift handover in English or German <Arrow/></a>}
-    {tech&&<div class="actions"><a class="link" href={s.topic==='ai'?'/guides/test-ai-document-extraction':s.topic==='integrations'||s.topic==='web'?'/guides/custom-software-vs-saas':'/guides/how-to-write-a-software-project-brief'}>{s.topic==='ai'?'Check extraction results':s.topic==='integrations'||s.topic==='web'?'Compare software options':'How to write a brief'} <Arrow/></a></div>}
+    {tech&&<div class="actions"><a class="link" href={'/guides/'+guide[s.topic][0]}>{guide[s.topic][1]} <Arrow/></a>
+    {s.topic==='integrations'&&<a class="link" href="/guides/custom-software-vs-saas">Compare software options <Arrow/></a>}</div>}
     <a class="link indent" href={family.href}>All {tech?'software and IT':'trade'} services <Arrow/></a></div></section>
   {tech&&<aside class="wrap related"><h3>Related capabilities</h3>{related.map(other=><a class="link" href={'/services/'+other.slug}>{other.short} <Arrow diagonal/></a>)}</aside>}
   <Cta topic={topic} heading={tech?'Talk to the team building your software':'Discuss your trade enquiry'} body="Share the question you want to answer and when you need a decision."/>

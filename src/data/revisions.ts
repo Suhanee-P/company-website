@@ -1,0 +1,89 @@
+// Material changes only. Keep existing publication dates when appending a revision.
+// Times are the content edits or release commits in India. A rebuild never changes them.
+const changes: [string, string[]][] = [
+  ['2026-12-24T11:02:47+05:30', [
+    '/guides/european-bed-linen-buyers',
+    '/guides/finland-textiles-distribution',
+    '/guides/heimtextil-frankfurt-follow-up',
+    '/guides/india-eu-origin-records',
+    '/guides/india-supplier-rfq',
+    '/guides/when-to-automate-order-entry',
+  ]],
+  ['2026-12-24T12:32:39+05:30', [
+    '/tools/lot-trace',
+  ]],
+  ['2026-12-24T13:05:13+05:30', [
+    '/tools/sheet-size',
+  ]],
+  ['2026-12-24T13:18:41+05:30', [
+    '/tools/markets',
+  ]],
+  ['2026-12-24T13:34:03+05:30', [
+    '/guides/european-bed-linen-buyers',
+    '/guides/finland-textiles-distribution',
+    '/guides/heimtextil-frankfurt-follow-up',
+    '/guides/india-eu-origin-records',
+    '/guides/india-supplier-rfq',
+    '/guides/when-to-automate-order-entry',
+  ]],
+  ['2026-12-24T13:48:29+05:30', [
+    '/research',
+    '/research/distribution-requests',
+    '/tools/brief',
+  ]],
+  ['2026-12-24T14:42:20+05:30', [
+    '/tools/order-check',
+    '/tools/order-changes',
+    '/tools/tracker',
+  ]],
+  ['2026-12-24T15:45:35+05:30', [
+    '/',
+    '/contact',
+    '/tools/software-brief',
+    '/guides/test-ai-document-extraction',
+    '/guides/custom-software-vs-saas',
+    '/guides/how-to-write-a-software-project-brief',
+  ]],
+  ['2026-12-24T16:41:08+05:30', [
+    '/about',
+    '/services',
+  ]],
+  ['2026-12-24T16:50:02+05:30', [
+    '/services/ai-solutions',
+    '/services/mobile-app-development',
+    '/services/eu-buyer-research',
+    '/services/export-document-readiness',
+    '/services/india-sourcing',
+    '/services/trade-workflow-software',
+  ]],
+  ['2026-12-24T16:54:25+05:30', [
+    '/trade',
+  ]],
+  ['2026-12-24T17:18:56+05:30', [
+    '/tools',
+    '/tools/match-records',
+  ]],
+  ['2026-12-24T17:47:26+05:30', [
+    '/privacy',
+    '/tools/field-notes',
+  ]],
+  ['2026-12-24T18:01:22+05:30', [
+    '/guides',
+    '/guides/check-erp-import-files',
+    '/guides/customer-portal-requirements',
+    '/guides/test-a-backup-restore',
+    '/services/erp-api-integration',
+    '/services/data-analytics',
+    '/services/custom-web-applications',
+    '/services/cloud-it-support',
+  ]],
+];
+export const revisions: Record<string, { published: string; updated: string }> = {};
+for (const [stamp, routes] of changes) {
+  const updated = new Date(stamp).toISOString();
+  for (const path of routes) {
+    const prior = revisions[path];
+    if (prior && prior.updated >= updated) throw Error('Check revision order for ' + path);
+    revisions[path] = {published: prior?.published ?? updated, updated};
+  }
+}

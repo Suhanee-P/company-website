@@ -1,0 +1,48 @@
+---
+import {examples,reconcile} from '../lib/matching';
+const receipt=reconcile('stock',...examples.stock);
+const variants={
+ confirm:['Check','The code matches one item. Confirm the quantity and unit before approval.'],
+ fill:['Check blank','The receipt has a blank item code. Check the proposed value against the original document.'],
+ correct:['Conflict','The two codes differ. Ask the record owner before correcting the receipt.'],
+ hold:['Hold','Keep this line out of the next file.']
+};
+const ready=receipt.filter(r=>r.action!=='hold').reduce((sum,r)=>sum+Number(r.row.pieces),0);
+const held=receipt.filter(r=>r.action==='hold').reduce((sum,r)=>sum+Number(r.row.pieces),0);
+---
+<section class="intake" aria-labelledby="intake-title">
+  <div class="eyebrow">Fictional stock file</div>
+  <h3 id="intake-title">Where do 104 pieces go?</h3>
+  <p>Open a line to see why it needs attention.</p>
+  <div class="cols" aria-hidden="true"><span>Receipt</span><span>Pieces</span><span>Decision</span></div>
+  {receipt.map((item,index)=><details name="stock-line" open={index===1}>
+   <summary class="cols">
+    <span>{item.id}</span><span>{item.row.pieces}</span>
+    <span class:list={['badge',item.action]}>{variants[item.action][0]}</span>
+   </summary>
+   <div class="detail">
+    <div class="mono">Supplier {item.row.supplier} · Item {item.row.sku} · {item.row.warehouse}</div>
+    <p><strong>Received</strong> {item.before||'Blank'} · <strong>Catalogue</strong> {item.matches.map(r=>r.item_code).join(' or ')||'No entry'}</p>
+    <p>{item.action==='hold'?item.reason:variants[item.action][1]}</p>
+   </div>
+  </details>)}
+  <div class="bar" aria-hidden="true"><span style={'width:'+(ready*100/(ready+held))+'%'}></span></div>
+  <div class="key"><strong>{ready} to review</strong><strong>{held} on hold</strong></div>
+  <p class="small">Every piece is accounted for. Nothing has been approved or imported.</p>
+</section>
+<style>
+.intake{margin:28px 0;padding:clamp(16px,3vw,26px);background:#fff;border:1px solid #dce0e4;border-radius:15px;font-size:1rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.intake h3{margin:12px 0 6px;font-size:1.55rem}.intake>p{font-size:.98rem;margin-top:5px}
+.intake .cols{display:grid;grid-template-columns:1.2fr .72fr 1fr 14px;gap:8px;align-items:center;font-weight:520;font-size:.96rem;letter-spacing:0}
+.intake div.cols{margin:24px 0 6px;color:var(--muted);font-size:.8rem}
+.intake details{border-top:1px solid #dedfe2;border-bottom:0;margin:0;padding:0}
+.intake summary{padding:12px 0;min-height:53px}.intake summary:after{font-size:1.15rem;line-height:1;text-align:center;display:block;content:'+'}
+.intake details[open] summary:after{content:'−';transform:none}
+.badge{font-size:.78rem;font-weight:650;background:#e5f2fb;color:#16455d;justify-self:start;padding:4px 7px;border-radius:5px}
+.badge.hold{color:#8b2824;background:#fce8df}.badge.correct{color:#744509;background:#fff0c4}
+.detail{font-size:.95rem;padding:13px;background:#f3f6fa;border-radius:6px;margin:0 0 12px}
+.mono{font:500 .83rem/1.55 ui-monospace,monospace;color:#274168}.detail p{margin:8px 0 0}
+.bar{display:flex;margin-top:22px;height:9px;border-radius:8px;overflow:hidden;background:#d48b69}.bar span{background:#245776}
+.key{display:flex;justify-content:space-between;margin-top:7px;font-size:.9rem}.key strong:first-child{color:#214d6c}.key strong:last-child{color:#873615}
+@media(max-width:500px){.intake .cols{gap:5px;font-size:.84rem}.intake div.cols{font-size:.72rem}.intake .badge{font-size:.73rem;padding:4px 5px}.intake .key{font-size:.81rem}}
+</style>

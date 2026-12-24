@@ -1,0 +1,50 @@
+---
+const views=[
+ {label:'Buyer',title:'Can I use the new size?',note:'The mill is checking your change. The approved size still applies. No need to send another request.',detail:'Next update from the sample team'},
+ {label:'Sample team',title:'Check the wider fabric',note:'Review whether the selected roll can accommodate the new width. Keep the approved version in place until the mill confirms.',detail:'Assigned to M. Shah · Revision 2'},
+ {label:'Dispatch',title:'Keep this shipment on hold',note:'The buyer has requested a change. Wait for a released specification before packing. No label should be issued yet.',detail:'Packing list paused · Revision 1 still approved'}
+];
+---
+<section class="request" aria-labelledby="request-title">
+  <div class="eyebrow">Fictional example · SR-018</div>
+  <h3 id="request-title">One request, three views</h3>
+  <div class="spec"><div><span>Approved size</span><strong>240 × 280 cm</strong></div>
+  <div><span>Requested size</span><strong>260 × 280 cm</strong></div></div>
+  <div class="switch" hidden role="group" aria-label="Which view should the example show?">
+    {views.map(({label},i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'audience-'+i}>{label}</button>)}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+  {views.map((v,i)=><section id={'audience-'+i} class="audience">
+    <div class="label">{v.label}</div>
+    <h4>{v.title}</h4><p>{v.note}</p><div class="statusline">{v.detail}</div>
+  </section>)}
+  </div>
+  <p class="small">All three examples are public. A live portal needs to check each person’s access on the server.</p>
+</section>
+<script>
+const request=document.querySelector<HTMLElement>('.request');
+if(request){
+ const controls=request.querySelector<HTMLElement>('.switch')!;
+ const buttons=request.querySelectorAll<HTMLButtonElement>('button');
+ function select(i:number){
+  buttons.forEach((button,n)=>{
+    button.setAttribute('aria-pressed',String(n===i));
+    document.getElementById(button.getAttribute('aria-controls')!)!.hidden=n!==i;
+  });
+ }
+ buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
+ select(0);controls.hidden=false;
+}
+</script>
+<style>
+.request{background:#f2eee5;color:#332c28;margin:28px 0;border:1px solid #dfd8cb;border-radius:17px;padding:clamp(15px,3vw,28px);line-height:1.48}
+.request h3{font-size:1.58rem;margin:12px 0 22px}.request .eyebrow{color:#62442b}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:6px 15px}
+.spec span,.spec strong{display:block}.spec span,.label{font-size:.83rem;color:#675541}.spec strong{font-size:clamp(.87rem,2.8vw,1.3rem);color:#4b392a}
+.switch{display:flex;flex-wrap:wrap;gap:5px;margin:20px 0 12px}.switch button{min-height:42px;flex:auto;font-size:.9rem;background:#f9f7f2;border-radius:7px;padding:9px 11px;color:#483d34;font-weight:580}
+.switch button[aria-pressed=true]{background:#443833;color:white}
+.audience{background:white;border-radius:10px;margin-top:12px;padding:18px;font-size:1rem;border:1px solid #e6e0d6}
+.label{font-weight:630}.audience h4{font-size:1.23rem;margin:6px 0 10px}.audience p{font-size:.96rem;color:#534d4a}
+.statusline{margin-top:17px;padding-top:13px;border-top:1px solid #e5e1d6;color:#6b4427;font-size:.86rem;font-weight:560}
+.request .small{margin-top:14px}
+</style>

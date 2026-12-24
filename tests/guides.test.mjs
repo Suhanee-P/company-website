@@ -12,7 +12,7 @@ test('guide screenshots have specific descriptions and concise link names',()=>{
    assert.ok(alt?.length>32,'Missing screenshot description');
    descriptions.add(alt);
  }
- assert.equal(descriptions.size,4);
+ assert.equal(descriptions.size,7);
  const ids=[...index.matchAll(/aria-labelledby="(guide-[^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length);
  for(const id of ids) assert.ok(index.includes('id="'+id+'"'));
@@ -28,7 +28,7 @@ test('guides expose their complete checklist, reset, save and dedicated project 
   const count=html.match(/type="checkbox"/g)?.length||0;
   assert.ok(count>=3&&html.includes('>0/'+count+'</text>'));
   for(const id of ['save-field','reset-field','field-state']) assert.ok(html.includes('id="'+id+'"'));
-  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents|ai)"/);
+  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents|ai|data|web|cloud)"/);
  }
  assert.ok(page('guides/when-to-automate-order-entry').includes('Where do orders get stuck?'));
  for(const slug of ['guides/india-supplier-rfq','services/india-sourcing'])
@@ -39,7 +39,7 @@ test('the tools and guide cards have illustrations and all sample decisions work
  for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);
-  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders'].includes(d)));
+  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders','data','web','cloud'].includes(d)));
   if(slug==='tools') assert.deepEqual(illustrations.sort(),types.toSorted());
  }
  const research=page('research');

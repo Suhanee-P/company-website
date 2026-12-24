@@ -18,6 +18,8 @@ Push reviewed code to GitHub, then check the latest production version in Cloudf
 
 Keep the public Google and Bing verification tags on the homepage. The sitemap index lives at `/sitemap-index.xml`. The optional IndexNow challenge file is generated at build time from `INDEXNOW_KEY` in the environment or the ignored local `.env.local`. Use the same value at build and submission. For a new deployment machine, configure a new random hexadecimal value if needed. Never commit local environment files. After publication, submit only changed paths via `npm run notify-search -- / /research`. No submission runs automatically. Check the response separately from indexing or ranking.
 
+The sitemap serialiser in `scripts/discovery.mjs` lists the local images used in the main content of each page. Add a dated entry in `src/data/revisions.ts` for each new page or material change. Preserve earlier entries for active routes. Dates also set the byline and article metadata on guide pages. Tests check that the sitemap matches the published images, pages and timestamps.
+
 ## Content and data
 
 - `src/data/technology.ts` supplies the homepage keypad, software capability pages and contact topics. Keep the public site focused on capabilities and leave customer portfolios out of the build. Share previews use `public/aresyn-card.jpg` for technology and `public/trade-card.jpg` for trade.
