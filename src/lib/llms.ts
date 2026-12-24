@@ -10,7 +10,7 @@ export function summary(full=false){
  const body=[
    '# '+site.name,'','> '+site.description,'',
    'The in-house team is in Gujarat, India. Contact Hardik Prajapati in English, Hindi or Gujarati. For software and IT, describe the task, existing systems and the result you need. Service screens show fictional examples of possible work. Do not send passwords, production records or confidential client information.','',
-   '## Software and IT services',...technology.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
+   '## Software and IT services',...technology.map(s=>line(s.short,'/services/'+s.slug,s.summary+(s.topic==='integrations'?' Try the order replay check with a duplicate, a late message, conflicting quantities or a missing revision.':''))+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
    '## India–EU trade services',line('Aresyn Trade','/trade','A specialist service of Aresyn Technologies. Researching trade opportunities does not mean Aresyn represents the buyers, confirms orders or certifies origin.'), ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
    '## Evidence and tools',
    line('Software brief builder','/tools/software-brief','Describe a task, your current systems and a way to test the result. Explore six fictional examples. Save a text copy or choose whether to contact Aresyn.'),

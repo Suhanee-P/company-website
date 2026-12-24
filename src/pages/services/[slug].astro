@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import OrderReplay from '../../components/OrderReplay.astro';
 import ServicePreview from '../../components/ServicePreview.astro';
 import {serviceViews} from '../../data/serviceViews';
 import Cta from '../../components/Cta.astro';
@@ -26,7 +27,7 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
   <section class="wrap service-head"><div class="copy"><div class="eyebrow">{tech?'In-house · '+s.short:'Aresyn Trade · '+s.short}</div>
     <h1>{s.title}</h1><p class="lead">{s.intro}</p>
     <div class="actions"><a class="btn" href={'/contact?topic='+topic}>{tech?s.example[0]:'Discuss this service'} <Arrow diagonal/></a>
-    {tech?<a class="link" href="#capabilities">What we build <span aria-hidden="true">↓</span></a>:<a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a>}</div>
+    {tech?<a class="link" href={s.topic==='integrations'?'#replay':'#capabilities'}>{s.topic==='integrations'?'Try a repeat update':'What we build'} <span aria-hidden="true">↓</span></a>:<a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a>}</div>
   </div>
   <ServicePreview topic={topic} title={s.short} view={view}/>
   </section>
@@ -34,6 +35,7 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     <div class="eyebrow">{tech?'What we build':'What we provide'}</div><h2>{view.heading}</h2>
     <ol class="offers">{view.includes.map(([label,copy],i)=><li><span class="num">0{i+1}</span><div><h3>{label}</h3><p>{copy}</p></div></li>)}</ol>
   </section>
+  {s.topic==='integrations'&&<OrderReplay/>}
   <div class="pale"><section class="wrap section split" id="approach"><div><div class="eyebrow">Getting started</div><h2>What to bring</h2><p class="lead">{s.bring}</p>
     {tech&&<a class="link indent" href={'/tools/software-brief?topic='+s.topic}>Prepare a software brief <Arrow/></a>}</div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
   <section class="wrap split section"><h2>What you receive</h2><div><p class="lead">{s.output}</p><p class="note">{s.limit}</p>

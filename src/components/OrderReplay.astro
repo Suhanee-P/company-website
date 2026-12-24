@@ -1,0 +1,137 @@
+---
+import {messages,runTryout} from '../lib/orderReplay';
+const initial=runTryout('repeat');
+const cases=[
+ ['repeat','Repeat the update','02','112'],
+ ['earlier','Send an older copy','01','96'],
+ ['conflict','Change the quantity','02','120'],
+ ['later','Skip a revision','04','126']
+];
+---
+<section class="replay wrap" id="replay" aria-labelledby="replay-title">
+ <div class="info">
+  <div class="eyebrow">Try the order above</div>
+  <h2 id="replay-title">What if the same change arrives twice?</h2>
+  <p>The shop raised its order from 96 to 112 pieces. Approve the change once, then choose what arrives next.</p>
+  <p class="small">This fictional example runs here in your browser. It uses total quantities and checks each revision in sequence. No live system is connected.</p>
+ </div>
+ <div class="console">
+  <div class="label"><strong>Order {initial.start.saved.order}</strong><span id="rp-meter">0 updates written</span></div>
+  <div class="route">
+   <div class="endpoint">
+    <div class="label">From the shop</div>
+    <strong id="rp-source">{messages.update.snapshot.pieces}</strong> <span>pcs</span>
+    <div class="rev" id="rp-version">Revision 02</div>
+   </div>
+   <div class="edge" aria-hidden="true">
+    <svg width="68" height="42" viewBox="0 0 68 42" fill="none">
+      <path d="M1 21h65" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="34" cy="21" r="19" fill="currentColor"/>
+      <path class="move" d="M25 21h18m-7-7 7 7-7 7" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="stop" d="M30 14v14m8-14v14" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      <path class="saved" d="m26 21 5 5 11-11" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+   </div>
+   <div class="endpoint ledger">
+    <div class="label">In the ERP</div>
+    <strong id="rp-target">{initial.start.saved.pieces}</strong> <span>pcs</span>
+    <div class="rev" id="rp-accepted">Revision 01</div>
+   </div>
+  </div>
+  <div class="result" role="status" aria-atomic="true"><strong id="rp-verdict">Waiting for approval</strong><p id="rp-detail">{initial.queued.report.detail}</p></div>
+  <button type="button" class="btn green sm" id="rp-apply" hidden>Approve 112 pieces <span aria-hidden="true">→</span></button>
+  <div class="trials" id="rp-trials" hidden>
+   <div role="group" aria-label="Choose a second delivery" class="choices">
+    {cases.map(([key,title,rev,pieces])=><button type="button" aria-pressed="false" data-try={key}>{title}<small>Rev {rev} · {pieces} pcs</small></button>)}
+   </div>
+   <div class="more"><button class="link" type="button" id="rp-reset">Start again</button><button type="button" class="link" id="rp-save" hidden>Save this test ↓</button></div>
+   <div role="status" id="rp-saved" class="small"></div>
+  </div>
+  <noscript><p>After approval the ERP holds 112 pieces. A copy of revision 02 leaves that quantity unchanged. Enable JavaScript to try all four checks.</p></noscript>
+ </div>
+</section>
+<script>
+ import {runTryout,testNote,type Tryout,type Decision,type Model,type Event} from '../lib/orderReplay';
+ import {download} from '../lib/files';
+ const host=document.querySelector<HTMLElement>('#replay');
+ if(host){
+  const get=(name:string)=>document.getElementById('rp-'+name)!;
+  const options=Array.from(host.querySelectorAll<HTMLButtonElement>('[data-try]'));
+  const tone:Record<Decision,string>={
+   accepted:'Approved once',repeat:'Duplicate skipped',older:'Older copy skipped',gap:'Held for a missing revision',
+   review:'Waiting for approval',wrongOrder:'Check order number',conflict:'Held for a quantity check',invalid:'Check source',waiting:'New request'
+  };
+  const rev=(n:number)=>'Revision '+String(n).padStart(2,'0');
+  let active:Tryout|null=null;
+  function show(model:Model,event:Event,action:Tryout|null){
+   active=action;
+   host!.dataset.state=model.report.decision;
+   get('source').textContent=String(event.snapshot.pieces);
+   get('version').textContent=rev(event.snapshot.revision);
+   get('target').textContent=String(model.saved.pieces);
+   get('accepted').textContent=rev(model.saved.revision);
+   get('meter').textContent=model.writes===1?'1 update written':'0 updates written';
+   get('verdict').textContent=tone[model.report.decision];
+   get('detail').textContent=model.report.detail;
+   get('saved').textContent='';
+   get('save').hidden=!action;
+   get('apply').hidden=model.writes>0;
+   get('trials').hidden=model.writes===0;
+   for(const opt of options)opt.setAttribute('aria-pressed',String(opt.dataset.try===action));
+  }
+  const sample=runTryout('repeat');
+  get('apply').addEventListener('click',()=>{
+   show(sample.saved,sample.incoming,null);
+   options[0].focus({preventScroll:true});
+  });
+  for(const button of options)button.addEventListener('click',()=>{
+   const key=button.dataset.try as Tryout;
+   const {incoming,final}=runTryout(key);
+   show(final,incoming,key);
+  });
+  get('save').addEventListener('click',()=>{
+   if(!active)return;
+   download('order-revision-'+active+'.txt',testNote(active));
+   get('saved').textContent='Test prepared on this device.';
+  });
+  get('reset').addEventListener('click',()=>{
+   show(sample.queued,sample.incoming,null);get('apply').focus({preventScroll:true});
+  });
+  show(sample.queued,sample.incoming,null);
+ }
+</script>
+<style>
+ .replay{--signal:#4468bb;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:25px 6%;margin-bottom:var(--space);scroll-margin-top:20px}
+ .info h2{font-size:clamp(2rem,3.3vw,3.14rem);max-width:17ch}.info p{margin-top:19px;max-width:45ch;font-size:1.1rem}
+ .info p.small{font-size:.9rem;max-width:54ch}
+ .console{border-radius:22px;background:#192a3a;color:white;padding:clamp(19px,2.65vw,36px);min-width:0}
+ .label,.more{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px}
+ .console strong{color:inherit}.label>span{color:#d8efde;font-size:.86rem}
+ .route{display:grid;grid-template-columns:1fr 12% 1fr;align-items:center;margin:21px 0 13px;color:#142838}
+ .endpoint{border-radius:14px;background:#e4edfd;padding:clamp(13px,1.45vw,21px)}
+ .endpoint .label,.rev,.endpoint span{font-size:.86rem;font-weight:550;color:#445366}
+ .endpoint strong{display:inline-block;font-size:clamp(2.15rem,3.8vw,3.65rem);letter-spacing:-.065em;line-height:1.12;margin:7px 0}
+ .ledger{background:#e4f3e3}.ledger strong{color:#194f36}
+ .edge{margin-inline:-1px;color:var(--signal)}
+ .stop,.saved,[data-state=accepted] .move,[data-state=conflict] .move,[data-state=gap] .move,[data-state=repeat] .move,[data-state=older] .move{display:none}
+ [data-state=accepted] .saved,[data-state=conflict] .stop,[data-state=gap] .stop,[data-state=repeat] .stop,[data-state=older] .stop{display:block}
+ [data-state=conflict],[data-state=gap]{--signal:#c4652e}
+ [data-state=accepted],[data-state=repeat],[data-state=older]{--signal:#308463}
+ .result{padding:10px 0 19px}.result strong{font-size:1.12rem;color:#e3ecff}
+ [data-state=conflict] .result strong,[data-state=gap] .result strong{color:#ffd0a4}
+ [data-state=accepted] .result strong,[data-state=repeat] .result strong,[data-state=older] .result strong{color:#a9e8cc}
+ .console p{font-size:.98rem;color:#d6dee6;margin-top:5px;line-height:1.5}
+ .console button:focus-visible{outline-color:#fbbf89}
+ #rp-apply{color:#15301e;background:#b8edd4}#rp-apply:hover{background:white;color:#254a32}
+ .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .choices button{padding:12px 13px;border:1px solid #597180;border-radius:10px;text-align:left;line-height:1.3;color:white;font-weight:575;font-size:.95rem}
+ .choices button small{display:block;margin-top:3px;font-size:.83rem;font-weight:470;color:#ccd8de}
+ .choices button:hover{border-color:#cee4fa}
+ .choices button[aria-pressed=true]{border-color:#b4cdff;background:#2e4f77;box-shadow:inset 0 0 0 1px #b4cdff}
+ .choices button[aria-pressed=true] small{color:#fff}
+ .more{margin-top:12px}.more .link{color:#fff;min-height:41px;font-size:.9rem;text-decoration:underline;text-underline-offset:4px}
+ .more .link:hover{color:#a9e8cc}#rp-saved{color:#c1deff}
+ @media(max-width:865px){.replay{grid-template-columns:1fr}.info p,.info p.small{max-width:65ch}.info h2{max-width:25ch}}
+ @media(max-width:510px){.endpoint{padding:14px 10px}.endpoint .label,.rev,.endpoint span{font-size:.77rem}.endpoint strong{font-size:2.1rem}.choices button{padding:11px 9px;font-size:.88rem}.choices button small{font-size:.75rem}.console{padding:17px}.console>.label{font-size:.91rem}.console>.label>span{font-size:.8rem}.route{grid-template-columns:minmax(0,1fr) 12% minmax(0,1fr)}}
+ @media(max-width:360px){.endpoint span{display:block}.console{padding:13px}.endpoint strong{margin:5px 0 1px}.choices button small{font-size:.7rem}.choices button{font-size:.83rem}}
+</style>
