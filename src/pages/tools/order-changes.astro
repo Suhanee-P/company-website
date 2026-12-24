@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cta from '../../components/Cta.astro';
+import {correctedSample,masterSample} from '../../lib/order';
+import {updatedSample,compareVersions} from '../../lib/revision';
+import {abs,ORG_ID} from '../../lib/seo';
+const path='/tools/order-changes';
+const app={'@type':'WebApplication',name:'Aresyn purchase order comparison',url:abs(path),applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',provider:{'@id':ORG_ID},featureList:['Compare purchase order revisions by line ID','Identify a change in units or delivery dates','Prepare clarification questions']};
+const example=compareVersions(correctedSample,updatedSample,masterSample).find(r=>r.line==='02')!;
+---
+<Base path={path} title="Compare revised purchase orders by line | Aresyn Trade" description="Compare two versions of a purchase order in your browser. Find missing lines, new quantities, changed packs and delivery dates. Download the review or copy questions." schema={[app]}>
+<section class="wrap opening">
+ <div>
+   <div class="eyebrow">Purchase order revisions</div>
+   <h1>What changed in the <em>revised order?</em></h1>
+   <p class="lead">Match two copies by line number, even if the buyer has rearranged the rows. See what to clarify before changing a production plan.</p>
+   <p class="small">Use fictional or redacted data. The comparison runs in this tab. No file upload or account required.</p>
+ </div>
+ <figure>
+   <figcaption>Example · Line 02 · Navy bath towels</figcaption>
+   {[example.prior!,example.update!].map((r,i)=><div>
+     <div class="between"><span>{i?'New request':'Earlier order'}</span><strong>{r.pieces} pieces</strong></div>
+     <div class="packs" aria-hidden="true">{Array.from({length:Number(r.quantity)},(_,j)=><span class:list={{extra:j>=12}}></span>)}</div>
+     <p>{r.quantity} cartons of 8 · Due {i?'1':'3'} March 2027</p>
+   </div>)}
+   <p class="answer">Can the mill deliver 16 more towels two days earlier?</p>
+ </figure>
+</section>
+<section class="wrap tool" aria-label="Order comparison">
+ <details id="input-area">
+   <summary>Paste two copies of an order</summary>
+   <p>Check that the buyer and order reference match. Use the same line IDs and one approved product list for both versions. If the pack size changed between versions, compare the original records separately.</p>
+   <p>Copy comma-separated or tab-separated rows with the headers shown below. Use up to 250 lines per copy. Keep leading zeroes in IDs, use exact product codes and enter dates as YYYY-MM-DD. PCS and EA mean pieces. CTN means cartons.</p>
+   <p class="small">Use one product per line and positive whole quantities. Up to 500 product codes. Remove buyer names, addresses and confidential information. Extra columns are not compared. Remove them before pasting.</p>
+   <div class="inputs">
+    <label>Earlier copy<textarea id="before" autocomplete="off" spellcheck="false" autocapitalize="off" wrap="off" rows="6">{correctedSample}</textarea></label>
+    <label>New copy<textarea id="after" autocomplete="off" spellcheck="false" autocapitalize="off" wrap="off" rows="6">{updatedSample}</textarea></label>
+    <label>Product list<textarea id="products" autocomplete="off" spellcheck="false" autocapitalize="off" wrap="off" rows="5">{masterSample}</textarea></label>
+    <div><h3>Example files</h3><p class="small">Download the fictional rows and open line and item codes as text.</p>
+      <div class="files"><button id="earlier-csv" class="link">Earlier copy ↓</button><button id="new-csv" class="link">New copy ↓</button><button id="list-csv" class="link">Products ↓</button></div>
+    </div>
+   </div>
+   <div class="actions"><button id="compare" class="btn">Compare copies</button><button id="blank" class="link">Clear all</button><button id="sample" class="link">Load example</button></div>
+ </details>
+ <p id="error" tabindex="-1" role="alert"></p>
+ <noscript>Enable JavaScript to compare two copies.</noscript>
+ <section id="result" aria-labelledby="comparison-heading" hidden>
+  <div class="between"><h2 id="comparison-heading" tabindex="-1">Line review</h2><button id="log" class="btn light sm no-print">Download review CSV ↓</button></div>
+  <p id="counts" role="status"></p>
+  <div class="filters no-print" aria-label="Choose lines to show" role="group">
+    <button data-scope="review" aria-pressed="true">To check</button>
+    <button data-scope="Edited" aria-pressed="false">Edited</button>
+    <button data-scope="Missing" aria-pressed="false">Missing</button>
+    <button data-scope="Added" aria-pressed="false">Added</button>
+    <button data-scope="all" aria-pressed="false">All lines</button>
+  </div>
+  <div id="diffs"></div>
+  <div class="ask">
+    <h3>Questions for the buyer</h3>
+    <p class="small">This draft includes all lines that need a decision. Check it against the original documents. No questions are sent automatically.</p>
+    <pre id="questions"></pre>
+    <div class="actions no-print"><button class="btn green sm" id="copy">Copy questions</button><span id="copy-status" role="status"></span></div>
+  </div>
+ </section>
+ <p id="edited" role="status" hidden>Rows changed. Compare again to see the new review.</p>
+</section>
+<aside class="wrap boundary">
+  <div><h2>Missing doesn’t mean cancelled</h2><p>Some buyers send only the lines they want to change. Check whether this copy replaces the whole order. If production has started, ask what the factory can still change before acknowledging a new date.</p></div>
+  <div><h2>Keep the earlier copy</h2><p>The tool compares line IDs, product codes, quantities, units and requested dates. It cannot verify commercial terms, drawings or an approval. Keep the original documents and the buyer’s reply together.</p><a class="link" href="/tools/order-check">Check a single order →</a></div>
+</aside>
+<Cta topic="software" heading="Which order changes cause rework?" body="Tell us what your team still checks by hand and which system you use. Keep customer records out of the message."/>
+</Base>
+<script>
+ import {setupChanges} from '../../lib/change-view';
+ setupChanges();
+</script>
+<style>
+.opening,.boundary{display:grid;grid-template-columns:1.03fr 1fr;align-items:center;gap:clamp(35px,6vw,90px);padding-block:var(--space)}
+h1{font-size:clamp(2.6rem,4.7vw,4.6rem);max-width:15ch}
+.opening .lead{margin:22px 0 12px}
+figure{background:var(--green);padding:clamp(22px,3.2vw,46px);border-radius:var(--r);color:#fff}
+figcaption,figure p{color:#eef4ec;font-size:.9rem}
+figure strong{color:white;font-weight:650;font-size:1.18rem}
+figure>div{margin:25px 0}
+figure .between{gap:4px 15px}
+.packs{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:8px 0}
+.packs span{background:#deebcd;border-radius:3px;height:27px}
+.packs .extra{background:#ff9c62}
+figure .answer{color:#fff;font-size:clamp(1.12rem,1.8vw,1.35rem);letter-spacing:-.02em;line-height:1.27;font-weight:540}
+#input-area{border-top:0;border-bottom:1px solid var(--line);padding-top:0}
+summary{color:var(--green)}
+#input-area p{max-width:83ch}
+.inputs,.boundary{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.inputs{margin-top:25px}
+.inputs label,.inputs>div,.opening>*,.boundary>div{min-width:0}
+.inputs textarea{font:.91rem/1.58 ui-monospace,monospace;background:var(--paper)}
+.files,.filters{display:flex;gap:7px 18px;flex-wrap:wrap}
+.files{margin-top:12px}
+.filters{margin:23px 0 10px;gap:6px}
+.filters button{border-radius:9px;padding:10px 15px;font-size:.94rem;font-weight:600;background:var(--paper)}
+.filters button[aria-pressed=true]{color:white;background:var(--green)}
+#result,#edited,#error:not(:empty){margin-top:29px}
+#error{color:var(--orange);font-weight:600}
+#counts{margin-top:9px}
+#diffs :global(article){border-top:1px solid var(--line);padding:25px 0}
+#diffs :global(.identity){display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 15px}
+#diffs :global(h3){font-size:1.25rem}
+#diffs :global(.flag){color:var(--orange);font-weight:600}
+#diffs :global(.change){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:19px;align-items:center;margin:12px 0 15px}
+#diffs :global(.change div){background:var(--paper);padding:17px 19px;border-radius:13px;align-self:stretch}
+#diffs :global(.change div:last-child){background:var(--sage)}
+#diffs :global(.change small){font-size:.82rem;display:block;margin-bottom:5px}
+#diffs :global(.change strong){font-size:1.06rem;display:block}
+#diffs :global(.change b){font-size:1.45rem;color:var(--green)}
+#diffs :global(*){overflow-wrap:anywhere}
+#diffs :global(.deadline){display:inline-block;max-width:100%}
+#diffs :global(p+p){margin-top:7px}
+.ask{margin-top:24px;padding:clamp(18px,2.3vw,34px);background:var(--paper);border-radius:18px}
+.ask p,.ask pre,.boundary p,.boundary .link{margin-top:12px}
+.ask pre{max-height:390px;overflow:auto}
+.ask .actions{margin-top:18px}
+.boundary{align-items:start;padding-bottom:0;gap:5vw}
+.boundary h2{font-size:clamp(1.6rem,2.65vw,2.65rem)}
+@media(max-width:810px){.opening,.boundary,.inputs{grid-template-columns:1fr;gap:28px}.files{gap:0 15px}}
+@media(max-width:550px){#diffs :global(.change){grid-template-columns:minmax(0,1fr);gap:7px}#diffs :global(.change b){display:none}.filters button{padding:9px 10px;font-size:.85rem}.packs{gap:3px}.tool .actions{gap:6px 18px}}
+@media print{#input-area,.opening figure,.boundary{display:none}.ask pre{max-height:none;overflow:visible}#diffs :global(article){break-inside:avoid}}
+</style>
