@@ -39,6 +39,7 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
   <section class="wrap split section"><h2>What you receive</h2><div><p class="lead">{s.output}</p><p class="note">{s.limit}</p>
     {s.topic==='software'&&<div class="actions"><a class="btn" href="/tools/order-check">Check a sample order <Arrow/></a><a class="link" href="/tools/order-changes">Compare two versions <Arrow/></a><a class="link" href="/order-review-pilot.pdf">Order pilot (PDF) ↓</a></div>}
     {s.topic==='documents'&&<div class="actions"><a class="btn" href="/tools/lot-trace">Check a lot record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Trace a fictional cotton lot (PDF) ↓</a></div>}
+    {(s.topic==='ai'||s.topic==='mobile')&&<a class="link indent" href="/tools/field-notes">Try a shift handover in English or German <Arrow/></a>}
     {tech&&<div class="actions"><a class="link" href={s.topic==='ai'?'/guides/test-ai-document-extraction':s.topic==='integrations'||s.topic==='web'?'/guides/custom-software-vs-saas':'/guides/how-to-write-a-software-project-brief'}>{s.topic==='ai'?'Check extraction results':s.topic==='integrations'||s.topic==='web'?'Compare software options':'How to write a brief'} <Arrow/></a></div>}
     <a class="link indent" href={family.href}>All {tech?'software and IT':'trade'} services <Arrow/></a></div></section>
   {tech&&<aside class="wrap related"><h3>Related capabilities</h3>{related.map(other=><a class="link" href={'/services/'+other.slug}>{other.short} <Arrow diagonal/></a>)}</aside>}

@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import {words} from '../../data/fieldWords';
+import {roles,labels,scenario,exact,maxima} from '../../lib/fieldNotes';
+import {abs,ORG_ID,breadcrumb} from '../../lib/seo';
+import '../../styles/field-notes.css';
+const path='/tools/field-notes';
+const app={
+ '@type':'WebApplication',name:'Aresyn Field notes',url:abs(path),
+ applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
+ inLanguage:['de','en'],provider:{'@id':ORG_ID},
+ featureList:['Read timed or plain text notes in English or German','Review caption timing with a recording on your device','Search and label a shift handover','Choose notes for text, JSON or WebVTT export']
+};
+const initial=scenario('en');
+---
+<Base path={path} title="Field notes for shift handovers | Aresyn Technologies" description="Find, review and export shift notes in English or German. Pair text, SRT or WebVTT captions with a recording on your device. Try a fictional packing desk handover." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Field notes',href:path}])]}>
+ <div class="wrap fn" id="field-notes" lang="en">
+  <header class="fn-header">
+   <div><div class="eyebrow" data-word="badge">{words.badge[0]}</div><h1 data-word="title">{words.title[0]}</h1>
+   <p class="lead" data-word="intro">{words.intro[0]}</p></div>
+   <div role="group" class="fn-switch fn-langs" aria-label="Language" hidden>
+    <button aria-pressed="true" data-lang="en" lang="en" type="button">English</button>
+    <button aria-pressed="false" data-lang="de" lang="de" type="button">Deutsch</button>
+   </div>
+  </header>
+  <noscript><figure><img width="500" height="333" src="/field-note.webp" alt={words.examplePhoto[0]}/><figcaption>{words.exampleType[0]}</figcaption></figure>
+   <ol>{initial.map(row=><li>{exact(row.start)} · {row.body}</li>)}</ol>
+   <p>JavaScript is needed to filter, review or save notes.</p>
+  </noscript>
+  <div class="fn-app" hidden>
+   <div class="fn-bar">
+    <div class="fn-switch" role="group" id="fn-mode" aria-label={words.modes[0]}>
+      <button aria-pressed="true" type="button" data-mode="demo" data-word="example">{words.example[0]}</button>
+      <button aria-pressed="false" type="button" data-mode="own" data-word="mine">{words.mine[0]}</button>
+    </div>
+    <span class="fn-local"><svg width="16" height="17" viewBox="0 0 16 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="7" width="11" height="8" rx="1.5"/><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M8 10v2.5"/></svg><span data-word="locked">{words.locked[0]}</span></span>
+   </div>
+   <div class="fn-workspace">
+    <div class="fn-source">
+     <div id="fn-example">
+      <figure>
+       <div class="fn-photo">
+        <img width="1060" height="707" src="/field-note.webp" id="fn-photo" alt={words.examplePhoto[0]} fetchpriority="high"/>
+        <div><span class="fn-indicator"></span><span data-word="exampleTitle">{words.exampleTitle[0]}</span></div>
+       </div>
+       <figcaption data-word="exampleType">{words.exampleType[0]}</figcaption>
+      </figure>
+      <p class="fn-tip" data-word="practice">{words.practice[0]}</p>
+      <div class="fn-controls"><button type="button" class="btn sm light" id="fn-try" data-word="trySearch">{words.trySearch[0]}</button>
+       <button type="button" class="link" id="fn-reset" data-word="clearExample">{words.clearExample[0]}</button></div>
+     </div>
+     <div id="fn-own" hidden>
+      <h2 data-word="importHeading">{words.importHeading[0]}</h2>
+      <div class="fn-panel">
+       <div class="fn-label" data-word="record">{words.record[0]}</div>
+       <p class="small" id="fn-info" data-word="clipInfo">{words.clipInfo[0]}</p>
+       <video playsinline controls id="fn-media" preload="metadata" hidden disablepictureinpicture aria-label="Playback"></video>
+       <div class="fn-controls">
+        <label class="fn-file"><input id="fn-clip" type="file" accept="audio/*,video/*" aria-describedby="fn-info"/><span data-word="selectClip">{words.selectClip[0]}</span></label>
+        <button class="link" id="fn-remove" type="button" hidden data-word="detach">{words.detach[0]}</button>
+       </div>
+       <p role="status" id="fn-clip-status" class="small"></p>
+      </div>
+      <label class="fn-file"><input id="fn-caption-file" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt,application/x-subrip"/><span data-word="load">{words.load[0]}</span></label>
+      <label class="fn-raw"><span data-word="paste">{words.paste[0]}</span>
+       <textarea rows="7" id="fn-source" autocomplete="off" spellcheck="false" aria-describedby="fn-limits" placeholder={words.hint[0]}></textarea>
+      </label>
+      <button class="link" type="button" id="fn-now" hidden data-word="position">{words.position[0]}</button>
+      <p class="small" id="fn-limits" data-word="limits">{words.limits[0]}</p>
+      <div class="fn-controls">
+       <button type="button" id="fn-create" class="btn sm green" data-word="review">{words.review[0]}</button>
+       <button type="button" id="fn-wipe" class="link" data-word="cleanup">{words.cleanup[0]}</button>
+      </div>
+      <p role="alert" id="fn-source-status" class="fn-error"></p>
+     </div>
+     <div id="fn-selected-cue" class="fn-current">
+      <div><span data-word="focus">{words.focus[0]}</span><strong id="fn-time">00:00</strong></div>
+      <p id="fn-quote">{initial[0].body}</p>
+     </div>
+    </div>
+    <section class="fn-review" id="fn-review" aria-labelledby="fn-list-title">
+     <div class="fn-title"><h2 id="fn-list-title" data-word="find">{words.find[0]}</h2><span class="fn-tally" role="status" id="fn-total"></span></div>
+     <div class="fn-search">
+      <label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l6 6"/></svg>
+        <input type="search" autocomplete="off" spellcheck="false" id="fn-filter" aria-label={words.find[0]} placeholder={words.placeholder[0]}/></label>
+      <select id="fn-scope" aria-label={words.selection[0]}>
+       <option value="all" data-word="all">{words.all[0]}</option>
+       <option value="included" data-word="selection">{words.selection[0]}</option>
+      </select>
+     </div>
+     <p class="small" data-word="suggested">{words.suggested[0]}</p>
+     <ol class="fn-list" id="fn-list"></ol>
+     <p id="fn-empty" class="small" hidden></p>
+     <div class="fn-title">
+      <a class="btn sm" href="#fn-export"><span data-word="preview">{words.preview[0]}</span> ↓</a>
+     </div>
+    </section>
+   </div>
+   <section class="fn-export" id="fn-export" tabindex="-1">
+    <div>
+     <div class="fn-title"><h2 data-word="preview">{words.preview[0]}</h2><span id="fn-count"></span></div>
+     <p id="fn-summary" class="small"></p>
+     <ol id="fn-picked"></ol>
+    </div>
+    <div class="fn-save">
+     <p data-word="scope">{words.scope[0]}</p>
+     <label><input type="checkbox" id="fn-consent" autocomplete="off"/><span id="fn-attest"></span></label>
+     <div class="fn-controls">
+      <button type="button" class="btn sm green" id="fn-text" disabled data-word="textFile">{words.textFile[0]}</button>
+      <button type="button" class="btn sm light" id="fn-json" disabled data-word="jsonFile">{words.jsonFile[0]}</button>
+      <button type="button" class="link" id="fn-vtt" disabled data-word="vttFile">{words.vttFile[0]}</button>
+     </div>
+     <div id="fn-vtt-info" hidden class="small" data-word="vttNote">{words.vttNote[0]}</div>
+     <p class="status" id="fn-feedback" role="status"></p>
+    </div>
+   </section>
+   <dialog class="fn-editor" id="fn-dialog" aria-labelledby="fn-edit-heading">
+    <div class="fn-heading"><h2 id="fn-edit-heading" data-word="editing">{words.editing[0]}</h2></div>
+    <label><span data-word="category">{words.category[0]}</span>
+      <select id="fn-category">{roles.map(tag=><option value={tag}>{labels.en[tag]}</option>)}</select>
+    </label>
+    <label><span data-word="wording">{words.wording[0]}</span>
+      <textarea id="fn-body" rows="5" maxlength={maxima.row} autocomplete="off" spellcheck="false"></textarea>
+    </label>
+    <div class="fn-times">
+      <label><span data-word="stamp">{words.stamp[0]}</span><input type="text" autocomplete="off" id="fn-from" placeholder="00:00" maxlength="12"/></label>
+      <label><span data-word="end">{words.end[0]}</span><input type="text" autocomplete="off" id="fn-to" placeholder="00:06" maxlength="12"/></label>
+    </div>
+    <p class="small" data-word="editHint">{words.editHint[0]}</p>
+    <div class="fn-error" id="fn-edit-error" role="alert"></div>
+    <div class="fn-controls"><button class="btn sm green" id="fn-save" data-word="update" type="button">{words.update[0]}</button>
+     <button class="link" id="fn-cancel" type="button" data-word="cancel">{words.cancel[0]}</button></div>
+   </dialog>
+   <details class="fn-about"><summary data-word="how">{words.how[0]}</summary>
+    <p data-word="explain">{words.explain[0]}</p><p data-word="privacy">{words.privacy[0]}</p><p data-word="safe">{words.safe[0]}</p>
+   </details>
+   <nav class="fn-bottom"><a class="link" href="/contact?topic=ai"><span data-word="contact">{words.contact[0]}</span> <Arrow diagonal/></a>
+    <a class="link" href="/tools/software-brief?topic=ai"><span data-word="related">{words.related[0]}</span> <Arrow/></a></nav>
+  </div>
+ </div>
+</Base>
+<script>
+ import {startFieldNotes} from '../../lib/fieldEditor';
+ startFieldNotes();
+</script>

@@ -32,6 +32,8 @@ Keep the public Google and Bing verification tags on the homepage. The sitemap i
 - The purchase order checker in `src/lib/order.ts` validates redacted, single-order CSV or tab-separated rows in memory. It has no ERP connection. The check log can show errors. Only a fully matched table that the user explicitly reviews can be exported as reviewed.
 - `public/cotton-lot-handover.pdf` contains a fictional evidence handover and `public/order-review-pilot.pdf` describes the IT pilot. Check embedded links, example units and QR destinations whenever these documents change.
 
+The English and German Field notes prototype at `/tools/field-notes` accepts local text, SRT and WebVTT with optional file playback. It uses an inspectable phrase matcher from `src/lib/fieldNotes.ts`. It has no speech recognition, translation, camera, microphone or cloud data processing. Keep the explicit selection and approval gate on exports, separate examples from user entries, and test both languages with a local, non-sensitive sample after changes. The German interface opens via `?lang=de`.
+
 The site stores no lead database. Email and WhatsApp links open editable messages. Only a user-sent message reaches the company. The sample tracker uses browser local storage and exports CSV. The historical email API is retired. No mail credentials, account notes, private customer records or commercial terms belong in this repository.
 
 

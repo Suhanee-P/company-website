@@ -30,6 +30,14 @@ const tools=[
     <a class="link" href="/tools/software-brief?topic=mobile">Try this example <Arrow/></a>
   </div>
  </section>
+ <section class="wrap path field">
+  <img width="1060" height="707" src="/field-note.webp" alt="Two sample cards at a packing desk, one marked with a blue dot" loading="lazy"/>
+  <div><div class="eyebrow">Field notes · Prototype</div><h2>Which card should the next shift use?</h2>
+   <p>Find a clue in five lines of handover notes. Try the fictional example or review your own text alongside a recording on your device.</p>
+   <div class="actions"><a class="btn" href="/tools/field-notes">Try field notes <Arrow/></a>
+   <a class="link" lang="de" href="/tools/field-notes?lang=de">Auf Deutsch öffnen <Arrow/></a></div>
+  </div>
+ </section>
  <section class="wrap tools-intro"><div class="eyebrow">Aresyn Trade</div><h2>Trade and export tools</h2></section>
  <div class="cards wrap three library">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><div class="shelf"><span class="tag">0{i+1}</span><ToolArt type={slug}/></div><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
  <aside class="wrap revision"><div><div class="eyebrow">When a buyer revises an order</div><h2>Same order number, different instructions?</h2><p>A buyer requests 16 more towels two days earlier. Find the changed lines and draft the questions your team needs to ask.</p><a class="link" href="/tools/order-changes">Compare revisions <Arrow/></a></div>
@@ -59,6 +67,7 @@ const tools=[
 .shelf{display:flex;align-items:flex-start;margin-bottom:25px;width:100%;justify-content:space-between}
 .shelf .tag{color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .path{display:grid;grid-template-columns:minmax(0,1fr) 1.25fr;gap:clamp(25px,5vw,68px);margin-top:var(--space);align-items:center}
+.path.field{padding-bottom:clamp(24px,5vw,60px);border-bottom:1px solid var(--line)}
 .path img{width:100%;border-radius:var(--r);aspect-ratio:1.7;object-fit:cover}
 .path p{max-width:48ch;margin:16px 0}
 .path h2{font-size:clamp(1.9rem,3vw,2.9rem)}
