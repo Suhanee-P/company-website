@@ -4,6 +4,20 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {profiles} from '../src/data/profiles.ts';
 const page=path=>readFileSync('dist/'+path+'.html','utf8');
 
+test('guide screenshots have specific descriptions and concise link names',()=>{
+ const index=page('guides');
+ const descriptions=new Set();
+ for(const tag of index.match(/<img\b[^>]+>/g)??[]){
+   const alt=tag.match(/\balt="([^"]+)"/)?.[1];
+   assert.ok(alt?.length>32,'Missing screenshot description');
+   descriptions.add(alt);
+ }
+ assert.equal(descriptions.size,4);
+ const ids=[...index.matchAll(/aria-labelledby="(guide-[^"]+)"/g)].map(m=>m[1]);
+ assert.equal(ids.length,readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length);
+ for(const id of ids) assert.ok(index.includes('id="'+id+'"'));
+});
+
 test('guides expose their complete checklist, reset, save and dedicated project links',()=>{
  const guides=readdirSync('dist/guides').filter(p=>p.endsWith('.html'));
  assert.ok(guides.length>=6);

@@ -5,6 +5,12 @@ import Arrow from '../../components/Arrow.astro';
 import ToolArt from '../../components/ToolArt.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
+const description:Record<string,string>={
+ ai:'An order review flags a delivery date that differs from the email.',
+ mobile:'A warehouse app saves three carton scans while the phone is offline.',
+ integrations:'An order update branches into an ERP write or a skipped duplicate.',
+ orders:'A sample board shows parcels awaiting dispatch and customer approval.'
+};
 const sections=[
  {label:'Software and IT',items:guides.filter(g=>g.screen)},
  {label:'India–EU trade',items:guides.filter(g=>!g.screen)}
@@ -15,11 +21,11 @@ const art:Record<string,string>={'Trade fairs':'tracker','Buyer research':'marke
 <Intro label="Field guides" title="Guides for software and trade" intro="Choose a question, work through an example and save a checklist for your team."/>
 {sections.map(group=><section class="wrap guide-group">
  <h2>{group.label}</h2>
- <div class="cards">{group.items.map(g=><a class="card" href={'/guides/'+g.slug}>
+ <div class="cards">{group.items.map(g=><a class="card" href={'/guides/'+g.slug} aria-labelledby={'guide-'+g.slug}>
   <div class="guide-top"><span class="tag">{g.category}</span>
-   {g.screen?<img data-illustration={g.screen} width="840" height="600" loading="lazy" src={'/screens/'+g.screen+'-1.svg'} alt=""/>:<ToolArt type={art[g.category]}/>}
+   {g.screen?<img data-illustration={g.screen} width="840" height="600" loading="lazy" src={'/screens/'+g.screen+'-1.svg'} alt={description[g.screen]}/>:<ToolArt type={art[g.category]}/>}
   </div>
-  <h3>{g.title}</h3><p>{g.intro}</p><span class="link">Open guide and checklist <Arrow/></span>
+  <h3 id={'guide-'+g.slug}>{g.title}</h3><p>{g.intro}</p><span class="link">Open guide and checklist <Arrow/></span>
  </a>)}</div></section>)}
 <Cta topic="software" heading="What would you like to try?" body="Bring us one task or decision that needs a clearer process."/>
 </Base>

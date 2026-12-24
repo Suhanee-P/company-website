@@ -37,7 +37,6 @@ const checks=['The buyer has asked to see a sample.','Both sides agreed on size 
  </div>
  <div class="scene" id="scene-1">
    <div class="picture atlas" data-active="DNK" aria-hidden="true">
-    <img width="600" height="400" src="/trade-coast.svg" alt="" loading="lazy"/>
     <svg viewBox="0 0 600 400" class="route" fill="none">
       <path stroke="#e7f0dc" opacity=".18" d="M0 100h600M0 200h600M0 300h600M100 0v400M200 0v400M300 0v400M400 0v400M500 0v400" stroke-dasharray="2 4"/>
       <g data-place="DNK">
@@ -223,8 +222,7 @@ rail.hidden=false;root.classList.add('enhanced');
 .copy h3{font-size:clamp(1.85rem,3vw,2.75rem);margin:12px 0 18px}
 .copy p,legend{max-width:45ch;color:#414d44}
 .journey-actions{display:flex;align-items:center;gap:10px 21px;flex-wrap:wrap;margin-top:26px;font-size:.94rem}
-.atlas{background:#1c3e34}
-.atlas>img{object-fit:contain}
+.atlas{background:#1c3e34 url('/trade-coast.svg') center / contain no-repeat}
 .thread{stroke:#ffad65;stroke-linecap:round;stroke-width:3.5;stroke-dasharray:7 10}
 .route circle{fill:#ff8b48;stroke:#fdf8e8;stroke-width:4}
 .route text{fill:#fffdf6;text-anchor:middle;font-size:25px;font-weight:600}
