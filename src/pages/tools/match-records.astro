@@ -1,0 +1,173 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cta from '../../components/Cta.astro';
+import Arrow from '../../components/Arrow.astro';
+import {abs,ORG_ID,breadcrumb} from '../../lib/seo';
+import {examples,matchConfig} from '../../lib/matching';
+const path='/tools/match-records';
+const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(path),applicationCategory:'BusinessApplication',operatingSystem:'Any',
+ browserRequirements:'Requires JavaScript',provider:{'@id':ORG_ID},featureList:['Compare two CSV or tab-separated lists','Hold duplicate and unmatched records','Approve individual corrections','Download approved rows or a separate review log']};
+---
+<Base path={path} title="Match two CSV files and review duplicates | Aresyn" description="Match supplier items with stock receipts or compare a media cue sheet with a catalogue. Hold duplicates, check conflicts and download reviewed rows locally." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Match records',href:path}])]}>
+<header class="wrap mt-intro">
+ <div class="eyebrow">Data and reporting · CSV record matcher</div>
+ <h1>Which rows belong together?</h1>
+ <p class="lead">Compare two lists. Check the differences and save only the matches you approve. Your data stays in this tab.</p>
+</header>
+<section id="matcher" class="wrap mt-app" aria-label="Match and review records" hidden>
+ <div class="mt-controls between">
+  <div class="mt-tabs" role="group" aria-label="Record type">
+   <button id="mt-stock" type="button" aria-pressed="true">Stock receipts</button>
+   <button id="mt-cues" type="button" aria-pressed="false">Media cue sheet</button>
+  </div>
+  <div class="between mt-source"><span id="mt-tag">Fictional example</span><button id="mt-switch" class="link">Use my files</button></div>
+ </div>
+ <p class="small" id="mt-how"></p>
+ <details id="mt-inputs">
+  <summary id="mt-input-label">View both lists</summary>
+  <p class="small" id="mt-instructions">Use the template headings in any order. Keep IDs as text to preserve leading zeros. Paste rows or open a UTF-8 CSV or tab-separated text file. Each list can have 1,000 rows and 256 kB. Keep one record on each line, up to 180 characters per cell.</p>
+  <p class="small" id="mt-privacy">Use fictional or redacted records. The tool reads files locally. Each edit clears the review decisions for these two lists. <a href="/privacy">Privacy</a></p>
+  <div class="mt-lists">
+   {[0,1].map(i=><div>
+    <div class="between">
+     <label for={'mt-area-'+i} id={'mt-name-'+i}>{matchConfig.stock.names[i]}</label>
+     <button class="link" id={'mt-template-'+i}>Template ↓</button>
+    </div>
+    <input type="file" id={'mt-file-'+i} accept=".csv,.tsv,.txt" aria-label={'Open '+matchConfig.stock.names[i]} hidden/>
+    <textarea id={'mt-area-'+i} aria-describedby={'mt-fields-'+i} autocomplete="off" autocapitalize="off" spellcheck="false" rows="6" wrap="off" readonly>{examples.stock[i]}</textarea>
+    <p class="small mt-fields" id={'mt-fields-'+i}></p>
+   </div>)}
+  </div>
+  <div class="between mt-edit-actions"><button class="btn sm" id="mt-compare">Compare lists</button><button id="mt-clear" class="link" hidden>Clear my lists</button></div>
+ </details>
+ <div id="mt-error" role="alert" hidden></div>
+ <div id="mt-board">
+  <div class="mt-stats" aria-label="Review counts" aria-live="polite">
+   {['Rows','To check','On hold','Approved'].map((name,i)=><div><strong id={'mt-count-'+i}>0</strong><span>{name}</span></div>)}
+  </div>
+  <div class="mt-panes">
+   <div class="mt-queue">
+    <div class="between"><h2>Records</h2><select id="mt-filter" aria-label="Filter rows"><option value="all">All rows</option><option value="pending">To check</option><option value="correct">Conflicts</option><option value="hold">On hold</option><option value="approved">Approved</option></select></div>
+    <div id="mt-list" role="group" aria-label="Choose a record"></div>
+    <div id="mt-pages" class="between" hidden><button class="link" id="mt-back">Previous</button><span id="mt-range" class="small"></span><button class="link" id="mt-more">Next</button></div>
+   </div>
+   <div id="mt-detail" role="region" aria-label="Selected row" tabindex="-1"></div>
+  </div>
+  <div class="between mt-actions">
+   <div><button id="mt-export" class="btn green sm" disabled>Save approved CSV</button><button id="mt-log" class="link">Review log (JSON) ↓</button></div>
+   <span class="small" id="mt-summary"></span>
+  </div>
+  <p class="small">The CSV contains approved rows and their original codes. The review log includes <strong>all incoming rows</strong>, held items and linked references. Keep both files private.</p>
+ </div>
+ <div id="mt-feedback" role="status" class="status"></div>
+</section>
+<noscript><div class="wrap note">This comparison runs in your browser. Enable JavaScript to try it. The matching rules and example below are available without it.</div></noscript>
+<section class="wrap mt-guide">
+ <div><div class="eyebrow">How it works</div><h2>One match still needs a check.</h2>
+  <p id="mt-explain-stock">A supplier’s receipt for SKU 0042 shows CT-024. The item list says CT-042 for that supplier and warehouse. Check the original record. If CT-042 is correct, type it in the review panel to approve the change.</p>
+  <p id="mt-explain-cues" hidden>In the example, cue C-02 names a different work from the reference. Compare the publisher and original record. Enter the reference code only if the link is correct. A matching ID cannot establish ownership, clear rights or confirm a full share.</p>
+  <p>When two references fit, both remain visible for review. The tool leaves that row out of the approved CSV. Verify the source, update your lists and compare again.</p>
+  <a class="link" href="/services/data-analytics">Data and reporting services <Arrow/></a>
+ </div>
+ <div>
+  <details><summary>How does stock matching work?</summary>
+   <p>Each receipt line needs its own ID and a positive whole number of pieces. Give every reference row a unique ID. The supplier code, SKU and warehouse must all agree. Codes are case-sensitive. Leading zeros are significant.</p>
+   <p>The matcher trims outer spaces and compares text exactly. It never chooses a row by similar spelling. Keep codes as text when opening a CSV in a spreadsheet. See <a href="https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers">Microsoft’s guide to leading zeros</a>.</p>
+  </details>
+  <details id="cue-guide"><summary>What can a cue sheet tell me?</summary>
+   <p>A cue identifies an occurrence in a programme. The recording code (ISRC) and territory select possible links to a musical work (ISWC). A reference may also name a publisher, an IPI name number and a reported share. One recording may be linked to several works or parties. This tool holds multiple claims for separate review.</p>
+   <p>The media example uses invented identifiers. The tool checks text formats only. It does not check assignments, check digits, territory validity, ownership, permissions or share totals. No media or registry access is involved. The templates are Aresyn’s own working format.</p>
+   <p>Read about <a href="https://isrc.ifpi.org/isrc-standard/isrc-structure">ISRC</a>, <a href="https://www.iswc.org/iswc">ISWC</a>, <a href="https://www.cisac.org/services/information-services/ipi">IPI</a> and <a href="https://www.cisac.org/Newsroom/news-releases/cisac-publishers-and-recording-industry-come-together-upgrade-harmonised">CISAC cue sheet standards</a>.</p>
+  </details>
+  <details><summary>Can I use the results in another system?</summary>
+   <p>Use the CSV for a handover or a second check. Use the JSON to trace each decision back to the inputs. Check the destination’s rules before importing anything. This page cannot write to a live system.</p>
+   <p><a href="/data/record-matcher-v1.txt">Column definitions and export format</a></p>
+  </details>
+ </div>
+</section>
+<Cta topic="data" heading="Do your two lists use different codes?" body="Tell us which fields you have and who should approve a correction. Please leave out the records themselves."/>
+</Base>
+<script>
+ import {startMatcher} from '../../lib/matching-view';
+ startMatcher();
+</script>
+<style is:global>
+.mt-intro{padding-block:clamp(43px,4.8vw,75px) 34px}
+.mt-intro h1{font-size:clamp(2.45rem,4.6vw,4.3rem)}
+.mt-intro .lead{margin-top:16px;max-width:61ch}
+.mt-app{background:#fff;border-radius:20px;border:1px solid var(--line);padding:clamp(17px,3.1vw,40px);--cool:#193d56;--soft:#eef5fa}
+.mt-app .between{gap:8px 14px}
+.mt-app h2{font-size:1.44rem}
+.mt-app button{touch-action:manipulation}
+.mt-app button:disabled{opacity:.55;cursor:default}
+.mt-tabs{display:flex;border-radius:11px;background:#eef0ec;padding:4px;gap:2px}
+.mt-tabs button{padding:10px 18px;border-radius:8px;min-height:42px;font-weight:630;color:#485950}
+.mt-tabs button[aria-pressed=true]{background:var(--cool);color:white}
+.mt-source{font-size:.93rem}
+#mt-tag{padding:6px 12px;border-radius:7px;background:#f6eddd;color:#7e430e;font-weight:600}
+#mt-tag[data-own=true]{background:var(--sage);color:var(--green)}
+#mt-how{margin-top:16px;max-width:81ch}
+#mt-inputs{padding:10px 0 14px;margin-top:12px;border:0}
+#mt-inputs summary{font-size:1rem;color:var(--cool);width:fit-content;padding-block:7px}
+.mt-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:10px}
+.mt-lists textarea{font:14px/1.65 ui-monospace,monospace;color:var(--cool);margin-top:6px;min-height:156px}
+.mt-lists label{font-size:1.1rem}
+.mt-lists input{font-size:.9rem}
+.mt-lists .link{font-size:.9rem}
+.mt-lists .mt-fields{overflow-wrap:anywhere;margin-top:5px}
+.mt-edit-actions{margin-top:14px}
+#mt-error{margin:5px 0 13px;background:#fff1ec;color:#852c0f;border-radius:8px;padding:14px}
+#mt-feedback:not(:empty){margin-top:12px}
+.mt-stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}
+.mt-stats div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;line-height:1.15;padding:0 15px;border-left:1px solid var(--line)}
+.mt-stats div:first-child{padding-left:0;border-left:none}
+.mt-stats strong{font-size:1.85rem;font-weight:560;letter-spacing:-.03em}
+.mt-stats span{font-size:.97rem;color:var(--muted)}
+.mt-stats div:nth-child(3) strong{color:var(--orange)}
+.mt-stats div:nth-child(4) strong{color:var(--green)}
+.mt-panes{display:grid;grid-template-columns:minmax(275px, .86fr) minmax(0,1.54fr);gap:clamp(18px,3vw,38px);margin:25px 0}
+.mt-queue select{width:auto;min-height:39px;font-size:.95rem;padding:7px 12px}
+#mt-list{display:grid;gap:3px;margin-top:14px;max-height:480px;overflow:auto;padding:5px 4px}
+#mt-list button{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:3px 8px;padding:13px 14px;text-align:left;border:1px solid transparent;border-radius:9px;align-items:center}
+#mt-list button:hover{background:#f7f8f5}
+#mt-list button[aria-pressed=true]{border-color:#38749f;background:var(--soft)}
+#mt-list b{letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+#mt-list small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mt-list span{grid-area:1/2/3/3;font-size:.78rem;font-weight:630;color:var(--cool);background:var(--soft);padding:4px 8px;border-radius:6px}
+#mt-list [data-kind=hold] span{background:#f8ebe7;color:#903d1b}
+#mt-list [data-kind=correct] span{background:#fceccf;color:#77460a}
+#mt-list [data-kind=approved] span{background:var(--sage);color:var(--green)}
+#mt-pages{font-size:.9rem}
+#mt-detail{overflow-wrap:anywhere;min-width:0;align-self:start;padding:clamp(18px,2.3vw,32px);background:#f6f8f8;border:1px solid #e2e8e7;border-radius:15px}
+#mt-detail .eyebrow{font-size:.71rem;letter-spacing:.075em;margin:0 0 10px}
+#mt-detail h3{font-size:clamp(1.35rem,2.2vw,1.93rem)}
+#mt-detail p{margin-top:10px}
+#mt-detail details{padding:10px 0;margin-top:14px}
+#mt-detail summary{font-size:.93rem}
+.mt-flow{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:10px;align-items:center;margin:20px 0 13px}
+.mt-flow>div{background:white;border:1px solid #dce3e8;padding:14px;border-radius:11px}
+.mt-flow>div:last-child{background:#e1f1e8;border-color:#c9e3d4}
+.mt-flow>div small{display:block;font-weight:500;margin-bottom:4px}
+.mt-flow>div strong{font:600 clamp(1rem,1.72vw,1.4rem)/1.4 ui-monospace,monospace;letter-spacing:-.05em;overflow-wrap:anywhere}
+.mt-flow>span{font-size:1.55rem;color:var(--green);text-align:center}
+.mt-check{display:flex;align-items:end;gap:12px;margin-top:20px;flex-wrap:wrap}
+.mt-check label{flex:1;min-width:min(195px,100%)}
+#mt-confirm-hint:not(:empty){display:block;color:#993a14;margin-top:8px}
+.mt-check input[aria-invalid=true]{border-color:#b43f0b}
+.mt-check input{min-height:46px;padding:10px 12px}
+.mt-proof{background:#fff;border:1px solid var(--line);padding:12px 15px;border-radius:10px;margin:10px 0}
+.mt-proof p{font-size:.93rem}
+.mt-fields-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:8px 0;font-size:.93rem}
+.mt-fields-list dt{color:var(--muted)}
+.mt-fields-list dd{margin:0}
+.mt-actions{padding:20px 0 12px;border-top:1px solid var(--line)}
+.mt-actions>div{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
+.mt-app .btn:hover:disabled{background:#245a43}
+.mt-guide{display:grid;grid-template-columns:1fr 1fr;gap:8%;margin-top:var(--space)}
+.mt-guide h2{font-size:clamp(1.8rem,2.85vw,2.75rem)}
+.mt-guide h2+p{margin-top:18px}
+.mt-guide .link{margin-top:12px}
+@media(max-width:940px){.mt-stats div{flex-direction:column;gap:6px}.mt-panes{grid-template-columns:minmax(248px,.8fr) minmax(0,1fr)}.mt-check{align-items:stretch;flex-direction:column}}
+@media(max-width:775px){.mt-app .mt-tabs{width:100%}.mt-tabs button{flex:1;font-size:.94rem;padding:8px}.mt-source{width:100%}.mt-lists,.mt-panes,.mt-guide{grid-template-columns:minmax(0,1fr);gap:20px}#mt-list{max-height:225px}.mt-stats div{padding:0 7px;gap:5px}.mt-stats span{font-size:.8rem}.mt-stats strong{font-size:1.46rem}.mt-fields-list{font-size:.84rem}.mt-queue h2{font-size:1.18rem}.mt-actions>div{gap:4px 13px}.mt-app .link,.mt-app .btn{font-size:.94rem}}
+@media(max-width:520px){.mt-stats{grid-template-columns:repeat(2,1fr);gap:18px 2px}.mt-stats div{padding-left:12px;display:flex;flex-direction:row;align-items:center;gap:6px}.mt-stats div:nth-child(odd){border:0;padding-left:0}.mt-flow{grid-template-columns:1fr;gap:6px}.mt-flow>span{display:none}.mt-flow>div{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;padding:10px}.mt-flow>div small{margin:0}.mt-queue select{font-size:.87rem}.mt-fields-list{grid-template-columns:minmax(0,1fr);gap:3px}.mt-fields-list dd{margin-bottom:5px}}
+</style>

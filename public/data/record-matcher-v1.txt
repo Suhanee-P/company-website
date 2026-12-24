@@ -1,0 +1,70 @@
+Aresyn Technologies | Record matcher v1
+https://aresyntechnologies.com/tools/match-records
+
+Purpose
+
+Review a small batch before copying any approved mappings into a separate system. The browser performs exact matches. No account, transfer, registry or production database is involved. Use synthetic or redacted data only. Replace the data with the original owner’s verified corrections and rerun when a match is uncertain.
+
+Inputs
+
+Each input is UTF-8 CSV or a tab-separated list with a header. Use one row per line and one file for each list. Rows with only whitespace are skipped. Keep a delimiter for every empty cell. A comma inside a CSV field must be inside double quotes. Represent embedded quotes as two double quotes. Preserve leading zeros. Column order can change but column names must all be present just once. Heading case and outer whitespace are ignored. Values are trimmed. Invisible controls, multiline cells and extra columns are rejected. The limits for each list are 256,000 bytes, 1,000 data rows and 180 characters in one field.
+
+Row and reference IDs are local identifiers. Use up to 64 ASCII letters, digits, dots, slashes, underscores or hyphens, starting with a letter or digit. IDs are case sensitive. No invented identifier is evidence of an issued code or ownership.
+
+Stock receipts
+
+First list
+receipt_line,supplier,sku,warehouse,pieces,item_code
+
+Second list
+ref_id,supplier,sku,warehouse,item_code,description
+
+Each arrival has a unique receipt line ID. A single order can contain multiple such lines. Use a positive whole number of pieces with up to nine digits. Supplier, SKU, warehouse and item code follow the same syntax as local IDs. Match all three key fields exactly, including case. For example, 0042 and 42 are different values. The incoming item code may be blank. The reference item code and description are required. Stock levels never change in this tool.
+
+Cue sheets
+
+First list
+cue_id,isrc,territory,start_ms,duration_ms,iswc
+
+Second list
+ref_id,isrc,territory,iswc,work_label,publisher,ipi_name,declared_share_pct
+
+Each occurrence gets a unique cue ID. Times are unsigned base-ten integers in milliseconds, up to ten digits. A cue can start at zero, and its duration must be positive. Provide the same two-letter territory and recording code in both lists. One reference row represents one candidate attribution. Supply every row even when there are several claims. The matcher will put these groups on hold. A possible match to one publisher may still be a partial claim.
+
+ISRC uses two letters, three letters or digits, a two-digit year and five digits. The compact and 2-3-2-5 hyphenated forms are accepted. An optional ISRC label and one space can precede the code. Territory and recording codes ignore case.
+
+ISWC uses T and ten digits including the final check digit. The tool accepts compact text or the printed T-xxx.xxx.xxx-x arrangement and an optional ISWC label with one following space. A blank incoming ISWC is allowed. The reference must contain a code, work label, publisher, 11-digit IPI name number and a reported share above zero through 100, with up to four decimal places. Omit the percent sign. IDs and labels in the demonstration are fictional.
+
+The comparisons cover syntax only. There is no check of registry allocation, check digits, ownership, territorial validity, share totals or licences. No audio, video, cue content, royalties or payments are processed. This is a narrow working format for a review step. It is independent of formal cue sheet delivery standards.
+
+Decisions
+
+confirm    One reference agrees with the incoming value.
+fill       One reference proposes a missing code.
+correct    One reference proposes a different code. Verify it, type the exact displayed proposal and approve it before release.
+hold       Duplicate input ID, invalid input, missing reference or multiple references. No row on hold can be approved.
+
+Invalid reference lists stop the whole comparison. Multiple references for the same key block that key even when their values agree. Correct the authoritative records or refer the matter to an appropriate reviewer. Never delete legitimate relationships to force a one-to-one result.
+
+Approved CSV
+
+One line per explicitly approved input row. The first column, dataset, distinguishes fictional from user-supplied records. The input columns come next, with the approved target code in place of the incoming code, followed by the original target field, reference details, decision and physical input line number. The work code is compact and upper case. Spreadsheet formula-like strings may have a protective apostrophe. Import all identifier fields as text. Verify against the JSON before use.
+
+Review JSON
+
+The root contains format (aresyn-review-1), mode (stock or cues), dataset (fictional or user), items, groups and references. The items list includes every input row, the line number, original trimmed fields, a group index, a proposed code or null, decision type, explanation and approval flag. Use the zero-based group index to read a list of reference IDs from groups. A null group means no matching key. Look up those IDs by ref_id in references. Unused reference rows are omitted. The log contains the underlying records. Keep it private.
+
+A reviewer may undo an approval before download. Editing either list clears decisions for the pair. Reloading clears the page session. Files already saved are unaffected. The log does not authenticate an approver or record a history of prior sessions.
+
+Further reading
+
+Recording identifier structure
+https://isrc.ifpi.org/isrc-standard/isrc-structure
+Musical work structure
+https://www.iswc.org/iswc
+Interested party identifiers
+https://www.cisac.org/services/information-services/ipi
+IPI name numbers
+https://blog.suisa.ch/en/was-ist-die-ipi-nummer/
+Power Query and multi-column joins
+https://learn.microsoft.com/en-us/power-query/merge-queries-overview

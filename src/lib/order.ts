@@ -56,7 +56,7 @@ function calendarDate(s:string) {
 
 // Accept standard quoted fields, escaped double quotes and spreadsheet tabs.
 // These fields are single-line by design. Reject broken rows instead of guessing.
-function split(line:string, delimiter:string, location:string):string[] {
+export function splitRecord(line:string, delimiter:string, location:string):string[] {
   const cells:string[]=[];
   let cell='', mode: 'bare'|'quoted'|'closed'='bare';
   const malformed=()=>new Error(location+' has a misplaced quotation mark. Keep one record per line.');
@@ -85,7 +85,7 @@ function table(text:string, name:string, keys:string[], limit:number) {
   const first=lines.findIndex(l=>l.trim());
   if(first<0)throw Error('Paste the '+name.toLowerCase()+' including its header.');
   const delim=lines[first].includes('\t')?'\t':',';
-  const columns=split(lines[first],delim,name+' header').map(header);
+  const columns=splitRecord(lines[first],delim,name+' header').map(header);
   if(columns.length!==keys.length||!keys.every(k=>columns.includes(k))) {
     throw Error(name+' needs the exact columns shown in the template. Remove extra columns and keep one header row.');
   }
@@ -93,7 +93,7 @@ function table(text:string, name:string, keys:string[], limit:number) {
   for(let i=first+1;i<lines.length;i++){
     if(!lines[i].trim())continue;
     const here=name+' row '+(i+1);
-    const cells=split(lines[i],delim,here);
+    const cells=splitRecord(lines[i],delim,here);
     if(cells.length!==columns.length)throw Error(here+' needs '+columns.length+' cells. Check for a missing value or an extra separator.');
     if(cells.some(v=>v.length>80))throw Error(here+' has a cell longer than 80 characters.');
     if(rows.length>=limit)throw Error(name+' supports up to '+limit+' records.');

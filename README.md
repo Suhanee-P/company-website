@@ -38,6 +38,10 @@ The English and German Field notes prototype at `/tools/field-notes` accepts loc
 The site stores no lead database. Email and WhatsApp links open editable messages. Only a user-sent message reaches the company. The sample tracker uses browser local storage and exports CSV. The historical email API is retired. No mail credentials, account notes, private customer records or commercial terms belong in this repository.
 
 
+## Local record matcher
+
+The data tool at `/tools/match-records` supports stock records and an optional `?example=cues` case for text-only catalogue links. Exact multi-column matching holds ambiguous rows. Each release needs explicit approval, and an incoming conflict requires the canonical replacement value. Keep the output, `public/data/record-matcher-v1.txt`, field labels and tests aligned. Use fictional identifiers and avoid claims about registry status or rights. Nothing in the matching code processes media.
+
 ## Service link previews
 
 The static image route in `src/pages/previews/[slug].jpg.ts` generates one 1200 × 630 JPEG for each service at build time. It uses the same first screen as the page. Adjust the short summary in that file if a use case changes. Keep the fictional example label. Verify that the product screenshot and headline fit in the compressed JPEG, then confirm the Open Graph and Twitter image URLs on the canonical service page.

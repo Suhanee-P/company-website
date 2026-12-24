@@ -72,6 +72,11 @@ test('canonical pages, static links, schema, robots, CSP-compatible scripts and 
  }
  for(const agent of ['OAI-SearchBot','ChatGPT-User','Googlebot','Bingbot','PerplexityBot','Claude-SearchBot'])assert.ok(read('robots.txt').includes('User-agent: '+agent+'\nAllow: /'));
  for(const f of ['llms.txt','llms-full.txt']){
-   assert.ok(read(f).includes(site.email));for(const [,path] of read(f).matchAll(/\(https:\/\/aresyntechnologies\.com(\/[^)]+)\)/g))assert.ok(paths.has(path),path);
+   assert.ok(read(f).includes(site.email));for(const [,path] of read(f).matchAll(/\(https:\/\/aresyntechnologies\.com(\/[^)]+)\)/g)){
+     if(path==='/aresyn-software-and-it.pdf'||path==='/data/record-matcher-v1.txt'){
+       assert.ok(files.includes(path.slice(1)),path);
+       assert.ok(read(path.slice(1)).startsWith(path.endsWith('.pdf')?'%PDF-':'Aresyn Technologies | Record matcher v1'),path);
+     }else assert.ok(paths.has(path),path);
+   }
  }
 });

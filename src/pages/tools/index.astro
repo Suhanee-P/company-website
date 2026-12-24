@@ -30,6 +30,13 @@ const tools=[
     <a class="link" href="/tools/software-brief?topic=mobile">Try this example <Arrow/></a>
   </div>
  </section>
+ <section class="wrap revision matcher-intro">
+  <div><div class="eyebrow">Data and reporting</div><h2>Which item belongs in the stock register?</h2>
+   <p>Match receipts against an item list. Hold duplicates, review each correction and export approved rows. A second example compares media cue sheets.</p>
+   <a class="link" href="/tools/match-records">Compare two lists <Arrow/></a>
+  </div>
+  <div class="delta"><span>Supplier SKU 0042 · Incoming</span><strong>CT-024 <small>Receipt</small></strong><span>Possible correction</span><strong>CT-042 <small>Item list</small></strong></div>
+ </section>
  <section class="wrap path field">
   <img width="1060" height="707" src="/field-note.webp" alt="Two sample cards at a packing desk, one marked with a blue dot" loading="lazy"/>
   <div><div class="eyebrow">Field notes · Prototype</div><h2>Which card should the next shift use?</h2>
@@ -55,6 +62,7 @@ const tools=[
 .tools-intro{margin-block:var(--space) 30px}
 @media(max-width:810px){.feature{grid-template-columns:1fr}}@media(max-width:420px){.paper dl>div{grid-template-columns:1fr;gap:3px}}
 .revision{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:22px 8%;background:var(--sage);border-radius:var(--r);padding:clamp(24px,4vw,54px);margin-top:25px}
+.revision.matcher-intro{margin-top:34px;background:#e6eef1}.revision.matcher-intro strong{color:#193d56}
 .revision h2{font-size:clamp(1.7rem,3vw,2.8rem)}
 .revision p{margin:15px 0}
 .delta{display:grid;gap:4px}
