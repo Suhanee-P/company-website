@@ -6,7 +6,17 @@ India–EU buyer research, supplier research and trade operations software from 
 
 Use Node 22.12+ or 24. Run `npm ci`, `npm run check`, then `npm test` to build and test the rendered site. Run `npm run worker:dev` after building to verify redirects, security headers and the 404 response. Use `npm run dev` during editing.
 
-The existing Cloudflare Workers Builds connection deploys the main branch using `wrangler.jsonc`. Review the branch preview, then check production HTML, the sitemap, legacy redirects, mobile navigation and both enquiry links. Roll back via Workers deployments or revert the release commit. Avoid force pushes.
+## Release
+
+Push reviewed code to GitHub, then check the latest production version in Cloudflare. The Workers Builds integration reported a Git installation error on 24 December 2026. Until a new Git push is confirmed on the production domain, use the release command from a clean checkout of the intended main commit.
+
+1. Run `npx wrangler whoami` to check the signed-in account. For a temporary session use `npx wrangler login --scopes account:read user:read workers_scripts:write`.
+2. Run `npm run release -- --message "Release $(git rev-parse --short HEAD)"`. This runs checks, builds, tests and deploys the configured Worker with dashboard variables preserved. Check `npx wrangler deployments status --name company-website` and inspect the apex domain. The www redirect is a separate Cloudflare Single Redirect for the exact www hostname.
+3. Verify primary pages, static assets, retired links, the correct contact details, mobile navigation and sitemap. Use the previous Workers version to roll back a bad deployment or revert the source commit. Log out of a temporary Wrangler session with `npx wrangler logout`.
+
+## Search visibility
+
+Keep the public Google site-verification tag on the homepage. The sitemap index lives at `/sitemap-index.xml`. The optional IndexNow challenge file is generated at build time from `INDEXNOW_KEY` in the environment or the ignored local `.env.local`. Use the same value at build and submission. For a new deployment machine, configure a new random hexadecimal value if needed. Never commit local environment files. After publication, submit only changed paths via `npm run notify-search -- / /research`. No submission runs automatically. Check the response separately from indexing or ranking.
 
 ## Content and data
 

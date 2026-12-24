@@ -12,6 +12,7 @@ export function summary(full=false){
    line('Sample research','/research','Cotton bed linen, Netherlands and Denmark. These profiles indicate product fit only. Interest is unconfirmed.'),
    ...(full?profiles.map(d=>'  - ['+d.name+']('+d.url+') — '+d.evidence+' '+d.decision):[]),
    line('Market explorer','/tools/markets','2025 reported imports across ten EU markets. Each figure links to WITS.'),
+   ...(full?['  India’s share equals imports from India divided by imports from all origins. Country rows include trade within the EU. The EU aggregate excludes trade between EU members. The derived comparison and original WITS source links are available at '+site.url+'/data/india-import-shares.csv.']:[]),
    line('Product brief','/tools/brief','Create a product checklist in your browser.'),
    line('Sample tracker','/tools/tracker','Track enquiries and sample follow-ups locally.'),'',
    '## Guides',...guides.map(g=>line(g.title,'/guides/'+g.slug,g.intro)+(full?'\n\n'+g.sections.map(([t,...ps])=>'### '+t+'\n\n'+ps.join('\n\n')).join('\n\n')+'\n\n'+g.sources.map(([t,url])=>'  - ['+t+']('+new URL(url,site.url)+')').join('\n')+'\n':'')),'',
