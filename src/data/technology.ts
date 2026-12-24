@@ -3,7 +3,7 @@ export const technology = [
   {
     slug:'ai-solutions',topic:'ai',key:'AI',short:'AI automation',icon:'spark',
     meta:'AI automation and document processing | Aresyn Technologies',
-    title:'Turn incoming documents into work your team can review',
+    title:'Turn emails and PDFs into tasks you can review',
     summary:'Read enquiries, extract order details and draft replies with a person checking the result.',
     intro:'An order arrives as an email and a PDF. We can identify the buyer’s reference, pull out the requested items and dates, and show a reviewer exactly where each value came from.',
     bring:'Describe one recurring email, document or question. Tell us which fields matter, which mistakes are costly and who can confirm the right answer. Invented examples work for the first discussion.',
@@ -20,7 +20,7 @@ export const technology = [
   {
     slug:'erp-api-integration',topic:'integrations',key:'APIs',short:'ERP and API integration',icon:'connect',
     meta:'ERP, CRM and API integration for India and the EU | Aresyn',
-    title:'Keep orders, inventory and customer records in sync',
+    title:'Keep orders and stock in sync',
     summary:'Connect your ERP, CRM, online store and spreadsheets. Catch duplicates and show what needs attention.',
     intro:'A customer revises an order after someone has entered it. We can compare the two versions, show what changed and pass the approved update to the right system.',
     bring:'Name the two systems and the record that travels between them. Explain which system owns each field and how your team spots a failed update. Keep access credentials out of the enquiry.',
@@ -35,26 +35,9 @@ export const technology = [
     prompt:'Our online store and ERP disagree after an order changes. Can you help us trace and reconcile each update?'
   },
   {
-    slug:'custom-web-applications',topic:'web',key:'Web',short:'Web apps and portals',icon:'browser',
-    meta:'Custom web apps, websites and customer portals | Aresyn',
-    title:'Give customers and staff a place to get work done',
-    summary:'Build business websites, product configurators, ordering portals and internal tools that work on any screen.',
-    intro:'Customers can configure a product, send a request and follow its progress. Your team can review the details, assign the work and keep the customer informed in the same application.',
-    bring:'Tell us who visits, the main task they need to finish and what your team does next. If you have a site already, share the public URL and the part you want to improve.',
-    steps:[
-      ['Design the important screens','We map how a visitor finds the right information and completes the task. We prototype forms, navigation, status updates and the staff view.'],
-      ['Build the application','We develop the interface, database and server logic. Where needed, we add content editing, multilingual pages, role-based access and connections to existing services.'],
-      ['Prepare the release','We test on phones and desktops, check keyboard navigation and slow connections, and plan the move from existing pages without breaking useful links.']
-    ],
-    output:'A deployed website or web application, source code, tested user flows and a guide to maintaining content and releasing updates.',
-    limit:'For a rebuild, we map the content and records to keep before switching over. We agree who manages the domain, hosting and support.',
-    example:['Discuss a web application','/contact?topic=web'],
-    prompt:'We want customers to configure a product online and staff to review each enquiry in one place. How would you start?'
-  },
-  {
     slug:'data-analytics',topic:'data',key:'Data',short:'Data and reporting',icon:'chart',
     meta:'Business dashboards, data pipelines and reporting | Aresyn',
-    title:'Trace the numbers in a report back to the source',
+    title:'Trace a report back to each record',
     summary:'Bring records together, flag mismatches and build dashboards for decisions your team makes every day.',
     intro:'Sales, production and dispatch may each have a different answer to “How many orders are open?” We help define that number, connect the source records and show the exceptions behind it.',
     bring:'Name one report your team prepares regularly, which systems feed it and the decision that depends on it. Describe one case where the totals disagreed.',
@@ -69,9 +52,26 @@ export const technology = [
     prompt:'We reconcile three spreadsheets every Monday. Can a dashboard show which lines account for the difference?'
   },
   {
+    slug:'custom-web-applications',topic:'web',key:'Web',short:'Web apps and portals',icon:'browser',
+    meta:'Custom web apps, websites and customer portals | Aresyn',
+    title:'Build a portal that works for both sides',
+    summary:'Build business websites, product configurators, ordering portals and internal tools that work on any screen.',
+    intro:'Customers can configure a product, send a request and follow its progress. Your team can review the details, assign the work and keep the customer informed in the same application.',
+    bring:'Tell us who visits, the main task they need to finish and what your team does next. If you have a site already, share the public URL and the part you want to improve.',
+    steps:[
+      ['Design the important screens','We map how a visitor finds the right information and completes the task. We prototype forms, navigation, status updates and the staff view.'],
+      ['Build the application','We develop the interface, database and server logic. Where needed, we add content editing, multilingual pages, role-based access and connections to existing services.'],
+      ['Prepare the release','We test on phones and desktops, check keyboard navigation and slow connections, and plan the move from existing pages without breaking useful links.']
+    ],
+    output:'A deployed website or web application, source code, tested user flows and a guide to maintaining content and releasing updates.',
+    limit:'For a rebuild, we map the content and records to keep before switching over. We agree who manages the domain, hosting and support.',
+    example:['Discuss a web application','/contact?topic=web'],
+    prompt:'We want customers to configure a product online and staff to review each enquiry in one place. How would you start?'
+  },
+  {
     slug:'cloud-it-support',topic:'cloud',key:'Cloud',short:'Cloud and IT support',icon:'cloud',
     meta:'Cloud deployment, software maintenance and IT support | Aresyn',
-    title:'Keep software running as your business changes',
+    title:'Keep your software running through every release',
     summary:'Move applications to the cloud, improve release reliability and maintain software you already use.',
     intro:'We can take on an existing application, understand its dependencies and make changes easier to test, deploy and reverse. You keep control of the service accounts.',
     bring:'Tell us what the application does, the hosting platform, the symptoms and who is affected. No passwords, access tokens or production records are needed to start.',
@@ -88,7 +88,7 @@ export const technology = [
   {
     slug:'mobile-app-development',topic:'mobile',key:'Mobile',short:'Mobile apps',icon:'phone',
     meta:'Mobile app development for Android and iOS | Aresyn',
-    title:'Help people finish tasks away from their desks',
+    title:'Keep field teams working offline',
     summary:'Create iOS and Android apps for customers and field teams, including offline work and barcode scanning.',
     intro:'A team member can scan a label, record a quantity and save a note in a warehouse with a weak signal. The app shows which records are saved and which still need to sync.',
     bring:'Describe the task, where it happens, the devices people have and what must work without a connection. Tell us who checks the result back at the office.',

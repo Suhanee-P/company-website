@@ -1,11 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Intro from '../../components/Intro.astro';
+import ServicePreview from '../../components/ServicePreview.astro';
+import {serviceViews} from '../../data/serviceViews';
 import Cta from '../../components/Cta.astro';
 import Arrow from '../../components/Arrow.astro';
 import {services} from '../../data/services';
 import {technology} from '../../data/technology';
-import {service,breadcrumb} from '../../lib/seo';
+import {abs,service,breadcrumb} from '../../lib/seo';
 export function getStaticPaths(){return [...technology,...services].map(s=>({params:{slug:s.slug},props:{s}}))}
 const {s}=Astro.props;
 const path='/services/'+s.slug;
@@ -13,13 +14,26 @@ const tech='icon' in s;
 const family=tech?{name:'Software and IT',href:'/services'}:{name:'Aresyn Trade',href:'/trade'};
 const audience='audience' in s?s.audience:'Businesses in India and the EU';
 const topic=tech?s.topic:s.topic==='software'?'orders':s.topic;
+const view=serviceViews[topic];
+const details={
+ ...service({name:s.short,description:s.summary,path,audience}),
+ image:[1,2].map((n,i)=>({'@type':'ImageObject',contentUrl:abs('/screens/'+topic+'-'+n+'.svg'),caption:'Sample screen with fictional data. '+view.captions[i],width:840,height:600})),
+ serviceType:[s.short,...view.includes.map(([name])=>name)]
+};
 const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
 ---
-<Base title={s.meta} description={s.summary} path={path} schema={[service({name:s.short,description:s.summary,path,audience}),breadcrumb([{name:'Home',href:'/'},family,{name:s.short,href:path}])]}>
-  <Intro label={tech?'In-house development · '+s.short:audience} title={s.title} intro={s.intro}>
+<Base title={s.meta} description={s.summary} path={path} schema={[details,breadcrumb([{name:'Home',href:'/'},family,{name:s.short,href:path}])]}>
+  <section class="wrap service-head"><div class="copy"><div class="eyebrow">{tech?'In-house · '+s.short:'Aresyn Trade · '+s.short}</div>
+    <h1>{s.title}</h1><p class="lead">{s.intro}</p>
     <div class="actions"><a class="btn" href={'/contact?topic='+topic}>{tech?s.example[0]:'Discuss this service'} <Arrow diagonal/></a>
-    {tech?<a class="link" href="#approach">How we work <span aria-hidden="true">↓</span></a>:<a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a>}</div>
-  </Intro>
+    {tech?<a class="link" href="#capabilities">What we build <span aria-hidden="true">↓</span></a>:<a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a>}</div>
+  </div>
+  <ServicePreview topic={topic} title={s.short} view={view}/>
+  </section>
+  <section class="wrap rule section" id="capabilities">
+    <div class="eyebrow">{tech?'What we build':'What we provide'}</div><h2>{view.heading}</h2>
+    <ol class="offers">{view.includes.map(([label,copy],i)=><li><span class="num">0{i+1}</span><div><h3>{label}</h3><p>{copy}</p></div></li>)}</ol>
+  </section>
   <div class="pale"><section class="wrap section split" id="approach"><div><div class="eyebrow">Getting started</div><h2>What to bring</h2><p class="lead">{s.bring}</p></div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
   <section class="wrap split section"><h2>What you receive</h2><div><p class="lead">{s.output}</p><p class="note">{s.limit}</p>
     {s.topic==='software'&&<div class="actions"><a class="btn" href="/tools/order-check">Check a sample order <Arrow/></a><a class="link" href="/tools/order-changes">Compare two versions <Arrow/></a><a class="link" href="/order-review-pilot.pdf">Order pilot (PDF) ↓</a></div>}
@@ -28,4 +42,17 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
   {tech&&<aside class="wrap related"><h3>Related capabilities</h3>{related.map(other=><a class="link" href={'/services/'+other.slug}>{other.short} <Arrow diagonal/></a>)}</aside>}
   <Cta topic={topic} heading={tech?'Talk to the team building your software':'Discuss your trade enquiry'} body="Share the question you want to answer and when you need a decision."/>
 </Base>
-<style>section:last-of-type{padding-bottom:0}.related{border-top:1px solid var(--line);display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap;padding-top:28px;margin-top:55px}.related h3{font-size:1.2rem;margin-right:auto}</style>
+<style>
+.service-head{display:grid;align-items:center;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:5%;padding-block:clamp(48px,4.4vw,72px) clamp(35px,4vw,62px)}
+.copy h1{font-size:clamp(2.75rem,4.4vw,4.12rem);line-height:1.04;letter-spacing:-.052em}
+.copy .lead{margin-top:23px;font-size:clamp(1.03rem,1.32vw,1.2rem)}
+.copy .actions{gap:10px 19px}.copy .btn{font-size:.94rem;padding:15px 19px;gap:14px}
+.copy .link{font-size:.92rem}
+#capabilities h2{max-width:27ch}
+.offers{list-style:none;margin:42px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 6.5%}
+.offers li{display:flex;align-items:flex-start;gap:19px;border-top:1px solid #cbd1c7;padding-top:25px}
+.offers .num{color:var(--green);font-size:.86rem;padding-top:3px}.offers h3{color:var(--ink);line-height:1.16;font-size:clamp(1.32rem,2vw,1.65rem)}
+.offers p{margin-top:10px;font-size:1.02rem}
+@media(max-width:1050px){.service-head{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:3.5%}.copy h1{font-size:4.45vw}.copy .lead{font-size:1.01rem}.copy .btn{padding:13px 18px}}
+@media(max-width:865px){.service-head{grid-template-columns:1fr;gap:24px}.copy h1{font-size:clamp(2.3rem,7.6vw,3.7rem);max-width:23ch}.copy .lead{margin-top:18px}.copy .actions{margin-top:21px}.offers{grid-template-columns:1fr;gap:21px;margin-top:28px}.offers li{padding-top:20px;gap:12px}.offers p{font-size:1rem}}
+section:last-of-type{padding-bottom:0}.related{border-top:1px solid var(--line);display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap;padding-top:28px;margin-top:55px}.related h3{font-size:1.2rem;margin-right:auto}</style>

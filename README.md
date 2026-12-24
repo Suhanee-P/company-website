@@ -22,6 +22,7 @@ Keep the public Google and Bing verification tags on the homepage. The sitemap i
 
 - `src/data/technology.ts` supplies the homepage keypad, software capability pages and contact topics. Keep the public site focused on capabilities and leave customer portfolios out of the build. Share previews use `public/aresyn-card.jpg` for technology and `public/trade-card.jpg` for trade.
 - `src/data/site.ts` defines the organisation and contact routes.
+- `src/data/serviceViews.ts` defines four capabilities and two illustrative screens per service. Static SVGs are built in `src/pages/screens/[view].svg.ts` using the drawing functions in `src/lib/screens`. All quantities, systems and records are fictional. The UI component `ServicePreview.astro` handles switching, zoom and keyboard use.
 - `src/data/markets.ts` contains UN Comtrade data from World Bank WITS. Each row links to its corresponding trade table. Use the same reporter, partner, period, unit and product definition when refreshing. Member reports and external EU totals have different coverage.
 - `src/data/profiles.ts` contains illustrative research. Confirm company claims and current availability at the linked sources before using an example commercially. Keep public evidence distinct from a conversation or order.
 - `src/data/guides.ts` and `src/data/services.ts` supply the website and machine-readable summaries. Update the review date when the content is checked. Refresh or archive dated event pages when events have passed.

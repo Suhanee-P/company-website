@@ -2,7 +2,6 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {profiles} from '../src/data/profiles.ts';
-import {services} from '../src/data/services.ts';
 const page=path=>readFileSync('dist/'+path+'.html','utf8');
 
 test('guides expose their complete checklist, reset, save and dedicated project links',()=>{
@@ -21,9 +20,9 @@ test('guides expose their complete checklist, reset, save and dedicated project 
  for(const slug of ['guides/india-supplier-rfq','services/india-sourcing'])
   assert.ok(page(slug).includes('href="/tools/brief?goal=suppliers"'));
 });
-test('the tools, service and guide cards have illustrations and all sample decisions work without JavaScript',()=>{
+test('the tools and guide cards have illustrations and all sample decisions work without JavaScript',()=>{
  const types=['lot-trace','brief','markets','order-check','tracker','sheet-size'];
- for(const [slug,count] of [['services',services.length],['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
+ for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);
   assert.ok(illustrations.every(d=>types.includes(d)));

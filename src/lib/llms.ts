@@ -1,3 +1,4 @@
+import {serviceViews} from '../data/serviceViews';
 import {site} from '../data/site';
 import {technology} from '../data/technology';
 import {services} from '../data/services';
@@ -5,11 +6,12 @@ import {guides} from '../data/guides';
 import {profiles} from '../data/profiles';
 export function summary(full=false){
  const line=(name:string,path:string,detail:string)=>'- ['+name+']('+site.url+path+') — '+detail;
+ const offerings=(topic:string)=>serviceViews[topic==='software'?'orders':topic].includes.map(([name,copy],i)=>(i+1)+'. '+name+' — '+copy).join('\n');
  const body=[
    '# '+site.name,'','> '+site.description,'',
-   'The in-house team is in Gujarat, India. Contact Hardik Prajapati in English, Hindi or Gujarati. For software and IT, describe the task, existing systems and the result you need. Do not send passwords, production records or confidential client information.','',
-   '## Software and IT services',...technology.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
-   '## India–EU trade services',line('Aresyn Trade','/trade','A specialist service of Aresyn Technologies. Researching trade opportunities does not mean Aresyn represents the buyers, confirms orders or certifies origin.'), ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
+   'The in-house team is in Gujarat, India. Contact Hardik Prajapati in English, Hindi or Gujarati. For software and IT, describe the task, existing systems and the result you need. Service screens show fictional examples of possible work. Do not send passwords, production records or confidential client information.','',
+   '## Software and IT services',...technology.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
+   '## India–EU trade services',line('Aresyn Trade','/trade','A specialist service of Aresyn Technologies. Researching trade opportunities does not mean Aresyn represents the buyers, confirms orders or certifies origin.'), ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
    '## Evidence and tools',
    line('Sample research','/research','Cotton bed linen, Netherlands and Denmark. These profiles indicate product fit only. Interest is unconfirmed.'),
    ...(full?profiles.map(d=>'  - ['+d.name+']('+d.url+') — '+d.evidence+' '+d.decision):[]),
