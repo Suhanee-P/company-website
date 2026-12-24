@@ -15,7 +15,7 @@ const publishedTime=new Date(site.updated);
  <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={site.updated}>24 December 2026</time></p></Intro>
  <div class="wrap split rule section">
    <aside class="panel sage"><h2>Working checklist</h2><ul>{g.checklist.map(i=><li>{i}</li>)}</ul><a href={g.next[1]} class="link">{g.next[0]} <Arrow/></a></aside>
-   <article class="prose">{g.sections.map(([title,...paras])=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}</>)}<h2>Sources and further reading</h2><ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul><a href="/guides" class="link">All field guides <Arrow/></a></article>
+   <article class="prose">{g.sections.map(([title,...paras])=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}</>)}{g.topic==='documents'&&<a class="link" href="/cotton-lot-handover.pdf">Try the missing record exercise (PDF) ↓</a>}{g.topic==='software'&&g.slug==='when-to-automate-order-entry'&&<a class="link" href="/tools/order-check">Check a sample order <Arrow/></a>}<h2>Sources and further reading</h2><ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul><a href="/guides" class="link">All field guides <Arrow/></a></article>
  </div>
  <Cta topic={g.topic}/>
 </Base>

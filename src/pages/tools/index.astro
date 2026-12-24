@@ -6,11 +6,12 @@ import Arrow from '../../components/Arrow.astro';
 const tools=[
  ['markets','Compare markets','Sort ten EU markets by imports and India’s share for three cotton linen categories. Download the figures with source links.'],
  ['brief','Build a product brief','Turn your specifications and minimum order into a shareable brief. See what buyers may ask before you send a sample.'],
- ['tracker','Track samples','Keep a next action and date against each enquiry, from a first conversation to a sample or a decision. Export your records.']
+ ['tracker','Track samples','Keep a next action and date against each enquiry, from a first conversation to a sample or a decision. Export your records.'],
+ ['order-check','Check purchase orders','Match item codes, dates and carton sizes, flag exceptions and export only after a human review.']
 ];
 ---
-<Base path="/tools" title="Tools for textile exporters and importers | Aresyn Trade" description="Compare EU import markets, build an export product brief and track sample follow-ups in your browser. No account or document upload needed." pageType="CollectionPage">
- <Intro label="Trade tools" title="From a market idea to a sample decision" intro="Use these tools in your browser. You choose which details to share and which to keep on your device."/>
- <div class="cards three wrap">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><span class="tag">0{i+1}</span><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
+<Base path="/tools" title="Tools for textile exporters and importers | Aresyn Trade" description="Compare EU import markets, build a product brief, track samples and check orders in your browser. No account or document upload needed." pageType="CollectionPage">
+ <Intro label="Trade tools" title="From a market idea to a checked order" intro="Use these tools in your browser. You choose which details to share and which to keep on your device."/>
+ <div class="cards wrap">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><span class="tag">0{i+1}</span><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
  <Cta/>
 </Base>

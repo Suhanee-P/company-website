@@ -1,0 +1,164 @@
+---
+import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import Cta from '../../components/Cta.astro';
+import {orderSample,masterSample} from '../../lib/order';
+import {abs, ORG_ID} from '../../lib/seo';
+const path='/tools/order-check';
+const app={
+ '@type':'WebApplication',name:'Aresyn purchase order check',url:abs(path),
+ applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
+ provider:{'@id':ORG_ID},featureList:['Check order lines and carton quantities','Flag missing product references','Export a review log']
+};
+---
+<Base path={path} title="Check purchase order quantities and pack sizes | Aresyn" description="Compare a redacted order with approved carton sizes. Find repeated line IDs, unknown items and unclear dates before entering an order. Review and export a CSV." schema={[app]}>
+  <Intro label="Purchase order check" title="Do the carton counts add up?" intro="Compare one order with your product list. Check quantities, item codes and delivery dates before entering them in your system.">
+    <p class="small">Works in your browser. This page does not upload or save your entries. Use fictional or redacted data only.</p>
+  </Intro>
+
+  <section class="wrap tool" aria-labelledby="source-title">
+    <div class="between">
+      <h2 id="source-title">1. Check the source rows</h2>
+      <div class="inline no-print">
+        <button id="load-demo" type="button" class="link">Load example</button>
+        <button id="clear" type="button" class="link">Clear both</button>
+      </div>
+    </div>
+    <p class="note" id="example-note">Try the example below. Line 02 orders 12 cartons. The product list allows eight pieces per carton, so the expected count is 96.</p>
+    <details class="no-print">
+      <summary>How to paste your own data</summary>
+      <p>Copy comma-separated rows or a range from a spreadsheet, including the headers. Use one order and one approved pack size per item. On small screens, scroll within a field to see a long row. Keep the columns shown below. The order may contain up to 250 lines and the product list up to 500 items.</p>
+      <p>Use unique line IDs and exact item codes. Codes are case-sensitive and can contain letters A–Z, numbers, dots, underscores, slashes and hyphens. Start each with a letter or digit. Use whole quantities from 1 to 9,999,999 without thousands separators. Use dates from 1900 to 2099 in YYYY-MM-DD format.</p>
+      <p>Use PCS or EA for individual pieces and CTN for cartons. A box, roll or pallet needs a separate agreement. If a unit is unclear, ask the buyer before converting it.</p>
+      <div class="inline"><button id="order-template" class="link">Order template ↓</button><button id="catalog-template" class="link">Product list template ↓</button></div>
+    </details>
+    <div class="inputs no-print">
+      <label>Order lines<textarea autocomplete="off" rows="7" id="order" spellcheck="false" autocapitalize="off" wrap="off" aria-describedby="order-help">{orderSample}</textarea>
+        <span class="small" id="order-help">line, sku, quantity, unit, required_by</span>
+      </label>
+      <label>Product list<textarea autocomplete="off" rows="7" id="catalog" spellcheck="false" autocapitalize="off" wrap="off" aria-describedby="list-help">{masterSample}</textarea>
+        <span class="small" id="list-help">sku, pieces_per_carton</span>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="run">Check order</button>
+      <a class="link" href="/order-review-pilot.pdf">How the pilot works (PDF) ↓</a>
+    </div>
+    <p id="error" role="alert" tabindex="-1"></p>
+    <noscript><p>Please enable JavaScript to check the order. You can also <a href="/order-review-pilot.pdf">read the pilot example</a>.</p></noscript>
+  </section>
+
+  <section class="wrap section review" id="review" aria-labelledby="review-title" hidden>
+    <div class="between"><h2 id="review-title" tabindex="-1">2. Review the exceptions</h2><button id="report" type="button" class="btn light no-print">Download check log ↓</button></div>
+    <p class="lead" id="totals" role="status"></p>
+    <div class="lines" id="lines"></div>
+    <div class="panel sage indent" id="fix-box" hidden>
+      <h3>What would resolve these flags?</h3>
+      <p>For this fictional order, the buyer has confirmed PILLOW-XL on line 03, and three cartons due on 3 April 2027 on line 04. Apply those answers to see the new counts.</p>
+      <button type="button" class="link no-print" id="fix">Apply the example corrections →</button>
+    </div>
+    <p class="note indent" id="hold">Resolve every flagged line in the source rows and check again. A missing conversion should stay open until the buyer confirms it.</p>
+    <div class="tool indent" id="accept" hidden>
+      <h2>3. Confirm before export</h2>
+      <p>These checks cover format, item matches, duplicate line IDs and carton arithmetic. They cannot verify a buyer’s intent, delivery feasibility or the accuracy of the approved pack sizes.</p>
+      <label class="consent no-print"><input id="verified" type="checkbox" autocomplete="off"/>I compared each line with the order and checked the pack sizes and dates.</label>
+      <button class="btn no-print" type="button" id="approved" disabled>Export reviewed CSV ↓</button>
+    </div>
+  </section>
+  <Cta topic="software" heading="Does your team retype orders?" body="Tell us which step takes the most time. Keep live orders and customer details out of the message."/>
+</Base>
+<script>
+ import {orderSample,masterSample,correctedSample,reviewOrder,orderExport,type Review} from '../../lib/order';
+ import {asCsv,download} from '../../lib/files';
+ const select=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+ const order=select<HTMLTextAreaElement>('order'),catalog=select<HTMLTextAreaElement>('catalog');
+ const confirmed=select<HTMLInputElement>('verified'),approve=select<HTMLButtonElement>('approved');
+ const errors=select('error');
+ let rows:Review[]=[],checkedOrder='',checkedList='';
+ const isSample=()=>order.value===orderSample&&catalog.value===masterSample;
+ const current=()=>order.value===checkedOrder&&catalog.value===checkedList&&rows.length>0;
+ const permitted=()=>current()&&confirmed.checked&&rows.every(x=>x.pieces!==null&&!x.issue);
+ function invalidate(){
+   rows=[];checkedOrder='';checkedList='';confirmed.checked=false;approve.disabled=true;
+   select('review').hidden=true;select('lines').replaceChildren();
+   errors.textContent='';select('example-note').hidden=!isSample();
+ }
+ function part(tag:string,text:string,klass=''){
+   const node=document.createElement(tag);node.textContent=text;node.className=klass;return node;
+ }
+ function render(r:Review){
+   const line=document.createElement('article');line.className=r.issue?'held':'clean';
+   const code=part('div','');code.append(part('span','Line '+(r.line||'missing'),'small'),part('h3',r.sku||'Missing item code'));
+   const qty=part('div','');
+   qty.append(part('span',r.date||'Date missing','small'),part('b',(r.quantity||'?')+' '+(r.unit||'?')+(r.pack?' × '+r.pack:'')+(r.pieces!==null?' = '+r.pieces.toLocaleString('en-US')+' pcs':'')));
+   const state=part('div','');
+   state.append(part('b',r.issue?'Review':'Matched','flag'),part('span',r.issue||'Item and quantity checked','small'));
+   line.append(code,qty,state);return line;
+ }
+ function check(focus=true){
+   invalidate();
+   try{
+    rows=reviewOrder(order.value,catalog.value);
+    checkedOrder=order.value;checkedList=catalog.value;
+   }catch(e){
+     errors.textContent=e instanceof Error?e.message:'Please check the source rows.';
+     if(focus)errors.focus();return;
+   }
+   const blocked=rows.filter(x=>x.issue).length;
+   select('lines').replaceChildren(...rows.map(render));
+   select('totals').textContent=blocked?
+     blocked+' of '+rows.length+(rows.length===1?' line':' lines')+(blocked===1?' needs':' need')+' review. Reviewed export is on hold.':
+     rows.length+' '+(rows.length===1?'line matches':'lines match')+' the checks. Total quantity is '+rows.reduce((n,r)=>n+(r.pieces??0),0).toLocaleString('en-US')+' pieces.';
+   select('review-title').textContent=blocked?'2. Review the exceptions':'2. Check the matched quantities';
+   select('fix-box').hidden=!isSample();
+   select('hold').hidden=!blocked;select('accept').hidden=!!blocked;
+   select('review').hidden=false;
+   if(focus)select('review-title').focus();
+ }
+ for(const field of [order,catalog])field.addEventListener('input',invalidate);
+ select('run').addEventListener('click',()=>check());
+ select('fix').addEventListener('click',()=>{if(isSample()){order.value=correctedSample;check()}});
+ function replace(demo:boolean){
+   if((order.value||catalog.value)&&!isSample()&&!(catalog.value===masterSample&&order.value===correctedSample)
+      &&!window.confirm('Replace both sets of rows? Changes will be lost.'))return;
+   order.value=demo?orderSample:'';catalog.value=demo?masterSample:'';
+   invalidate();if(demo)check(false);order.focus();
+ }
+ select('clear').addEventListener('click',()=>replace(false));
+ select('load-demo').addEventListener('click',()=>replace(true));
+ confirmed.addEventListener('change',()=>{approve.disabled=!permitted()});
+ select('approved').addEventListener('click',()=>{
+   if(permitted()) download('aresyn-reviewed-order.csv',asCsv(orderExport(rows,true)),'text/csv');
+ });
+ select('report').addEventListener('click',()=>{
+   if(current()) download('aresyn-order-checks.csv',asCsv(orderExport(rows,false)),'text/csv');
+ });
+ for(const [id,text] of [['order-template',orderSample],['catalog-template',masterSample]]){
+    select(id).addEventListener('click',()=>download(id+'.csv',text.split('\n')[0]+'\r\n','text/csv'));
+ }
+ if(isSample())check(false);else invalidate();
+</script>
+<style>
+.inline{display:flex;gap:8px 24px;flex-wrap:wrap}
+.inputs{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:24px}
+label{min-width:0}
+textarea{font: .94rem/1.55 ui-monospace,monospace;background:#f8f8f4;min-height:195px}
+label .small{display:block;font-weight:400;overflow-wrap:anywhere}
+#example-note,details p,.tool h2+p{margin-top:18px}
+details{margin-top:24px}
+#error:not(:empty){color:#972d09;margin-top:15px}
+.lines{margin-top:28px}
+article{display:grid;grid-template-columns:1fr 1.1fr 1.15fr;gap:18px;align-items:center;border-top:1px solid var(--line);padding:21px 10px;overflow-wrap:anywhere}
+article:last-child{border-bottom:1px solid var(--line)}
+article h3{font-size:1.2rem}
+article div{display:grid;min-width:0;gap:6px}
+.held .flag{color:#9a3d14}
+.clean .flag{color:var(--green)}
+.held{background:#f9eee4}
+.consent{display:flex;align-items:flex-start;gap:13px;margin:22px 0}
+.consent input{width:20px;height:20px;flex:none;accent-color:var(--green);margin:2px 0}
+#fix{margin-top:12px}
+.review{padding-bottom:0}
+@media(max-width:760px){.inputs,article{grid-template-columns:minmax(0,1fr)}article{gap:13px;padding:21px 12px}textarea{font-size:1rem}.inline{gap:8px 12px}#fix{text-align:left}}
+@media print{.tool:first-of-type{display:none}}
+</style>

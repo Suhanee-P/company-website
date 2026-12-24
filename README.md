@@ -26,4 +26,7 @@ Keep the public Google site-verification tag on the homepage. The sitemap index 
 - `src/data/guides.ts` and `src/data/services.ts` supply the website and machine-readable summaries. Update the review date when the content is checked. Refresh or archive dated event pages when events have passed.
 - `public/cotton-bedding-brief.pdf` is the public one-page sample. `node scripts/share-card.mjs` regenerates the social card from the illustrative textile artwork.
 
+- The purchase order checker in `src/lib/order.ts` validates redacted, single-order CSV or tab-separated rows in memory. It has no ERP connection. The check log can show errors. Only a fully matched table that the user explicitly reviews can be exported as reviewed.
+- `public/cotton-lot-handover.pdf` contains a fictional evidence handover and `public/order-review-pilot.pdf` describes the IT pilot. Check embedded links, example units and QR destinations whenever these documents change.
+
 The site stores no lead database. Email and WhatsApp links open editable messages. Only a user-sent message reaches the company. The sample tracker uses browser local storage and exports CSV. The historical email API is retired. No mail credentials, account notes, private customer records or commercial terms belong in this repository.
