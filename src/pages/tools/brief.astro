@@ -13,7 +13,7 @@ import {site} from '../../data/site';
     <div class="formgrid indent" id="inputs">
       <label>Goal<select id="goal"><option value="buyers">Find European buyers</option><option value="suppliers">Find Indian suppliers</option></select></label>
       <label>Category<select id="category">{Object.entries(categories).map(([id,k])=><option value={id}>{k.label}</option>)}</select></label>
-      <label>Product<input id="product" maxlength="90" placeholder="White hotel sheets"/></label>
+      <label>Product<input id="product" maxlength="90" placeholder="Product name and item code"/></label>
       <label>Target market<input id="market" maxlength="55" placeholder="Netherlands, Denmark"/></label>
       <label class="wide">Specification<textarea id="spec" maxlength="220" placeholder={categories['630231'].details}></textarea></label>
       <label>Order size and unit<input id="quantity" maxlength="70" placeholder="500 pieces per size"/></label>
@@ -74,7 +74,7 @@ function refresh(){
 function replace(sample:boolean){
  if(Object.values(values()).some(v=>v)&&!confirm(sample?'Replace your entries with a bedding example?':'Clear these entries?'))return;
  const example={product:'White, woven cotton hotel sheet',market:'Denmark and the Netherlands',spec:'100% cotton percale, 200 TC, 240 × 280 cm. Tolerance to agree.',quantity:'500 pieces per size',lead:'6 weeks after sample approval',evidence:'Wash shrinkage test pending',pack:'Bulk packs of 10 with care labels'};
- category.value='630231';goal.value='buyers';
+ category.value='630231';
  fields.forEach(([k])=>input(k).value=sample?example[k]:'');refresh();
 }
 el('inputs').addEventListener('input',refresh);

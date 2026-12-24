@@ -1,3 +1,4 @@
+import {briefs} from './requests.ts';
 export const profiles=[
  {name:'MPS Textiles',region:'Netherlands',type:'Hospitality wholesaler',group:'ask',status:'Check first',
  evidence:'Offers bedding to hotels, describes private-label packaging and asks customers to approve a sample before an order.',
@@ -25,7 +26,7 @@ export const profiles=[
  decision:'Do not send a sample on the strength of category overlap alone.',
  url:'https://hagatex.nl/home/'}
 ];
-export const een='https://een.ec.europa.eu/partnering-opportunities/finnish-importer-and-distributor-seeks-international-suppliers-indoor-and';
+export const een=briefs.find(r=>r.id==='finland')!.url;
 export const fair='https://heimtextil.messefrankfurt.com/frankfurt/en/planning-preparation/visitors/faq.html';
 export const cbi='https://www.cbi.eu/market-information/home-decoration-home-textiles/bed-textiles/market-entry/2-channels';
 export const advisor='https://een.ec.europa.eu/local-contact-points/in';

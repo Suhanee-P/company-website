@@ -35,10 +35,18 @@ const greeting='Hello Aresyn, I would like to discuss an India–EU project.';
 </Base>
 <script>
 import {chatLink,emailLink} from '../data/site';
+import {assess,briefs,requestText} from '../data/requests';
 const topic=document.querySelector<HTMLSelectElement>('#topic')!;
 const val=(id:string)=>document.querySelector<HTMLInputElement>('#'+id)!.value.trim();
 const selected=new URLSearchParams(location.search).get('topic');
 if(selected&&[...topic.options].some(o=>o.value===selected))topic.value=selected;
+const ref=new URLSearchParams(location.search).get('request');
+const brief=briefs.find(r=>r.code===ref);
+const question=document.querySelector<HTMLTextAreaElement>('#question')!;
+if(brief&&topic.value==='buyers'&&!question.value){
+ const next=assess(brief,new Date().toISOString().slice(0,10),false,false);
+ question.value=requestText(brief,next.state);
+}
 const preview=document.querySelector('pre')!;
 const status=document.querySelector<HTMLElement>('.status')!;
 function update(){

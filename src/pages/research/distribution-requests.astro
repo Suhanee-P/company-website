@@ -1,0 +1,161 @@
+---
+import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import ToolArt from '../../components/ToolArt.astro';
+import Arrow from '../../components/Arrow.astro';
+import {briefs,ebtc} from '../../data/requests';
+import {advisor} from '../../data/profiles';
+import {article,breadcrumb} from '../../lib/seo';
+import {site} from '../../data/site';
+const path='/research/distribution-requests';
+const title='European distributor requests for Indian suppliers | Aresyn';
+const description='Review Finnish home linens, Dutch paper products and a bath linen request with a territory limit. Check what to prepare before contacting an EEN adviser.';
+const date=new Date(site.updated);
+---
+<Base {title} {description} {path} ogType="article" publishedTime={date} modifiedTime={date} schema={[
+ article({title,description,path,datePublished:date}),
+ breadcrumb([{name:'Home',href:'/'},{name:'Sample research',href:'/research'},{name:'Distribution requests',href:path}])
+]}>
+ <Intro label="Independent review · 24 December 2026" title="Which request fits your factory?" intro="Two of these three public requests include India. Choose a product to see what to check and when to hold the sample."/>
+ <section class="wrap">
+  <div role="group" aria-label="Choose a product" class="choose" hidden>
+   {briefs.map((r,i)=><button type="button" data-choice={r.id} aria-controls={r.id} aria-pressed={i===0?'true':'false'}>
+     <ToolArt type={r.image}/><span>{r.label}<small>{r.region.split(' · ')[0]}</small></span>
+   </button>)}
+  </div>
+  <p id="decision-live" class="small" role="status"></p>
+  {briefs.map((r,i)=>
+    <article id={r.id} class="request split">
+     <div class="story">
+      <div class="eyebrow">{r.region}</div>
+      <h2>{r.title}</h2>
+      <p>{r.finding}</p>
+      {r.gate&&<p>{r.action}</p>}
+      <div class="source-line">
+        <a href={r.url}>EEN request {r.code} ↗</a>
+        <p class="small">Published listing period ends <time datetime={r.expires}>{r.through}</time>. The request can change or close early.</p>
+      </div>
+      {i===0&&<a href="/guides/finland-textiles-distribution" class="link">Check the Finnish brief <Arrow/></a>}
+      {i===1&&<a href="#models" class="link">Compare stock arrangements <span aria-hidden="true">↓</span></a>}
+     </div>
+     <div class="panel sage">
+      <span class="tag">Aresyn assessment</span><h3>{r.decision}</h3>
+      {r.gate&&<div class="tests" hidden>
+        <label><input type="checkbox" autocomplete="off"/><span>{r.gate}</span></label>
+        <label><input type="checkbox" autocomplete="off"/><span>{r.proof}</span></label>
+      </div>}
+      <div class="result" role="status">
+       <strong>{r.gate?'Check before approaching the network':'Hold the sample'}</strong>
+       <p>{r.gate?r.hold+' '+r.unsure:r.action}</p>
+      </div>
+      <div class="ask"><h4>{r.gate?'Ask the adviser':'Before reconsidering'}</h4><p>“{r.question}”</p></div>
+      <div class="buttons" hidden><button type="button" class="btn green sm save">Save review ↓</button>
+      <a class="link" href="/contact?topic=buyers">Ask Aresyn <Arrow diagonal/></a></div>
+     </div>
+    </article>
+  )}
+ </section>
+ <aside class="wrap network">
+  <h2>Where to take the reference</h2>
+  <p>Quote the code to an <a href={advisor}>Enterprise Europe Network adviser in India</a>. The <a href={ebtc}>European Business and Technology Centre</a> describes its role in the network. Check the current notice and who may apply before sending any information.</p>
+  <p class="small" id="offline">On 24 December the EEN portal displayed a service interruption with a return expected on 4 January 2027. These notes use the previously published profiles.</p>
+  <p class="small">Aresyn is independent of EEN and the companies in these examples. We do not represent the buyers, accept applications or promise an introduction. Your checkboxes stay in this tab.</p>
+ </aside>
+ <section class="wrap section" id="models">
+  <div class="eyebrow">The Dutch example</div><h2>Follow one pallet</h2>
+  <p class="lead">Three ways to reach a customer. Confirm title to the goods, sales responsibility and returns in the written agreement.</p>
+  <div class="cards three model-grid">
+   {[
+    ['Distribution','Distributor','The distributor buys and resells the goods. When will it accept the stock, and what happens to unsold cartons?'],
+    ['Agency','Agent','An agent finds orders for the manufacturer. Who signs the buyer contract, invoices the customer and collects payment?'],
+    ['Fulfilment','Warehouse','The manufacturer can keep selling while a warehouse picks and ships orders. Who pays for storage, damage and returns?']
+   ].map(([name,party,body],i)=><article class="card">
+    <div class="diagram" aria-hidden="true"><span>{i===1?'Buyer':'Factory'}</span><Arrow/><span class="hop">{party}</span><Arrow/><span>{i===1?'Factory':'Buyer'}</span></div>
+    <div class="tag">0{i+1} · {i===1?'Enquiry':'Goods'}</div><h3>{name}</h3><p>{body}</p>
+   </article>)}
+  </div>
+ </section>
+ <div class="wrap tail"><a class="btn" id="product-brief" href="/tools/brief">Build a product brief <Arrow/></a><a class="link" href="/contact?topic=buyers">Discuss a different product <Arrow diagonal/></a></div>
+</Base>
+<script>
+import {assess,briefs} from '../../data/requests';
+import {site} from '../../data/site';
+import {download} from '../../lib/files';
+const day=new Date().toISOString().slice(0,10);
+const all=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-choice]'));
+const chooser=document.querySelector<HTMLElement>('.choose')!;
+const sections=briefs.map(r=>document.getElementById(r.id)!);
+function activate(index:number){
+ all.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(i===index));sections[i].hidden=i!==index;
+ });
+ const r=briefs[index];
+ document.getElementById('decision-live')!.textContent=r.region+' · '+r.code;
+ const query=r.id==='netherlands'?'?product=paper&market=NLD':r.id==='finland'?'?product=630231&market=FIN':'?product=other';
+ document.querySelector<HTMLAnchorElement>('#product-brief')!.href='/tools/brief'+query;
+}
+const initial=new URLSearchParams(location.search).get('product');
+briefs.forEach((r,i)=>{
+ const card=sections[i],boxes=[...card.querySelectorAll<HTMLInputElement>('input')];
+ function update(){
+  const next=assess(r,day,!!boxes[0]?.checked,!!boxes[1]?.checked);
+  card.querySelector('.result strong')!.textContent=next.title;
+  card.querySelector('.result p')!.textContent=next.detail;
+  card.querySelector<HTMLAnchorElement>('.buttons a')!.href='/contact?topic=buyers&request='+r.code;
+  return next;
+ }
+ all[i].addEventListener('click',()=>{
+  activate(i);
+  const url=new URL(location.href);url.searchParams.set('product',r.id);url.hash='';
+  history.replaceState(null,'',url);
+ });
+ boxes.forEach(box=>box.addEventListener('change',update));
+ card.querySelector('.save')!.addEventListener('click',()=>{
+  const next=update();
+  const data=['Aresyn Trade · Request review','Prepared '+day+' UTC',r.region+' · '+r.code,r.url,'Listed through '+r.through,'',r.finding,'',
+    ...boxes.map(b=>(b.checked?'[x] ':'[ ] ')+b.parentElement!.textContent!.trim()),'',
+    next.title,next.detail,'','Question for the adviser',r.question,'',
+    'Independent assessment based on published information reviewed on 24 December 2026. Check status and eligibility directly with the network. No buyer approval or introduction is implied.',
+    site.url+'/research/distribution-requests?product='+r.id].join('\n');
+  download('aresyn-'+r.code+'-review.txt',data);
+ });
+ card.querySelector('.tests')?.removeAttribute('hidden');
+ card.querySelector('.buttons')!.removeAttribute('hidden');update();
+});
+if(day>'2027-01-04')document.getElementById('offline')!.hidden=true;
+activate(Math.max(0,briefs.findIndex(r=>r.id===initial)));chooser.hidden=false;
+</script>
+<style>
+.choose{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.choose button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:white;border-radius:18px;padding:18px;line-height:1.25;font-weight:600;font-size:1.06rem}
+.choose button small{display:block;font-weight:440;margin-top:6px}
+.choose button :global(svg){width:min(37%,114px)}
+.choose button[aria-pressed=true]{background:var(--sage);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.choose button:hover{border-color:var(--green)}
+#decision-live{margin-top:16px}
+.request{margin:30px 0 54px;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(26px,5.6vw,84px)}
+.request .story{padding-top:10px;min-width:0}.story>p{font-size:1.08rem}
+h2{font-size:clamp(2.1rem,3.3vw,3rem)}
+.source-line{margin:24px 0 7px;border-top:1px solid var(--line);padding-top:20px}
+.source-line a{font-weight:600;color:var(--green);overflow-wrap:anywhere}
+.source-line p{margin-top:7px}
+.tag+h3{margin-top:10px}
+.tests{padding-top:16px;display:grid;gap:8px}
+.tests label{display:flex;align-items:flex-start;gap:12px;padding:10px 0;cursor:pointer;font-size:1rem;font-weight:480;min-height:48px}
+.tests input{width:20px;height:20px;accent-color:var(--green);flex:none;margin:2px 0 0}
+.result{background:white;padding:18px;border-radius:12px;margin:15px 0 20px}
+.result strong{color:var(--green)}.result p,.ask p{margin:6px 0 0}
+.buttons,.tail{display:flex;flex-wrap:wrap;align-items:center;gap:12px 23px}
+.buttons{margin-top:19px}
+.network{background:var(--cream);padding:clamp(25px,3.15vw,44px);border-radius:var(--r)}
+.network h2{font-size:clamp(1.5rem,2vw,2rem)}.network p{margin-top:13px;max-width:90ch}
+.lead{margin:16px 0 27px}
+.diagram{width:100%;font-size:.8rem;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:5px 0 22px;margin:0 0 22px;border-bottom:1px solid var(--line);color:var(--green)}
+.hop{background:var(--sage);padding:9px;border-radius:9px}
+.diagram :global(svg){color:var(--orange)}
+.card .tag{margin-bottom:8px}
+.card p{margin-bottom:0}
+@media(max-width:980px){.choose button{padding:13px;font-size:.98rem;flex-direction:column;align-items:flex-start}.choose button :global(svg){width:92px}.cards.three{grid-template-columns:1fr}.diagram{max-width:360px}.request{gap:24px}}
+@media(max-width:760px){.request{grid-template-columns:1fr;gap:16px;margin-top:12px}.choose{grid-template-columns:1fr;gap:9px}.choose button{flex-direction:row;align-items:center;padding:8px 14px;gap:14px}.choose button :global(svg){width:58px}.choose button small{margin-top:1px}.source-line{margin:16px 0 5px}.diagram{font-size:.78rem;gap:3px}.hop{padding:7px}.story>p{font-size:1rem}}
+@media print{.buttons,.choose,.tail,#decision-live{display:none}.request{display:block}.request .story{margin-bottom:25px}.request[hidden]{display:none!important}}
+</style>

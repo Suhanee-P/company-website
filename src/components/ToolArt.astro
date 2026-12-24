@@ -2,6 +2,24 @@
 const {type}=Astro.props as {type:string};
 ---
 <svg data-illustration={type} width="180" height="116" viewBox="0 0 180 116" fill="none" stroke="#224f40" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ {type==='paper' && <>
+  <path d="M22 51 74 25 149 49 93 79Z" fill="#fffaf0"/>
+  <path d="M22 51v23l71 25V79Z" fill="#cddfcb"/>
+  <path d="M93 79v20l56-29V49Z" fill="#8aaf98"/>
+  <path d="m27 60 62 22m-62-15 62 22m10-5 44-23m-44 30 44-23" stroke-width="1.6"/>
+  <path class="detail" d="m22 51 17-25L93 7l56 42-56 30-21-25Z" fill="#fffdf4"/>
+  <path d="m40 27 33 27 51-23" stroke-dasharray="4 5"/>
+  <path d="m65 77 13 5v11l-13-4Z" fill="#f39b68" stroke="#ad4a19"/>
+ </>}
+ {type==='bath' && <>
+   <path d="M42 29H137Q149 29 149 42V90H42Z" fill="#95b39c"/>
+   <path d="M56 20H120Q134 20 134 38V99H40V39Q40 20 56 20Z" fill="#f9f9ed"/>
+   <path d="M59 20Q41 20 41 37V79H22V39Q22 20 39 20Z" fill="#dae5ce"/>
+   <path d="M41 74H134V88H41Z" fill="#ffb68a" stroke="#a53f13"/>
+   <path d="M54 81h67" stroke-dasharray="3 5" stroke="#a53f13"/>
+   <path d="M53 37h38m-38 8h16"/>
+   <g class="detail"><circle cx="137" cy="36" r="20" fill="#e87840" stroke="#a53f13"/><path d="M127 36h20" stroke="#fff" stroke-width="4"/></g>
+ </>}
  {type==='markets' && <>
   <circle cx="79" cy="60" r="41" fill="#e2eddf"/><ellipse cx="79" cy="60" rx="20" ry="41"/>
   <path d="M40 60h79M79 19v82M45 38q34 13 68 0M45 82q34-13 68 0"/>
