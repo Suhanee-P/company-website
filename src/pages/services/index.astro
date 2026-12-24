@@ -9,7 +9,8 @@ import {service} from '../../lib/seo';
 ---
 <Base title="Software development and IT services | Aresyn Technologies" description="AI automation, ERP and API integration, web and mobile apps, business reporting and cloud support. Built in-house in Gujarat for companies in India and the EU." path="/services" pageType="CollectionPage" schema={technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
 <Intro label="In-house engineering · India and the EU" title="Software and IT services" intro="Bring us an idea, a manual task or a system that needs work. Our team handles design, development, testing, deployment and ongoing support."/>
-<p class="wrap small preface">Explore each service through two sample screens with fictional data.</p>
+<div class="wrap preface"><p class="small">Explore each service through two sample screens with fictional data.</p>
+ <a class="link" download href="/aresyn-software-and-it.pdf">Company profile (PDF) ↓</a></div>
 <div class="cards wrap tech">{technology.map(s=><a class="card" href={'/services/'+s.slug}><div class="thumbnail"><img width="840" height="600" src={'/screens/'+s.topic+'-1.svg'} alt={'Illustrative '+s.short+' screen with fictional data'} loading="lazy"/></div><h2>{s.short}</h2><p>{s.summary}</p><span class="link">Explore this service <Arrow/></span></a>)}</div>
 <section class="wrap section" id="trade-services">
  <div class="between sub"><div><div class="eyebrow">Aresyn Trade</div><h2>India–EU trade services</h2></div><a href="/trade" class="link">Explore Aresyn Trade <Arrow/></a></div>
@@ -21,7 +22,7 @@ import {service} from '../../lib/seo';
 .cards .card{padding:14px 14px 16px}
 .card :is(h2,h3,p,.tag,.link){margin-inline:12px}
 .card .tag{margin-bottom:13px}
-.preface{margin-bottom:19px}
+.preface{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 22px;margin-bottom:19px}.preface .link{font-size:.95rem;min-height:42px}
 .thumbnail{width:100%;border:1px solid #14242415;border-radius:11px;overflow:hidden;margin-bottom:24px;background:#edf0ee}
 .thumbnail img{width:100%;height:auto}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){.thumbnail img{transition:transform .24s ease-out}.card:hover img{transform:scale(1.04)}}

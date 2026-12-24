@@ -26,6 +26,7 @@ Keep the public Google and Bing verification tags on the homepage. The sitemap i
 - `src/data/markets.ts` contains UN Comtrade data from World Bank WITS. Each row links to its corresponding trade table. Use the same reporter, partner, period, unit and product definition when refreshing. Member reports and external EU totals have different coverage.
 - `src/data/profiles.ts` contains illustrative research. Confirm company claims and current availability at the linked sources before using an example commercially. Keep public evidence distinct from a conversation or order.
 - `src/data/guides.ts` and `src/data/services.ts` supply the website and machine-readable summaries. Update the review date when the content is checked. Refresh or archive dated event pages when events have passed.
+- `public/aresyn-software-and-it.pdf` is a one-page introduction linked from About and Services. Keep the six software links, WhatsApp number, Zoho email, order example and brief QR in sync. Use fictional data and omit terms and client claims.
 - `public/cotton-bedding-brief.pdf` is the public one-page sample. `node scripts/share-card.mjs` regenerates the social card from the illustrative textile artwork.
 
 - The flat sheet size tool in `src/lib/sheet.ts` compares one specimen before washing and after drying with inclusive tolerances. Inputs use centimetres. The nominal panel estimate assumes constant retention, with side allowances added once after reversing the observed width change.
