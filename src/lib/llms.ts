@@ -31,6 +31,7 @@ export function summary(full=false){
    line('Lot record check','/tools/lot-trace','Trace a single production lot across stages. Flag missing records and mismatched handovers. No origin determination.'),
    line('Sample tracker','/tools/tracker','Filter enquiries by sample stage and due date, export a CSV and restore a local JSON backup.'),'',
    '## Guides',...guides.map(g=>line(g.title,'/guides/'+g.slug,g.intro)+(full?'\n\n'+g.sections.map(([t,...ps])=>'### '+t+'\n\n'+ps.join('\n\n')).join('\n\n')+'\n\n'+g.sources.map(([t,url])=>'  - ['+t+']('+new URL(url,site.url)+')').join('\n')+'\n':'')),'',
+   '## Homepage languages',line('ગુજરાતી','/gu','Software and trade overview with Gujarati enquiries.'),line('हिन्दी','/hi','Software and trade overview with Hindi enquiries.'),'',
    '## Organisation',line('About','/about','In-house software, IT support and the scope of Aresyn Trade.'),line('Contact','/contact',site.email+' · WhatsApp '+site.phoneDisplay),line('Privacy','/privacy','Contact choices and local storage.'),''
  ];
  return new Response(body.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8'}});

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
+import HomeLanguages from '../components/HomeLanguages.astro';
 import ServicePad from '../components/ServicePad.astro';
 import Cta from '../components/Cta.astro';
 import {faqPage,service} from '../lib/seo';
@@ -19,6 +20,7 @@ const faqs=[
      <h1>Custom software,<br/><em>built in-house.</em></h1>
      <p class="lead">We build web and mobile apps, connect business systems and automate everyday work. You speak directly with the engineers who build and support your software.</p>
      <div class="actions"><a href="/contact" class="btn">Start a conversation <Arrow diagonal/></a><a class="link" href="/services">Our services <Arrow/></a></div>
+     <HomeLanguages/>
    </div>
    <ServicePad/>
  </section>

@@ -3,23 +3,27 @@ import {nav} from '../data/site';
 import {services} from '../data/services';
 import Brand from './Brand.astro';
 import Arrow from './Arrow.astro';
-const {currentPath}=Astro.props as {currentPath:string};
+import {anchors,label,type Language} from '../data/homeLanguages';
+const {currentPath,lang='en'}=Astro.props as {currentPath:string;lang?:Language};
+const t=label(lang);
+const menu=t?anchors.map((a,i)=>[a,t.nav[i]] as const):nav;
 const tradeSection=currentPath.startsWith('/research')||services.some(s=>currentPath==='/services/'+s.slug);
 const activePath=tradeSection?'/trade':currentPath;
 ---
 <header class="mast wrap">
-  <Brand />
-  <nav id="menu" aria-label="Main navigation">
-    {nav.map(([href,label])=><a href={href} aria-current={currentPath===href?'page':activePath===href||activePath.startsWith(href+'/')?'location':undefined}>{label}</a>)}
+  <Brand lang={lang}/>
+  <nav id="menu" aria-label={t?.menu??'Main navigation'}>
+    {menu.map(([href,label])=><a href={href} aria-current={currentPath===href?'page':activePath===href||activePath.startsWith(href+'/')?'location':undefined}>{label}</a>)}
   </nav>
-  <a class="btn sm" href="/contact">Get in touch <Arrow diagonal/></a>
-  <button aria-label="Open navigation" aria-expanded="false" aria-controls="menu" class="menu-toggle"><span></span><span></span></button>
+  <a class="btn sm" href={t?'#contact':'/contact'}>{t?.contact??'Get in touch'} <Arrow diagonal/></a>
+  <button aria-label={t?.open??"Open navigation"} data-open={t?.open} data-close={t?.close} aria-expanded="false" aria-controls="menu" class="menu-toggle"><span></span><span></span></button>
 </header>
 <script>
  const toggle=document.querySelector<HTMLButtonElement>('.menu-toggle')!;
  const menu=document.querySelector<HTMLElement>('#menu')!;
- const show=(open:boolean)=>{toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label', open?'Close navigation':'Open navigation');menu.classList.toggle('open',open)};
+ const show=(open:boolean)=>{toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label', open?(toggle.dataset.close??'Close navigation'):(toggle.dataset.open??'Open navigation'));menu.classList.toggle('open',open)};
  toggle.addEventListener('click',()=>show(!menu.classList.contains('open')));
+ menu.addEventListener('click',e=>{if((e.target as Element).closest('a'))show(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){show(false);toggle.focus()}});
  document.addEventListener('click',e=>{if(!(e.target as Element).closest('.menu-toggle'))show(false)});
  document.addEventListener('focusin',e=>{if(!(e.target as Element).closest('.mast'))show(false)});

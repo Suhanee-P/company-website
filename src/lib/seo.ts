@@ -36,7 +36,7 @@ export function organization() {
 }
 
 export function website() {
-  return { '@type': 'WebSite', '@id': SITE_ID, url: site.url, name: site.name, publisher: { '@id': ORG_ID }, inLanguage: 'en' };
+  return { '@type': 'WebSite', '@id': SITE_ID, url: site.url, name: site.name, publisher: { '@id': ORG_ID }, inLanguage: ['en','gu','hi'] };
 }
 
 export function breadcrumb(items: { name: string; href: string }[]) {
@@ -84,7 +84,7 @@ export function article(o: { title: string; description: string; path: string; d
   };
 }
 
-export function webPage(o: { type?: string; name: string; description: string; path: string }) {
+export function webPage(o: { language?:string; type?: string; name: string; description: string; path: string }) {
   return {
     '@type': o.type ?? 'WebPage',
     '@id': abs(o.path),
@@ -93,7 +93,7 @@ export function webPage(o: { type?: string; name: string; description: string; p
     description: o.description,
     isPartOf: { '@id': SITE_ID },
     about: { '@id': ORG_ID },
-    inLanguage: 'en',
+    inLanguage: o.language??'en',
   };
 }
 

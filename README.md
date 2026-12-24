@@ -46,6 +46,12 @@ The site stores no lead database. Email and WhatsApp links open editable message
 
 The data tool at `/tools/match-records` supports stock records and an optional `?example=cues` case for text-only catalogue links. Exact multi-column matching holds ambiguous rows. Each release needs explicit approval, and an incoming conflict requires the canonical replacement value. Keep the output, `public/data/record-matcher-v1.txt`, field labels and tests aligned. Use fictional identifiers and avoid claims about registry status or rights. Nothing in the matching code processes media.
 
+## Homepage languages
+
+English is the default. The Gujarati and Hindi versions at `/gu` and `/hi` are alternative homepages, with self-canonical URLs and reciprocal language links. Only link equivalents with hreflang. Detailed pages and tools remain in English. Keep the native labels, examples and order of services aligned with the English pages. Contact links prepare a short message in the selected language with no customer fields or example values. Never add automatic language redirection or message sending.
+
+The site hosts [Noto Sans Gujarati](https://fontsource.org/fonts/noto-sans-gujarati) and [Noto Sans Devanagari](https://fontsource.org/fonts/noto-sans-devanagari) as unmodified script-specific Fontsource files under SIL OFL 1.1. Refresh the notices in `public/fonts` from their packages when upgrading. Check both scripts visually at narrow and wide widths and try each enquiry topic.
+
 ## Local purchase order reader
 
 At `/tools/order-reader`, labelled text supplies candidate fields for one order line. A separate nearest-neighbour classifier suggests a queue from fictional examples. The reply is a template. A reference mismatch blocks the combination of the records. Preserve the line numbers, uncertainty indicators, approval gate and discard-on-edit behaviour. Avoid storage, network calls with inputs and any integration that automatically sends a message or changes an order.

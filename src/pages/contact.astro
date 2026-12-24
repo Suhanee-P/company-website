@@ -1,4 +1,5 @@
 ---
+import HomeLanguages from '../components/HomeLanguages.astro';
 import CallOptions from '../components/CallOptions.astro';
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
@@ -11,6 +12,7 @@ const greeting='Hello Aresyn, I would like to discuss a software or IT requireme
 <section class="wrap split section">
   <div><div class="eyebrow">Contact Aresyn</div><h1>What are you working on?</h1>
     <p class="lead">Tell Hardik what your team wants to build or improve. Write in English, Hindi or Gujarati. A short description is enough to begin.</p>
+    <HomeLanguages contact/>
     <div class="stack indent contact-list">
       <div><div class="tag">Email</div><a href={'mailto:'+site.email}>{site.email}</a></div>
       <div><div class="tag">WhatsApp</div><a href={chatLink(greeting)}>{site.phoneDisplay}</a></div>

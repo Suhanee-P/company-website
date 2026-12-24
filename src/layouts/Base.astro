@@ -7,7 +7,10 @@ import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import { abs, graph, organization, website, webPage } from '../lib/seo';
 
+import {choices,label,languages,type Language} from '../data/homeLanguages';
+
 interface Props {
+  language?:Language;
   title: string;                 // <title>, keep under ~60 chars
   description: string;           // meta description
   path: string;                  // canonical path, e.g. '/industries/real-estate'
@@ -23,13 +26,15 @@ interface Props {
 }
 const { title, description, path, ogImage, ogType = 'website', schema = [], pageType, noindex = false, publishedTime, modifiedTime } = Astro.props;
 const canonical = abs(path);
+const lang=Astro.props.language??'en',copy=label(lang);
+const multilingual=choices.some(([, ,url])=>path===url);
 const trade = Astro.props.tradePage ?? (/^\/(?:trade|research)(?:\/|$)/.test(path) || /^\/services\/(?:india-sourcing|eu-buyer-research|export-document-readiness)$/.test(path) || /^\/tools\/(?:markets|tracker|sheet-size|lot-trace|brief)$/.test(path));
 const og=ogImage ? (ogImage.startsWith('http') ? ogImage : abs(ogImage)) : abs(trade?'/trade-card.jpg':'/aresyn-card.jpg');
 const alt=Astro.props.ogAlt ?? (trade?'India–EU buyer research and sourcing from Aresyn Trade':'Aresyn Technologies builds software and provides IT services in India and the EU');
-const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: title, description, path }), ...schema);
+const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: title, description, path,language:lang }), ...schema);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,6 +43,8 @@ const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: 
     {path === "/" && <meta name="msvalidate.01" content="86B6992047E150A1239B6019058FB205" />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {multilingual&&choices.map(([code,,url])=><link rel="alternate" hreflang={code} href={abs(url)}/>)}
+    {multilingual&&<link rel="alternate" hreflang="x-default" href={abs('/')}/>}
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
     <meta name="theme-color" content="#f7f6f1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -48,7 +55,8 @@ const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: 
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={languages[lang]} />
+    {multilingual&&choices.filter(([code])=>code!==lang).map(([code])=><meta property="og:locale:alternate" content={languages[code]}/>)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -69,11 +77,11 @@ const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: 
 
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <Header currentPath={path} />
+    <a class="skip-link" href="#main">{copy?.main??'Skip to content'}</a>
+    <Header currentPath={path} lang={lang} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang}/>
   </body>
 </html>

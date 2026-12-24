@@ -1,4 +1,8 @@
-<a href="/" class="brand" aria-label="Aresyn Technologies home">ARESYN<span>.</span><small>Technologies</small></a>
+---
+import {homeUrl,label,type Language} from '../data/homeLanguages';
+const {lang='en'}=Astro.props as {lang?:Language};
+---
+<a href={homeUrl(lang)} class="brand" aria-label={label(lang)?.brand??'Aresyn Technologies home'}>ARESYN<span>.</span><small>Technologies</small></a>
 <style>
 .brand small{font-size:1.055rem;letter-spacing:-.04em}
 @media(max-width:1040px){.brand small{font-size:.92rem}}

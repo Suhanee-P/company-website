@@ -2,18 +2,25 @@
 import CapabilityIcon from './CapabilityIcon.astro';
 import {technology} from '../data/technology';
 import Arrow from './Arrow.astro';
+import {label,type Language} from '../data/homeLanguages';
+const {lang='en'}=Astro.props as {lang?:Language};
+const local=label(lang);
+const items=technology.map(s=>{
+ const words=local?.topics[s.topic];
+ return {topic:s.topic,icon:s.icon,short:words?.[1]??s.short,key:words?.[0]??s.key,summary:words?.[2]??s.summary,href:local?'#svc-'+s.topic:'/services/'+s.slug};
+});
 ---
 <div class="pad-wrap">
- <section class="machine" aria-label="Explore software and IT services">
-  <div class="engraving"><span>Choose a service</span><span aria-hidden="true" class="grooves"></span></div>
+ <section class="machine" aria-label={local?.services??'Explore software and IT services'}>
+  <div class="engraving"><span>{local?.pad??'Choose a service'}</span><span aria-hidden="true" class="grooves"></span></div>
   <div class="screen" aria-live="polite" aria-atomic="true">
-   {technology.map((s,i)=><div id={'capability-'+s.topic} data-panel={s.topic} aria-hidden={i>0?'true':'false'}>
-     <a href={'/services/'+s.slug} aria-label={'Explore '+s.short}>{s.short} <Arrow diagonal/></a>
+   {items.map((s,i)=><div id={'capability-'+s.topic} data-panel={s.topic} aria-hidden={i>0?'true':'false'}>
+     <a href={s.href} aria-label={local?s.short:'Explore '+s.short}>{s.short} <Arrow diagonal/></a>
      <p>{s.summary}</p>
    </div>)}
   </div>
-  <div class="keys" role="group" aria-label="Service selector">
-    {technology.map((s,i)=><button class="switch" type="button" data-target={s.topic} aria-label={s.short} aria-controls={'capability-'+s.topic} aria-pressed={i===0?'true':'false'}>
+  <div class="keys" role="group" aria-label={local?.pad??'Service selector'}>
+    {items.map((s,i)=><button class="switch" type="button" data-target={s.topic} aria-label={s.short} aria-controls={'capability-'+s.topic} aria-pressed={i===0?'true':'false'}>
        <span class="key"><CapabilityIcon icon={s.icon}/><span>{s.key}</span></span>
     </button>)}
   </div>

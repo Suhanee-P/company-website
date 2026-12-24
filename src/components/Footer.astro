@@ -2,13 +2,21 @@
 import {site,chatLink} from '../data/site';
 import {technology} from '../data/technology';
 import Brand from './Brand.astro';
+import {anchors,label,type Language} from '../data/homeLanguages';
+const {lang='en'}=Astro.props as {lang?:Language};
+const t=label(lang);
 ---
 <footer><div class="wrap">
-  <div class="footgrid">
+  {t?<div class="footgrid">
+    <div><Brand lang={lang}/><p>{t.footer}<br/>{t.from}</p></div>
+    <div><h2>{t.services}</h2>{anchors.map((url,i)=><a href={url}>{t.nav[i]}</a>)}</div>
+    <div><h2>{t.other} · {t.en}</h2><a href="/services">{t.englishServices}</a><a href="/trade">{t.tradeLink}</a><a href="/tools">{t.tools}</a><a href="/guides">{t.guides}</a><a href="/about">{t.aboutUs}</a></div>
+    <div><h2>{t.contact}</h2><a href={'mailto:'+site.email}>{site.email}</a><a href={chatLink(t.start+t.general+t.end)}>WhatsApp {site.phoneDisplay}</a><a href="/contact">{t.call} ({t.en})</a></div>
+  </div>:<div class="footgrid">
     <div><Brand/><p>Software and IT, built in-house.<br/>Gujarat, India · Serving India and the EU</p></div>
     <div><h2>Software &amp; IT</h2>{technology.map(s=><a href={'/services/'+s.slug}>{s.short}</a>)}</div>
     <div><h2>India–EU trade</h2><a href="/trade">Aresyn Trade</a><a href="/services/eu-buyer-research">European buyer research</a><a href="/services/india-sourcing">Indian supplier research</a><a href="/services/export-document-readiness">Export document review</a><a href="/research">Research samples</a><a href="/tools">Business tools</a></div>
     <div><h2>Contact</h2><a href={'mailto:'+site.email}>{site.email}</a><a href={chatLink('Hello Aresyn, I have a question about your services.')}>WhatsApp {site.phoneDisplay}</a><a href="/contact">Suggest a call</a><a href="/about">About Aresyn</a><a href="/guides">Guides</a></div>
-  </div>
-  <div class="bottom"><span>© {new Date().getFullYear()} Aresyn Technologies</span><a href="/privacy">Privacy</a><a href="/contact">Get in touch</a></div>
+  </div>}
+  <div class="bottom"><span>© {new Date().getFullYear()} Aresyn Technologies</span>{!t&&<><a href="/gu" hreflang="gu" lang="gu">ગુજરાતી</a><a href="/hi" hreflang="hi" lang="hi">हिन्दी</a></>}{t&&<a href="/" hreflang="en" lang="en">English</a>}<a href="/privacy">{t?t.privacy+' ('+t.en+')':'Privacy'}</a><a href={t?'#contact':'/contact'}>{t?.contact??'Get in touch'}</a></div>
 </div></footer>

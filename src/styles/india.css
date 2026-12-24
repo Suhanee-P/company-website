@@ -1,0 +1,77 @@
+/* The local entry pages use only the script-specific subsets of these two fonts.
+   Each font is unmodified. The two Noto licences ship with the site. */
+@font-face {
+ font-family:"Noto Sans Gujarati Local";font-weight:100 900;font-display:swap;
+ src:url("@fontsource-variable/noto-sans-gujarati/files/noto-sans-gujarati-gujarati-wght-normal.woff2") format("woff2");
+ unicode-range:U+0A80-0AFF,U+200C-200D,U+A830-A839
+}
+@font-face {
+ font-family:"Noto Sans Devanagari Local";font-weight:100 900;font-display:swap;
+ src:url("@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2") format("woff2");
+ unicode-range:U+0900-097F,U+1CD0-1CF4,U+1CF7-1CF9,U+200C-200D,U+A8E0-A8FF,U+11B00-11B0A
+}
+:is(html[lang="hi"],html[lang="gu"]) {
+ --local:"DM Sans Variable","Noto Sans Gujarati Local","Noto Sans Devanagari Local",system-ui,sans-serif;
+ font-family:var(--local);font-size:16px
+}
+:is(html[lang="hi"],html[lang="gu"]) :is(h1,h2,h3,h4,summary,label,button,.lead,.tag,.eyebrow,.link,.btn,.mast nav,.screen a,.engraving,em){
+ letter-spacing:normal;line-height:1.45
+}
+:is(html[lang="hi"],html[lang="gu"]) :is(.btn,.link){text-align:start}
+:is(html[lang="hi"],html[lang="gu"]) p{line-height:1.75}
+:is(html[lang="hi"],html[lang="gu"]) .eyebrow{font-size:.96rem}
+:is(html[lang="hi"],html[lang="gu"]) .screen p{line-height:1.5}
+.ind-hero{padding-block:clamp(40px,4.2vw,74px) clamp(42px,5vw,87px);grid-template-columns:1fr 1fr}
+.ind-hero>div{min-width:0}
+.ind-hero h1{font-size:clamp(2.45rem,4vw,3.95rem);font-weight:570}
+.ind-hero h1 em{display:block;font-family:var(--local);font-weight:650;font-style:normal;line-height:1.36}
+.ind-hero .lead{font-size:clamp(1.06rem,1.37vw,1.25rem);margin-top:14px;max-width:46ch}
+.ind-hero .actions{margin-top:23px}
+.ind-hero .engraving{font-size:clamp(.76rem,2.5cqw,.95rem)}
+.ind-hero .key{line-height:1.53;padding:1px}
+.ind-hero .screen a{font-size:clamp(1rem,3.8cqw,1.54rem)}
+.ind-rows details,section[id]{scroll-margin-top:20px}
+.ind-rows summary{font-size:clamp(1.1rem,2.1vw,1.45rem);display:flex;align-items:center;gap:16px;list-style:none}
+.ind-rows summary::-webkit-details-marker{display:none}
+.ind-rows summary::after{content:'+';font-weight:400;margin-left:auto;border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:1.32rem;width:40px;height:40px;border:1px solid #bec8bc;flex:none}
+.ind-rows details[open] summary::after{content:'−';background:var(--green);color:white}
+.ind-body{padding-left:35px;display:flex;gap:10px 25px;align-items:center;flex-wrap:wrap}
+.ind-body p{flex-basis:100%;font-size:1.09rem}
+.ind-english{display:inline-flex;align-items:center;gap:7px;font-size:.9rem;min-height:40px}
+.ind-example{align-items:center}
+.ind-order{--slate:#2d3a4e;--wine:#70440d;align-self:center;overflow:hidden;background:#edf1f4;border-radius:18px;color:var(--slate);font-size:1rem;border:1px solid #d9dee4;box-shadow:0 12px 30px -18px #19334a38}
+.ind-order header,.ind-dates{display:flex;gap:13px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:1.13rem clamp(15px,2.1vw,27px)}
+.ind-order header{color:white;background:var(--slate);font-weight:680}
+.ind-order :is(header span,.ind-dates div div,.ind-hold small){display:flex;align-items:center;gap:9px}
+.ind-order header small{color:#e7f2fc;font-weight:490}
+.ind-dates{padding-block:clamp(15px,2.1vw,27px);align-items:stretch}
+.ind-dates>div{flex:1 1 135px;border:1px solid #d9dee4;border-radius:11px;padding:15px;background:#fff;display:grid}
+.ind-dates div div{color:#364657;font-weight:530;font-size:.96rem}
+.ind-dates time{display:block;width:fit-content;font-size:clamp(1.05rem,2vw,1.55rem);font-weight:650;margin-top:13px;align-self:end}
+.ind-dates>div+div time{color:var(--wine);background:#fff2d9;border-radius:6px;padding-inline:5px;margin-left:-5px}
+.ind-hold{margin:0 clamp(15px,2.1vw,27px) clamp(15px,2.1vw,27px);background:#fffaef;border-radius:10px;border-left:4px solid #a86421;padding:18px}
+.ind-hold small{font-weight:640;color:var(--wine)}
+.ind-hold h3{margin-top:9px;font-size:1.24rem;color:#372d22}
+.ind-hold h3+p{margin-top:4px;color:#554531}
+.ind-trade{background:var(--sage);border-radius:var(--r);display:grid;grid-template-columns:.85fr 1.15fr;overflow:hidden;align-items:stretch}
+.ind-trade img{height:100%;width:100%;object-fit:cover}
+.ind-trade>div{padding:clamp(24px,4vw,58px)}
+.ind-trade h2{font-size:clamp(1.77rem,2.9vw,2.78rem)}
+.ind-trade p{margin-top:15px}
+.ind-trade .actions,.ind-tool .actions{gap:12px 18px;flex-wrap:wrap;margin-top:22px}
+.ind-contact{padding-bottom:0}
+.ind-contact>div{min-width:0}
+.ind-address{display:grid;gap:10px;margin-top:25px;justify-items:start;overflow-wrap:anywhere}
+.ind-tool{padding:clamp(20px,3vw,42px);border-radius:18px;background:#e7eee4;align-self:start}
+.ind-tool label{font-size:1.1rem;font-weight:630}
+.ind-tool select{margin-top:10px;padding-block:14px;line-height:1.6}
+#ind-draft{color:#183c2a;font-size:1.1rem;margin-top:20px;padding:17px 20px;background:#fff;border-radius:14px 14px 14px 2px;white-space:pre-wrap}
+@media(max-width:960px){.ind-hero h1{font-size:clamp(2rem,4.25vw,2.8rem)}.ind-hero .lead{font-size:1rem}.ind-hero .actions{gap:14px}.ind-hero .eyebrow{margin-bottom:14px}}
+@media(max-width:760px){
+ .ind-hero{grid-template-columns:1fr;gap:35px}.ind-hero h1{font-size:clamp(1.9rem,7.6vw,3.4rem)}.ind-hero .lead{font-size:1.07rem}
+ .ind-trade{grid-template-columns:1fr}.ind-trade img{max-height:270px}
+ .ind-tool .btn{width:100%;justify-content:space-between}.ind-body{padding-left:0}
+ .ind-contact .ind-address a{min-height:32px}
+}
+@media(max-width:480px){.ind-dates{gap:8px}.ind-dates>div{padding:13px 10px;flex-basis:106px;min-width:0}.ind-dates div div{font-size:.88rem;gap:6px}.ind-dates svg{display:none}.ind-dates time{font-size:1rem}.ind-dates>div+div time{padding:0;margin-left:0;background:transparent}.ind-hold{padding:14px}.ind-rows summary::after{width:34px;height:34px}.ind-hero .key{font-size:.81rem}.ind-hero .actions{gap:8px 15px}.ind-hero .btn{padding-inline:14px}}
+@media(max-width:375px){.ind-dates{display:grid;grid-template-columns:1fr}.ind-dates>div{display:flex;align-items:center;justify-content:space-between;gap:6px}.ind-dates time{margin-top:0;align-self:auto}.ind-hero .key{font-size:.74rem}.ind-hero .actions .btn{font-size:.9rem}.ind-hero .actions .link{font-size:.89rem}}

@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import HomeLanguages from '../components/HomeLanguages.astro';
+import ServicePad from '../components/ServicePad.astro';
+import Arrow from '../components/Arrow.astro';
+import {chatLink,emailLink,site} from '../data/site';
+import {translations,homeUrl,type Locale} from '../data/homeLanguages';
+import {technology} from '../data/technology';
+import {faqPage,service} from '../lib/seo';
+import '../styles/india.css';
+export function getStaticPaths(){
+ return (['gu','hi'] as const).map(lang=>({params:{lang},props:{lang}}));
+}
+interface Props{lang:Locale}
+const {lang}=Astro.props;
+const t=translations[lang];
+const path=homeUrl(lang);
+const topics=technology.map(s=>({...s,words:t.topics[s.topic]}));
+const contacts=[['software',t.general],...topics.map(s=>[s.topic,s.words[1]]),['trade',t.tradeLink]];
+const links=contacts.map(([key,title])=>{
+ const body=t.start+title+t.end;
+ return {key,title,body,email:emailLink('Aresyn · '+title,body),wa:chatLink(body)};
+});
+const initial=links[0];
+const faq=t.faq.map(([q,a])=>({q,a}));
+const schema=[faqPage(faq),...topics.map(s=>service({name:s.words[1],description:s.words[2],path:'/services/'+s.slug}))];
+---
+<Base path={path} language={lang} title={t.title} description={t.description} schema={schema} ogAlt={'Aresyn Technologies · '+t.services+' · '+t.region}>
+ <section class="wrap hero ind-hero">
+  <div>
+   <div class="eyebrow">{t.region}</div>
+   <h1>{t.titleStart} <em>{t.titleEnd}</em></h1>
+   <p class="lead">{t.intro}</p>
+   <div class="actions">
+    <a class="btn" href="#contact">{t.contact} <Arrow diagonal/></a>
+    <a class="link" href="#software">{t.explore} <Arrow/></a>
+   </div>
+   <HomeLanguages lang={lang}/>
+  </div>
+  <ServicePad lang={lang}/>
+ </section>
+ <section class="pale" id="software">
+  <div class="wrap split section ind-services">
+   <div><div class="eyebrow">{t.services}</div><h2>{t.where}</h2><p class="lead">{t.about}</p></div>
+   <div class="ind-rows">
+    {topics.map((s,i)=><details id={'svc-'+s.topic} name="capabilities">
+      <summary><span class="num" aria-hidden="true">{'0'+(i+1)}</span><span>{s.words[1]}</span></summary>
+      <div class="ind-body">
+       <p>{s.words[3]}</p>
+       <a class="ind-topic link" data-topic={s.topic} href="#contact">{t.discuss} <Arrow/></a>
+       <a class="ind-english" href={'/services/'+s.slug} hreflang="en">{t.more} ({t.en}) <Arrow diagonal/></a>
+      </div>
+    </details>)}
+   </div>
+  </div>
+ </section>
+ <section class="wrap split section ind-example" id="example">
+  <div>
+   <div class="eyebrow">{t.example} · AI</div>
+   <h2>{t.exampleTitle}</h2><p class="lead">{t.story}</p>
+   <a href="/tools/order-reader" class="link indent" hreflang="en">{t.try} ({t.en}) <Arrow/></a>
+  </div>
+  <section class="ind-order" aria-label={t.exampleTitle}>
+   <header>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3H18V8M3 12H21V21H3ZM3 12L8 12L10 15H14L16 12H21M8 7H16"/></svg> PO-0738</span>
+    <small>{t.example}</small>
+   </header>
+   <div class="ind-dates">
+    <div>
+     <div><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M5 2h9l5 5v15H5zM13 2v6h6M8 12h8M8 16h6"/></svg>{t.pdf}</div>
+     <time datetime="2027-03-06">{t.original}</time>
+    </div>
+    <div>
+     <div><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/></svg>{t.request}</div>
+     <time datetime="2027-03-04">{t.earlier}</time>
+    </div>
+   </div>
+   <div class="ind-hold">
+    <small><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 6v8m0 2v2"/></svg>{t.review}</small>
+    <h3>{t.ask}</h3><p>{t.suggest}</p>
+   </div>
+  </section>
+ </section>
+ <section class="wrap split section rule" id="steps">
+  <div><div class="eyebrow">{t.nav[2]}</div><h2>{t.method}</h2></div>
+  <div class="steps">{t.steps.map(([title,copy],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>
+ </section>
+ <section class="wrap ind-trade" id="trade">
+  <img width="640" height="427" src="/sample-box-640.webp" loading="lazy" alt={t.image}/>
+  <div><div class="eyebrow">Aresyn Trade</div><h2>{t.tradeTitle}</h2><p>{t.tradeBody}</p>
+   <div class="actions">
+    <a class="btn green ind-topic" data-topic="trade" href="#contact">{t.discuss} <Arrow/></a>
+    <a href="/trade" class="link" hreflang="en">{t.tradeLink} ({t.en}) <Arrow diagonal/></a>
+   </div>
+  </div>
+ </section>
+ <section class="wrap split section" id="questions"><div><h2>{t.faqTitle}</h2></div><div>{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+ <section class="wrap split section rule ind-contact" id="contact">
+  <div>
+   <div class="eyebrow">{t.contact}</div>
+   <h2>{t.first}</h2>
+   <p class="lead">{t.language}</p>
+   <p>{t.tell}</p>
+   <div class="ind-address">
+    <a href={'mailto:'+site.email}>{site.email}</a>
+    <a href={site.whatsapp}>WhatsApp {site.phoneDisplay}</a>
+    <a href="/privacy" hreflang="en">{t.privacy} ({t.en})</a>
+   </div>
+  </div>
+  <div class="ind-tool">
+   <div id="ind-choose" hidden>
+    <label for="ind-select">{t.choose}</label>
+    <select autocomplete="off" id="ind-select">
+     {links.map(item=><option value={item.key} data-email={item.email} data-wa={item.wa} data-body={item.body}>{item.title}</option>)}
+    </select>
+   </div>
+   <p id="ind-draft" aria-live="polite">{initial.body}</p>
+   <p class="small">{t.add}</p>
+   <div class="actions">
+    <a id="ind-email" class="btn" href={initial.email}>{t.email} <Arrow diagonal/></a>
+    <a id="ind-chat" class="btn green" href={initial.wa}>{t.wa} <Arrow diagonal/></a>
+   </div>
+  </div>
+ </section>
+</Base>
+<script>
+const select=document.querySelector<HTMLSelectElement>('#ind-select')!;
+const message=document.querySelector<HTMLElement>('#ind-draft')!;
+const mail=document.querySelector<HTMLAnchorElement>('#ind-email')!;
+const chat=document.querySelector<HTMLAnchorElement>('#ind-chat')!;
+function refresh(){
+ const {email,wa,body}=select.selectedOptions[0].dataset;
+ mail.href=email!;chat.href=wa!;message.textContent=body!;
+}
+select.addEventListener('change',refresh);
+document.querySelectorAll<HTMLAnchorElement>('.ind-topic[data-topic]').forEach(link=>link.addEventListener('click',()=>{
+ select.value=link.dataset.topic!;refresh();
+}));
+function showCapability(){
+ const id=location.hash.slice(1);
+ if(!/^svc-[a-z]+$/.test(id))return;
+ const target=document.getElementById(id);
+ if(target instanceof HTMLDetailsElement){
+  target.open=true;
+  target.scrollIntoView({block:'start'});
+ }
+}
+window.addEventListener('hashchange',showCapability);
+document.querySelectorAll<HTMLAnchorElement>('.machine a[href^="#svc-"]').forEach(a=>a.addEventListener('click',()=>{
+ if(location.hash===a.hash)showCapability();
+}));
+const contact=document.getElementById('ind-choose')!;
+contact.hidden=false;refresh();showCapability();
+</script>
