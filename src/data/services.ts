@@ -27,7 +27,7 @@ export const services = [
     ],
     output:'A supplier comparison, a common request for quotation, a list of missing evidence and a sample acceptance checklist. For site visits or testing, the buyer can commission an independent inspection firm.',
     limit:'You contract directly with the supplier. We disclose relevant conflicts before work starts. Research cannot certify a factory, a shipment or product compliance.',
-    example:['Build a product brief','/tools/brief'],topic:'suppliers'
+    example:['Build a supplier brief','/tools/brief?goal=suppliers'],topic:'suppliers'
   },
   {
     slug:'trade-workflow-software',short:'Export sales software',audience:'Sales and operations teams',title:'Track enquiries from first contact to sample approval',

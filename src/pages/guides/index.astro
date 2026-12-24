@@ -2,11 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Arrow from '../../components/Arrow.astro';
+import ToolArt from '../../components/ToolArt.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
+const art:Record<string,string>={'Trade fairs':'tracker','Buyer research':'markets','Document preparation':'lot-trace','Published opportunity':'sheet-size','India sourcing':'brief','Operations software':'order-check'};
 ---
 <Base title="India–EU export and sourcing guides | Aresyn Trade" description="Practical field guides for Indian exporters and European buyers on finding accounts, planning trade fairs, checking origin evidence and managing enquiries." path="/guides" pageType="CollectionPage">
-<Intro label="Field guides" title="Questions to settle before you ship" intro="Practical notes for export managers, procurement teams and the people who turn enquiries into orders."/>
-<div class="wrap cards">{guides.map(g=><a class="card" href={'/guides/'+g.slug}><span class="tag">{g.category}</span><h2>{g.title}</h2><p>{g.intro}</p><span class="link">Read guide <Arrow/></span></a>)}</div>
+<Intro label="Field guides" title="Questions to settle before you ship" intro="Choose a question, check off the steps you’ve covered and save a copy for your team."/>
+<div class="wrap cards">{guides.map(g=><a class="card" href={'/guides/'+g.slug}><div class="guide-top"><span class="tag">{g.category}</span><ToolArt type={art[g.category]}/></div><h2>{g.title}</h2><p>{g.intro}</p><span class="link">Open guide and checklist <Arrow/></span></a>)}</div>
 <Cta/>
 </Base>
+
+<style>.guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px;width:100%}.guide-top :global(svg){width:min(30%,116px)}</style>

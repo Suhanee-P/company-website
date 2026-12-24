@@ -1,0 +1,52 @@
+---
+const {type}=Astro.props as {type:string};
+---
+<svg data-illustration={type} width="180" height="116" viewBox="0 0 180 116" fill="none" stroke="#224f40" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ {type==='markets' && <>
+  <circle cx="79" cy="60" r="41" fill="#e2eddf"/><ellipse cx="79" cy="60" rx="20" ry="41"/>
+  <path d="M40 60h79M79 19v82M45 38q34 13 68 0M45 82q34-13 68 0"/>
+  <path d="M57 71Q79 16 133 36" stroke="#b44615" stroke-width="3.3" stroke-dasharray="4 6"/>
+  <circle cx="56" cy="73" r="5" fill="#ffb786" stroke="#b44615"/>
+  <g class="detail"><path d="M141 28c0 10-14 22-14 22s-14-12-14-22a14 14 0 0 1 28 0Z" fill="#e97844" stroke="#a53f13"/><circle cx="127" cy="28" r="5" fill="#fffdf4" stroke="#a53f13"/></g>
+ </>}
+ {type==='brief' && <>
+  <g transform="rotate(-10 73 54)"><rect x="45" y="19" width="58" height="78" rx="4" fill="#d8ddcc"/><path d="M53 29h36M53 36h36"/></g>
+  <rect x="64" y="17" width="65" height="84" rx="5" fill="#fffdf4"/>
+  <rect x="78" y="12" width="37" height="11" rx="4" fill="#739984"/>
+  <path d="M77 37h39M77 46h25M77 56h39M77 65h29M77 74h21"/>
+  <g class="detail" transform="translate(0 0)"><path d="M129 48l12 9-32 35-13 5 3-13Z" stroke="#a53f13" fill="#ffad79"/><path d="M99 84l10 8M123 55l11 9M96 97l6-3-4-3Z" stroke="#a53f13"/></g>
+ </>}
+ {type==='sheet-size' && <>
+  <g transform="rotate(-7 80 60)">
+   <rect x="39" y="22" width="83" height="73" rx="4" fill="#fffdf4"/>
+   <path d="M44 30h72v58H44Z" stroke="#8ca596" stroke-width="1.6" stroke-dasharray="3 4"/>
+   <path d="M55 23v70M60 23v70" stroke="#31516a"/>
+   <path d="M97 95l25-24v24Z" fill="#ccdcca"/>
+  </g>
+  <g class="detail"><path d="M115 14h22v87h-22Z" stroke="#a53f13" fill="#ffb681"/><path d="M116 24h11M116 32h6M116 40h11M116 48h6M116 56h11M116 64h6M116 72h11M116 80h6M116 88h11" stroke="#a53f13" stroke-width="1.8"/></g>
+ </>}
+ {type==='tracker' && <>
+  <rect x="35" y="23" width="94" height="73" rx="8" fill="#fffff8"/>
+  <path d="M35 42h94M55 15v16M107 15v16" stroke-width="3.3"/>
+  <path d="M50 55h7M74 55h7M98 55h7M50 69h7M74 69h7M50 83h7M74 83h7" stroke-width="4" stroke="#7fa88b"/>
+  <g class="detail"><circle cx="123" cy="78" r="24" fill="#ffb887" stroke="#a53f13"/><path d="M123 64v15l11 7" stroke-width="3.5" stroke="#a53f13"/></g>
+ </>}
+ {type==='order-check' && <>
+  <path d="M95 12h47v71H95Z" fill="#fffdf5"/><path d="M104 26h27M104 34h18M104 44h12"/>
+  <path d="M33 44l42-18 41 18v42l-41 18-42-18Z" fill="#ccdcca"/>
+  <path d="M33 44l42 18 41-18M75 62v42M54 35l42 18v15"/>
+  <rect x="43" y="61" width="19" height="13" rx="1" fill="#fffdf5" transform="skewY(20) translate(0 -16)"/>
+  <g class="detail"><circle cx="127" cy="75" r="21" fill="#ffb887" stroke="#a53f13"/><path d="M117 76l6 6 13-15" stroke-width="4" stroke="#a53f13"/></g>
+ </>}
+ {type==='lot-trace' && <>
+  <path d="M57 28h31M78 63H50a17 17 0 000 34h55M121 28h9a17 17 0 010 34h-18" stroke-width="2.5" stroke-dasharray="4 5"/>
+  <rect x="29" y="15" width="28" height="26" rx="4" fill="#c6d9be"/><path d="M37 22h12M37 29h9"/>
+  <rect x="92" y="15" width="28" height="26" rx="4" fill="#fffdf4"/><path d="M100 22h12M100 29h9"/>
+  <g class="detail"><circle cx="94" cy="63" r="15" fill="#ffb887" stroke="#a53f13"/><path d="M94 56v7M94 69v.5" stroke="#a53f13" stroke-width="3"/></g>
+  <rect x="110" y="84" width="28" height="25" rx="4" fill="#c6d9be"/><path d="M118 91h12M118 98h9"/>
+ </>}
+</svg>
+<style>
+svg{width:132px;max-width:100%;height:auto;overflow:visible;flex:none}
+@media(prefers-reduced-motion:no-preference){.detail{transition:transform .26s ease}:global(a:focus-visible) .detail,:global(a:hover) .detail{transform:translateY(-4px)}}
+</style>

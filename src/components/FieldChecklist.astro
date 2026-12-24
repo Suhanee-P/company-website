@@ -1,0 +1,63 @@
+---
+import Arrow from './Arrow.astro';
+import {site} from '../data/site';
+const {items,heading,path,next}=Astro.props as {items:string[],heading:string,path:string,next:string[]};
+---
+<aside class="panel sage field-check" id="field-list" data-source={site.url+path} data-title={heading}>
+  <div class="top">
+    <div><div class="eyebrow">Use this guide</div><h2>Working checklist</h2></div>
+    <div class="progress" hidden><svg viewBox="0 0 80 80" width="74" height="74" aria-hidden="true">
+      <circle cx="40" cy="40" r="33" stroke="#cedacb" stroke-width="6" fill="none"/>
+      <circle id="completed" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 40 40)" stroke-linecap="round" stroke="#255841" stroke-width="6" fill="none"/>
+      <text x="40" y="46" text-anchor="middle" id="counter">0/{items.length}</text>
+    </svg></div>
+  </div>
+  <ul>{items.map(item=><li><label><input type="checkbox" autocomplete="off"/><span>{item}</span></label></li>)}</ul>
+  <div id="field-actions" hidden>
+   <p class="small" role="status" id="field-state"></p>
+   <div class="between"><button type="button" id="save-field" class="btn sm green">Save checklist ↓</button><button type="button" class="link" id="reset-field" disabled>Reset</button></div>
+  </div>
+  <a class="link next" href={next[1]}>{next[0]} <Arrow/></a>
+</aside>
+<script>
+import {download} from '../lib/files';
+const root=document.querySelector<HTMLElement>('#field-list')!;
+const items=Array.from(root.querySelectorAll<HTMLInputElement>('input'));
+const counter=root.querySelector('text')!, progress=root.querySelector('#completed')!;
+const reset=root.querySelector<HTMLButtonElement>('#reset-field')!;
+function show(){
+ const done=items.filter(c=>c.checked).length;
+ counter.textContent=done+'/'+items.length;
+ progress.setAttribute('stroke-dashoffset',String(100-100*done/items.length));
+ reset.disabled=done===0;
+ root.querySelector('#field-state')!.textContent=(done===items.length?'All items marked.':done+' of '+items.length+' marked.')+' Save a copy before leaving.';
+}
+items.forEach(c=>c.addEventListener('change',show));
+reset.addEventListener('click',()=>{items.forEach(c=>c.checked=false);show();items[0].focus()});
+root.querySelector('#save-field')!.addEventListener('click',()=>{
+ const list=items.map(c=>(c.checked?'[x] ':'[ ] ')+c.parentElement!.textContent!.trim());
+ const body=['Aresyn Trade',root.dataset.title,root.dataset.source,'',...list,'','For discussion. Confirm outstanding items with the responsible person.'].join('\n');
+ download('aresyn-'+location.pathname.split('/').filter(Boolean).pop()+'.txt',body);
+});
+root.querySelector('.progress')!.removeAttribute('hidden');
+root.querySelector('#field-actions')!.removeAttribute('hidden');show();
+</script>
+<style>
+.field-check{align-self:start;padding:clamp(20px,2.25vw,34px)}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.top h2{font-size:clamp(1.62rem,2.7vw,2.35rem)}
+.eyebrow{margin-bottom:10px}
+.progress{width:72px;height:72px;flex:none}
+text{font-size:18px;font-weight:680;fill:var(--green);letter-spacing:-.02em}
+ul{list-style:none;padding:0;margin:20px 0}
+li{border-bottom:1px solid #c9d4c7}
+label{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:13px 0;cursor:pointer;font-size:1rem;font-weight:470;color:var(--ink)}
+input{width:19px;height:19px;margin:3px 0 0;accent-color:var(--green);flex:none}
+input:checked+span{color:var(--green);text-decoration:line-through;text-decoration-color:#8eac97}
+.between{margin-top:15px;gap:10px}
+.next{margin-top:16px}
+button:disabled{opacity:.55;cursor:default}
+@media(prefers-reduced-motion:no-preference){circle{transition:stroke-dashoffset .32s}}
+@media(max-width:390px){.progress{width:58px;height:58px}.eyebrow{letter-spacing:.07em;font-size:.69rem}.between{flex-wrap:wrap}.btn.sm{padding-inline:15px}}
+@media print{button,#field-actions{display:none}}
+</style>

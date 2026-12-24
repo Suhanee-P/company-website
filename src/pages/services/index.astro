@@ -1,12 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ToolArt from '../../components/ToolArt.astro';
 import Intro from '../../components/Intro.astro';
 import Arrow from '../../components/Arrow.astro';
 import Cta from '../../components/Cta.astro';
 import {services} from '../../data/services';
+const art:Record<string,string>={buyers:'markets',suppliers:'brief',software:'order-check',documents:'lot-trace'};
 ---
 <Base title="India–EU trade services and export software | Aresyn" description="Scope a European buyer search, India sourcing project, export document review or a software pilot. See what to send and what each project returns." path="/services" pageType="CollectionPage">
 <Intro label="Services" title="How can we help your trade team?" intro="Choose the decision you want to make. Each project starts with a specific question and ends with material your team can use."/>
-<div class="cards wrap">{services.map(s=><a href={'/services/'+s.slug} class="card"><span class="tag">{s.audience}</span><h2>{s.short}</h2><p>{s.summary}</p><span class="link">See the scope <Arrow/></span></a>)}</div>
+<div class="cards wrap">{services.map(s=><a href={'/services/'+s.slug} class="card"><div class="illustration"><span class="tag">{s.audience}</span><ToolArt type={art[s.topic]}/></div><h2>{s.short}</h2><p>{s.summary}</p><span class="link">See the scope <Arrow/></span></a>)}</div>
 <Cta/>
 </Base>
+
+<style>.illustration{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px;width:100%}.illustration svg{width:min(31%,134px);flex:none}</style>
