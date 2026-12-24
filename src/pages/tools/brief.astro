@@ -45,6 +45,7 @@ import {site} from '../../data/site';
 </Base>
 <script>
 import {categories,fields,makeBrief,type Brief} from '../../data/brief';
+import {countries} from '../../data/markets';
 import {emailLink,chatLink} from '../../data/site';
 import {download} from '../../lib/files';
 const el=(id:string)=>document.getElementById(id)!;
@@ -52,6 +53,8 @@ const input=(id:string)=>el(id) as HTMLInputElement;
 const status=document.querySelector<HTMLElement>('.status')!;
 const category=input('category'),goal=input('goal');
 const params=new URLSearchParams(location.search);
+const selectedMarket=params.get('market');
+if(selectedMarket&&Object.hasOwn(countries,selectedMarket)&&!input('market').value)input('market').value=countries[selectedMarket];
 const product=params.get('product');
 if(product&&Object.hasOwn(categories,product))category.value=product;
 if(params.get('goal')==='suppliers')goal.value='suppliers';

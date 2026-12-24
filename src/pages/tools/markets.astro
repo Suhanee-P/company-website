@@ -1,4 +1,5 @@
 ---
+import MarketMap from '../../components/MarketMap.astro';
 import Base from '../../layouts/Base.astro';
 import Cta from '../../components/Cta.astro';
 import Intro from '../../components/Intro.astro';
@@ -22,12 +23,13 @@ const dataset = {
 };
 ---
 <Base path={path} schema={[dataset]} title="EU textile import markets for Indian exporters | Aresyn" description="Compare ten EU markets for cotton bed, bath and kitchen linen. Explore India’s import share by country, sort the results and check every figure in World Bank WITS.">
-  <Intro label="Market explorer · 2025" title="Which EU markets already buy from India?" intro="Compare ten countries by how much they import and the share they source from India. Use the results to narrow your search for buyers."/>
+  <Intro label="Market explorer · 2025" title="Which EU markets already buy from India?" intro="Compare ten countries by how much they import and the share they source from India. Pick a product and select a country on the map. Carry your selection into a buyer brief."/>
   <div class="wrap tool">
     <div class="formgrid no-print">
       <label>Product group<select id="product">{['630231','630260','630291'].map(c=><option value={c}>{c} · {labelsShort[c]}</option>)}</select></label>
       <label>Sort countries by<select id="sort"><option value="india">Imports from India</option><option value="share">India’s share</option><option value="world">Total imports</option><option value="name">Country name</option></select></label>
     </div>
+    <MarketMap/>
     <p class="indent note" id="insight" role="status">Germany imported the most from India among these ten markets. Denmark sourced the largest share from India for this category.</p>
     <h2 class="indent" id="charttitle">Cotton bed linen · HS 630231</h2>
     <p class="small">Reported imports in thousands of current US dollars, rounded. Every bar uses a 0–100% scale.</p>
@@ -72,7 +74,6 @@ const dataset = {
    const top=biggest('india'), high=biggest('share');
    document.querySelector('#insight')!.textContent='Among these ten countries, '+top.name+' imported the most from India in this category. '+high.name+' sourced the highest share from India ('+pct(high.share)+').';
    document.querySelector('#charttitle')!.textContent=products[product.value]+' · HS '+product.value;
-   document.querySelector<HTMLAnchorElement>('#brief')!.href='/tools/brief?product='+product.value;
    list.forEach((d,i)=>{
      const row=tbody.rows[i];
      row.cells[0].textContent=d.name;

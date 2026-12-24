@@ -1,0 +1,274 @@
+---
+import Arrow from './Arrow.astro';
+import {market,pct} from '../data/markets';
+import {evaluate,example,unit} from '../lib/sheet';
+const steps=['Product','Market','Wash test','Decision'];
+const countries=['DNK','NLD'].map(iso=>market(iso));
+const m=evaluate(example)!;
+const checks=['The buyer has asked to see a sample.','Both sides agreed on size and wash method.','Someone will review it on a named date.'];
+---
+<section class="journey wrap" id="sample-journey" aria-labelledby="journey-heading">
+ <div class="heading">
+  <div>
+   <div class="eyebrow">Interactive example</div>
+   <h2 id="journey-heading">Follow one <em>cotton sheet.</em></h2>
+  </div>
+  <p>Try four steps from a Gujarat mill to a buyer’s review. The sample is fictional. The market data is real.</p>
+ </div>
+ <div class="rail" role="tablist" aria-label="Sample journey" hidden>
+   {steps.map((step,i)=><button type="button" id={'step-'+i} role="tab" class="stop" aria-controls={'scene-'+i} aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1}>
+    <span class="number">0{i+1}</span><span>{step}</span>
+   </button>)}
+ </div>
+ <div class="scene" id="scene-0">
+   <div class="picture">
+     <img width="1152" height="768" sizes="(max-width: 760px) 90vw, (max-width: 1400px) 48vw, 670px" srcset="/cotton-roll-640.webp 640w, /cotton-roll-1152.webp 1152w" src="/cotton-roll-1152.webp" alt="A roll of unprinted cream cotton on a weaving machine, illustrated" loading="lazy" decoding="async"/>
+     <div class="ticket"><div class="tag">Sample 01</div><strong>240 × 250 <small>cm</small></strong><span>Woven cotton · One piece</span></div>
+   </div>
+   <div class="copy">
+    <div class="tag">At the mill · Gujarat</div>
+    <h3>Who buys a sheet this wide?</h3>
+    <p>The mill can make a flat sheet without a joining seam. We’ll look for a buyer who already sells that construction and check which size they expect after washing.</p>
+    <div class="journey-actions">
+      <button type="button" class="btn sm next">Choose a market <Arrow/></button>
+      <a class="link" href="/tools/brief?product=630231">Use your product <Arrow diagonal/></a>
+    </div>
+   </div>
+ </div>
+ <div class="scene" id="scene-1">
+   <div class="picture atlas" data-active="DNK" aria-hidden="true">
+    <img width="600" height="400" src="/trade-coast.svg" alt="" loading="lazy"/>
+    <svg viewBox="0 0 600 400" class="route" fill="none">
+      <path stroke="#e7f0dc" opacity=".18" d="M0 100h600M0 200h600M0 300h600M100 0v400M200 0v400M300 0v400M400 0v400M500 0v400" stroke-dasharray="2 4"/>
+      <g data-place="DNK">
+       <path class="thread" d="M502.5 326.5Q445 0 136.3 96.3"/>
+       <circle cx="136.3" cy="96.3" r="8"/>
+       <text x="136" y="68">Denmark</text>
+      </g>
+      <g data-place="NLD">
+       <path class="thread" d="M502.5 326.5Q426 -12 109 115.7"/>
+       <circle cx="109" cy="115.7" r="8"/>
+       <text x="109" y="85">Netherlands</text>
+      </g>
+      <circle cx="502.5" cy="326.5" r="8"/>
+      <text x="501" y="371">Gujarat</text>
+    </svg>
+    <span class="map-note">Illustrative link · Natural Earth</span>
+   </div>
+   <div class="copy">
+    <div class="tag">Cotton bed linen · 2025</div>
+    <h3>Where to look first?</h3>
+    <div class="choices" role="group" aria-label="Compare markets">
+      {countries.map((d,i)=><button type="button" aria-pressed={i===0?'true':'false'} data-country={d.iso}>{d.name}</button>)}
+    </div>
+    <div aria-live="polite" class="outcome">
+      {countries.map((d,i)=><p data-country-result={d.iso} hidden={i!==0}><strong>{pct(d.share)}</strong> of {d.name==='Netherlands'?'Dutch':'Danish'} imports in this category came from India. {i===0?'Check which ranges need wide, plain sheets.':'Look for wholesalers supplying hotel laundries.'}</p>)}
+    </div>
+    <div class="journey-actions">
+     <button type="button" class="btn sm next">Check the size <Arrow/></button>
+     <a class="link" id="market-link" href="/tools/markets?product=630231&market=DNK">Explore WITS data <Arrow diagonal/></a>
+    </div>
+   </div>
+ </div>
+ <div class="scene" id="scene-2">
+   <div class="picture drawing" data-phase="before" aria-hidden="true">
+    <svg viewBox="0 0 600 400" fill="none">
+     <defs>
+      <pattern id="weave" patternUnits="userSpaceOnUse" width="4" height="4"><path d="M1 0v4M0 1h4" stroke="#aa947a" stroke-opacity=".18" stroke-width=".7"/></pattern>
+      <pattern id="ruler" patternUnits="userSpaceOnUse" width="36" height="20"><path d="M0 0v19M9 0v9M18 0v13M27 0v9" stroke="#867c64" stroke-width="1.4"/></pattern>
+     </defs>
+     <rect width="600" height="400" fill="#e6dfce"/>
+     <rect width="600" height="20" fill="url(#ruler)"/>
+     <g class="cloth">
+       <rect x="150" y="85" width="270" height="280" rx="5" fill="#fbfaf0"/>
+       <rect x="150" y="85" width="270" height="280" rx="5" fill="url(#weave)"/>
+       <rect x="160" y="95" width="250" height="260" rx="3" stroke="#beb39a" stroke-dasharray="4 4"/>
+       <path d="M170 85V365M176 85V365" stroke="#304760" stroke-width="2.6"/>
+       <path d="M370 365L420 315V365Z" fill="#d5c9aa"/>
+       <path d="M370 365L420 315Q395 322 372 315Q380 340 370 365Z" fill="#f0ece1" stroke="#c5bca6"/>
+       <path d="M150 74V51M420 74V51M150 64H208M362 64H420M435 85H458M435 365H458M446 85V200M446 250V365" stroke="#5c6557" stroke-width="2"/>
+     </g>
+     <text id="art-width" x="285" y="70" text-anchor="middle">{unit(m.width.before)} cm</text>
+     <text id="art-length" x="502" y="232" text-anchor="middle">{unit(m.length.before)} cm</text>
+     <text id="art-stage" x="290" y="215" text-anchor="middle">Before wash</text>
+     <text x="290" y="246" text-anchor="middle" class="subtext">±2 cm tolerance</text>
+    </svg>
+   </div>
+   <div class="copy">
+    <div class="tag">Sample room · One specimen</div>
+    <h3>Does the sample fit?</h3>
+    <div class="choices" role="group" aria-label="When to measure">
+      <button type="button" aria-pressed="true" data-wash="before">Before wash</button>
+      <button type="button" aria-pressed="false" data-wash="after">After drying</button>
+    </div>
+    <div aria-live="polite" class="outcome">
+      {(['before','after'] as const).map(b=><p data-stage-result={b} data-width={unit(m.width[b])} data-length={unit(m.length[b])} hidden={b==='after'}>
+      <strong>{unit(m.width[b])} × {unit(m.length[b])} cm</strong>
+      {m.fits[b]?'Both sides are within 2 cm of target. Confirm that the buyer measures after drying.':'Both sides exceed the 2 cm tolerance. Try the same sheet after drying.'}
+      </p>)}
+    </div>
+    <div class="journey-actions"><button type="button" class="btn sm next">Decide what to send <Arrow/></button><a class="link" href="/tools/sheet-size">Try your sizes <Arrow diagonal/></a></div>
+   </div>
+ </div>
+ <div class="scene" id="scene-3">
+   <div class="picture">
+    <img width="1152" height="768" sizes="(max-width: 760px) 90vw, (max-width: 1400px) 48vw, 670px" srcset="/sample-box-640.webp 640w, /sample-box-1152.webp 1152w" src="/sample-box-1152.webp" alt="A folded cotton sample with a blank tag in an open mailing box, illustrated" loading="lazy" decoding="async"/>
+    <div class="dispatch"><span id="checked-count">0 of 3</span><span id="dispatch-label">Hold the sample</span></div>
+   </div>
+   <div class="copy">
+    <div class="tag">Before the courier arrives</div>
+    <h3>Would you send it?</h3>
+    <fieldset>
+     <legend>Try the checklist for this example.</legend>
+     {checks.map(c=><label><input type="checkbox" autocomplete="off" data-ready/>{c}</label>)}
+    </fieldset>
+    <p role="status" id="dispatch-answer">Ask for a sample request first.</p>
+    <div class="journey-actions"><a id="dispatch-link" class="btn sm" href="/research"><span>See buyer research</span> <Arrow/></a><button type="button" class="link next">Start over ↺</button></div>
+   </div>
+ </div>
+ <noscript><p>Follow the four steps above. Enable JavaScript to explore both markets and wash stages, or use the linked examples.</p></noscript>
+</section>
+<script>
+const root=document.querySelector<HTMLElement>('#sample-journey')!;
+const all=<T extends HTMLElement=HTMLElement>(selector:string)=>Array.from(root.querySelectorAll<T>(selector));
+const find=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
+const tabs=all<HTMLButtonElement>('[role=tab]'), scenes=all('.scene'), rail=find('.rail');
+const countries=all('[data-country]'), phases=all('[data-wash]'), checks=all<HTMLInputElement>('[data-ready]');
+function choose(country:string){
+ countries.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.country===country)));
+ all('[data-country-result]').forEach(el=>el.hidden=el.dataset.countryResult!==country);
+ find('.atlas').dataset.active=country;
+ find<HTMLAnchorElement>('#market-link').href='/tools/markets?product=630231&market='+country;
+}
+function wash(b:string){
+ phases.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.wash===b)));
+ for(const el of all('[data-stage-result]')){
+  el.hidden=el.dataset.stageResult!==b;
+  if(!el.hidden){
+    find('#art-width').textContent=el.dataset.width+' cm';
+    find('#art-length').textContent=el.dataset.length+' cm';
+  }
+ }
+ find('#art-stage').textContent=b==='before'?'Before wash':'After drying';
+ find('.drawing').dataset.phase=b;
+}
+function report(){
+ const count=checks.filter(c=>c.checked).length;
+ const first=checks.findIndex(c=>!c.checked);
+ const complete=first===-1;
+ const answers=['Ask for a sample request first.','Agree how the sheet will be measured.','Set a reviewer and a decision date.'];
+ find('#checked-count').textContent=count+' of '+checks.length;
+ find('#dispatch-label').textContent=complete?'Ready for review':'Hold the sample';
+ find('#dispatch-answer').textContent=complete?'Check the packing instructions and log the agreed review date. Nothing is sent here.':answers[first];
+ const link=find<HTMLAnchorElement>('#dispatch-link');
+ link.href=complete?'/tools/tracker':first===0?'/research':first===1?'/tools/sheet-size':'/tools/tracker';
+ find('#dispatch-link span').textContent=complete?'Track a sample':['See buyer research','Check the size','Plan the review'][first];
+}
+function show(next:number,focus=false){
+ tabs.forEach((t,i)=>{
+   t.setAttribute('aria-selected',String(i===next)); t.tabIndex=i===next?0:-1;
+   t.classList.toggle('passed',i<next);
+   scenes[i].hidden=i!==next;
+ });
+ if(focus){
+   tabs[next].focus({preventScroll:true});
+   if(rail.getBoundingClientRect().top<0)rail.scrollIntoView({block:'start'});
+ }
+}
+tabs.forEach((t,i)=>{
+ const panel=scenes[i];
+ panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',t.id);panel.tabIndex=0;
+ t.addEventListener('click',()=>show(i));
+ t.addEventListener('keydown',ev=>{
+  const index=({ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1} as Record<string,number>)[ev.key];
+  if(typeof index==='number'){ev.preventDefault();show(index,true);}
+ });
+ panel.querySelector('.next')!.addEventListener('click',()=>{
+  if(i===tabs.length-1){choose('DNK');wash('before');checks.forEach(c=>c.checked=false);report()}
+  show((i+1)%tabs.length,true);
+ });
+});
+countries.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.country!)));
+phases.forEach(b=>b.addEventListener('click',()=>wash(b.dataset.wash!)));
+checks.forEach(c=>c.addEventListener('change',report));
+report(); show(0);
+rail.hidden=false;root.classList.add('enhanced');
+</script>
+<style>
+.journey{scroll-margin-top:20px;padding:clamp(38px,4.4vw,68px) 0 var(--space);border-top:1px solid var(--line)}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.heading .eyebrow{margin-bottom:12px}
+.heading p{max-width:44ch}
+.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));scroll-margin-top:18px;margin-bottom:22px}
+.stop{display:flex;align-items:center;gap:12px;position:relative;min-height:48px;font-size:1rem;letter-spacing:-.02em;color:var(--muted);font-weight:580}
+.stop .number{font-size:.82rem;font-weight:650;font-variant-numeric:tabular-nums;border:1px solid #a8b0a7;border-radius:50%;display:grid;place-items:center;width:38px;height:38px;flex:none}
+.stop:after{content:'';border-top:1px dashed #9ea99f;margin-right:14px;flex:1}
+.stop:last-child:after{display:none}
+.stop[aria-selected=true]{color:var(--orange)}
+.stop[aria-selected=true] .number{background:var(--orange);color:#fff;border-color:var(--orange)}
+.stop.passed .number{border-color:var(--green);color:var(--green);background:var(--sage)}
+.stop.passed:after{border-color:var(--green);border-top-style:solid}
+.stop:hover .number{border-color:currentColor}
+.scene{display:grid;grid-template-columns:1.12fr 1fr;background:#eeede4;border-radius:26px;overflow:hidden;isolation:isolate}
+.journey:not(.enhanced) .scene+.scene{margin-top:24px}
+.journey:not(.enhanced) :is(.next,.choices,fieldset){display:none}
+.picture{width:100%;min-width:0;min-height:100%;position:relative;overflow:hidden;aspect-ratio:1.44;isolation:isolate}
+.picture>img,.picture>svg{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.ticket{position:absolute;left:7%;bottom:10%;display:grid;gap:3px;padding:16px 22px 17px 24px;border-radius:4px;box-shadow:0 5px 20px #110f0633;transform:rotate(-4deg);background:#fcf8ec;clip-path:polygon(0 9px,9px 0,100% 0,100% 100%,9px 100%,0 calc(100% - 9px))}
+.ticket .tag{display:flex;align-items:center;gap:8px}
+.ticket .tag:before{content:'';width:8px;height:8px;border-radius:50%;box-shadow:inset 1px 2px 2px #0005;background:#c5a784}
+.ticket strong{letter-spacing:-.04em;font-weight:560;font-size:clamp(1.2rem,2.1vw,1.85rem)}
+.ticket span{font-size:.82rem}
+.copy{padding:clamp(26px,3.6vw,58px);align-self:center;min-width:0}
+.copy h3{font-size:clamp(1.85rem,3vw,2.75rem);margin:12px 0 18px}
+.copy p,legend{max-width:45ch;color:#414d44}
+.journey-actions{display:flex;align-items:center;gap:10px 21px;flex-wrap:wrap;margin-top:26px;font-size:.94rem}
+.atlas{background:#1c3e34}
+.atlas>img{object-fit:contain}
+.thread{stroke:#ffad65;stroke-linecap:round;stroke-width:3.5;stroke-dasharray:7 10}
+.route circle{fill:#ff8b48;stroke:#fdf8e8;stroke-width:4}
+.route text{fill:#fffdf6;text-anchor:middle;font-size:25px;font-weight:600}
+[data-active=DNK] [data-place=NLD],[data-active=NLD] [data-place=DNK]{display:none}
+.map-note{position:absolute;left:18px;bottom:12px;color:#d1e2d6;font-size:.71rem}
+.choices{display:inline-flex;max-width:100%;padding:4px;gap:2px;background:#fff;border:1px solid var(--line);border-radius:30px}
+.choices button{flex:1 1 auto;border-radius:30px;font-weight:600;letter-spacing:-.018em;padding:10px 17px;font-size:.9rem;line-height:1.3}
+.choices button[aria-pressed=true]{background:var(--green);color:white}
+.outcome{margin-top:20px;min-height:5em}
+#scene-2 .outcome strong{display:block;margin-bottom:3px}.outcome strong{font-size:1.3rem;font-weight:590;color:var(--green);letter-spacing:-.032em}
+.drawing{background:#e6dfce}
+.cloth{filter:drop-shadow(2px 5px 6px #47381532);transform-origin:285px 225px}
+.drawing[data-phase=after] .cloth{transform:scale(.97,.98)}
+.drawing text{font-size:24px;font-weight:590;fill:var(--ink);letter-spacing:-.02em}
+.drawing text.subtext{font-size:18px;fill:var(--muted)}
+.dispatch{position:absolute;display:flex;align-items:center;gap:12px;bottom:8%;left:6%;padding:9px 16px 9px 10px;border-radius:40px;background:#fffef7;font-size:.9rem;font-weight:650}
+.dispatch span:first-child{padding:6px 11px;background:var(--green);color:white;border-radius:40px;font-size:.8rem}
+fieldset{border:none;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:7px}
+label{display:flex;align-items:center;min-height:40px;gap:12px;font-weight:510;cursor:pointer;padding:5px 0}
+label input{width:20px;height:20px;flex:none;accent-color:var(--green);margin:0}
+#dispatch-answer{font-size:.94rem;margin-top:12px;color:var(--green);font-weight:640}
+@media(max-width:1030px){.scene{grid-template-columns:1fr 1.1fr}.heading p{max-width:34ch}.journey-actions{margin-top:18px}}
+@media(max-width:760px){
+ .heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:22px}.heading p{max-width:45ch}
+ .scene{grid-template-columns:minmax(0,1fr);border-radius:19px}
+ .picture{min-height:auto;aspect-ratio:1.65}.atlas,.drawing{aspect-ratio:1.5}
+ .stop{flex-direction:column;gap:5px;justify-content:flex-start;font-size:.85rem;text-align:center}
+ .stop:after{position:absolute;left:calc(50% + 22px);margin:0;top:17px;width:calc(100% - 44px)}
+ .stop .number{width:34px;height:34px}
+ .copy{padding:24px}.copy h3{margin:8px 0 14px;max-width:20ch}
+ .choices button{font-size:.87rem;padding:11px 14px}
+ .ticket{padding:10px 14px 12px}.ticket .tag{font-size:.64rem}.ticket span{font-size:.72rem}
+ .map-note{font-size:.64rem;bottom:7px;left:10px}
+ .outcome{margin-top:15px;min-height:auto}.outcome strong{font-size:1.1rem}
+ .journey-actions{gap:6px 16px}
+ label{min-height:44px}
+}
+@media(max-width:390px){.copy{padding:20px}.choices button{padding:9px 11px;font-size:.8rem}.stop{font-size:.76rem}.journey-actions .link{font-size:.9rem}}
+@media(prefers-reduced-motion:no-preference){
+ .scene{animation:appear .24s ease-out}
+ .thread{animation:travel 1.4s ease-out}
+ .cloth{transition:transform .6s ease}
+ @keyframes appear{from{opacity:.42}to{opacity:1}}
+ @keyframes travel{from{stroke-dashoffset:102}to{stroke-dashoffset:0}}
+}
+</style>

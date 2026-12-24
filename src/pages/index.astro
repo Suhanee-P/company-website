@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
+import SampleJourney from '../components/SampleJourney.astro';
 import ServiceList from '../components/ServiceList.astro';
 import Cta from '../components/Cta.astro';
 import {faqPage,service} from '../lib/seo';
@@ -20,13 +21,14 @@ const featured=services[0];
       <div class="eyebrow">India–EU trade research</div>
       <h1>Find European<br/>buyers for<br/><em>your textiles.</em></h1>
       <p class="lead">We help Indian manufacturers decide which importers to approach, what to ask and when to send a sample.</p>
-      <div class="actions"><a class="btn" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="/research">See sample research <Arrow diagonal/></a></div>
+      <div class="actions"><a class="btn" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="#sample-journey">Follow a sample <span aria-hidden="true">↓</span></a></div>
     </div>
-    <a class="hero-image" href="/research" aria-label="Read the sample buyer research for cotton bed linen">
-      <img src="/linen-samples.webp" alt="Folded ivory, rust, natural and indigo textile samples with a blank tag" width="1254" height="1254" fetchpriority="high" />
-      <span class="caption"><span>Cotton bed linen</span><span>Sample study &nbsp; / &nbsp; NL + DK</span><Arrow diagonal/></span>
+    <a class="hero-image" href="#sample-journey" aria-label="Follow a cotton sheet through a sample decision">
+      <img srcset="/linen-samples-560.webp 560w, /linen-samples-900.webp 900w, /linen-samples.webp 1254w" sizes="(max-width: 760px) 90vw, (max-width: 1400px) 44vw, 610px" src="/linen-samples.webp" alt="Folded ivory, rust, natural and indigo textile samples with a blank tag" width="1254" height="1254" fetchpriority="high" />
+      <span class="caption"><span>Cotton bed linen</span><span>Gujarat &nbsp; → &nbsp; Europe</span><span class="go" aria-hidden="true">↓</span></span>
     </a>
   </section>
+  <SampleJourney/>
   <section class="pale"><div class="wrap section split">
     <div><div class="eyebrow">Services</div><h2>Buying or selling <em>across borders?</em></h2><p class="lead">We research European buyers for Indian manufacturers and compare Indian suppliers for European importers.</p><a href="/services" class="link indent">Explore our services <Arrow/></a></div>
     <ServiceList/>
@@ -50,6 +52,9 @@ const featured=services[0];
   <Cta/>
 </Base>
 <style>
+.hero-image .caption .go{display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ink);font-size:1.28rem;width:42px;height:42px;line-height:1;flex:none}
+.hero-image .caption span:nth-child(2){margin-left:auto}
+@media(prefers-reduced-motion:no-preference){.go{transition:transform .2s}.hero-image:hover .go{transform:translateY(4px)}}
 .bars{display:grid;gap:18px;margin:26px 0 12px}
 .track{height:11px;background:var(--cream);border-radius:9px;margin-top:8px}
 .track span{display:block;height:100%;background:var(--green);border-radius:9px}

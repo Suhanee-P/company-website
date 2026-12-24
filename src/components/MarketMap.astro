@@ -1,0 +1,162 @@
+---
+import geography from '../data/europe.json';
+import {market,pct} from '../data/markets';
+import Arrow from './Arrow.astro';
+const positions=[
+ ['NLD',84],['IRL',156],['BEL',230],['FRA',310],['ESP',390],
+ ['FIN',54],['SWE',132],['DNK',210],['DEU',290],['ITA',368]
+] as const;
+const list=positions.map(([iso,y],index)=>({
+ iso,y,left:index<5,geo:geography.markets[iso],stat:market(iso)
+}));
+const initial=market('DNK');
+---
+<section class="markets" aria-label="Select a market on the map" hidden id="atlas">
+ <div class="canvas">
+  <div class="map-area">
+   <svg viewBox="0 0 500 440" aria-hidden="true" preserveAspectRatio="none">
+    <defs><pattern id="points" width="12" height="12" patternUnits="userSpaceOnUse"><circle r=".95" cx="6" cy="6" fill="#366052" opacity=".15"/></pattern></defs>
+    <rect width="500" height="440" fill="url(#points)"/>
+    <path d={geography.context} fill-rule="evenodd" class="context"/>
+    {list.map(({iso,geo})=><path data-shape={iso} d={geo.d} class="country" fill-rule="evenodd"/>)}
+    {list.map(({iso,geo,y,left})=>
+     <g class="indicator" data-leader={iso}>
+      <path d={'M'+geo.center.join(',')+' L'+(left?110:390)+' '+y+' H'+(left?28:472)}/>
+      <circle cx={geo.center[0]} cy={geo.center[1]} r="4.5"/>
+     </g>
+    )}
+   </svg>
+   <div role="group" aria-label="Choose one of ten EU markets">
+    {list.map(({iso,y,left,stat})=><button type="button" class:list={['map-tag',left?'west':'east']} data-market={iso} aria-pressed={iso==='DNK'?'true':'false'} style={'top:'+(y/440*100)+'%'}>{stat.name}</button>)}
+   </div>
+  </div>
+  <div class="legend">
+   <span>India’s share</span>
+   {['Under 5%','5 to <10%','10 to <20%','20% or more'].map((label,i)=><span><i data-band={i}></i>{label}</span>)}
+  </div>
+ </div>
+ <div class="info">
+   <div aria-live="polite" aria-atomic="true" id="market-stat">
+    <div class="eyebrow" id="map-category">Cotton bedding · 2025</div>
+    <h2 id="map-country">{initial.name}</h2>
+    <strong id="map-share">{pct(initial.share)}</strong>
+    <p id="map-denominator">of Denmark’s imports of cotton bed linen came from India.</p>
+    <p id="map-history"></p>
+    <div class="rank">
+     <div><span>By India’s share</span><b id="rank-share"></b></div>
+     <div><span>By imports from India</span><b id="rank-value"></b></div>
+    </div>
+   </div>
+   <p class="small">Ranked by import value and share across these ten markets. Figures include trade within the EU.</p>
+   <div class="actions">
+    <a class="btn sm" id="map-brief" href="/tools/brief?product=630231&market=DNK">Start a brief <Arrow/></a>
+    <a class="link" href={initial.url} id="map-wits">WITS source <Arrow diagonal/></a>
+   </div>
+ </div>
+</section>
+<p class="credit small">Map based on <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>. Shading shows the share sourced from India within the selected product category. Grey countries are outside the comparison.</p>
+<script>
+import {imports,pct,countries} from '../data/markets';
+const atlas=document.getElementById('atlas')!;
+const find=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+const labels=Array.from(atlas.querySelectorAll<HTMLButtonElement>('[data-market]'));
+const product=find<HTMLSelectElement>('product');
+const params=new URLSearchParams(location.search);
+const label:Record<string,string>={'630231':'Cotton bedding','630260':'Terry linen','630291':'Other cotton linen'};
+const description:Record<string,string>={'630231':'non-printed woven cotton bed linen','630260':'cotton terry toilet and kitchen linen','630291':'other cotton toilet and kitchen linen'};
+const requested=params.get('product');
+if(requested && [...product.options].some(o=>o.value===requested))product.value=requested;
+const initial=params.get('market');
+let iso=initial&&labels.some(el=>el.dataset.market===initial)?initial:'DNK';
+function display(push=false){
+ const code=product.value;
+ const selection=imports.filter(r=>r.year==='2025'&&r.iso!=='EUN'&&r.code===code);
+ const point=selection.find(r=>r.iso===iso)!;
+ if(!point)return;
+ const rank=(field:'share'|'india')=>1+selection.filter(r=>r[field]>point[field]).length;
+ for(const button of labels){
+   const key=button.dataset.market!;
+   const row=selection.find(r=>r.iso===key)!;
+   const shape=atlas.querySelector<SVGPathElement>('[data-shape="'+key+'"]')!;
+   const leader=atlas.querySelector('[data-leader="'+key+'"]')!;
+   const on=key===iso;
+   const value=row.share;
+   shape.dataset.band=String(value<5?0:value<10?1:value<20?2:3);
+   shape.classList.toggle('chosen',on);leader.classList.toggle('chosen',on);
+   button.setAttribute('aria-pressed',String(on));
+   button.title=countries[key]+' · '+pct(value);
+ }
+ find('map-category').textContent=label[code]+' · 2025';
+ find('map-country').textContent=point.name;
+ find('map-share').textContent=pct(point.share);
+ find('map-denominator').textContent='of '+(iso==='NLD'?'Dutch':point.name+'’s')+' imports of '+description[code]+' came from India.';
+ const previous=imports.find(r=>r.year==='2024'&&r.iso===iso&&r.code===code);
+ const history=find('map-history');history.hidden=!previous;
+ if(previous){
+  const d=point.share-previous.share;
+  const change=Math.abs(d)<.05?'Little change':(d<0?'Down ':'Up ')+Math.abs(d).toFixed(1)+' percentage point'+(Math.abs(d).toFixed(1)==='1.0'?'':'s');
+  history.textContent=change+' from '+pct(previous.share)+' in 2024.';
+  history.title='Year-on-year change in percentage points using unrounded shares';
+ }
+ find('rank-share').textContent=rank('share')+' of '+selection.length;
+ find('rank-value').textContent=rank('india')+' of '+selection.length;
+ const query='?product='+code+'&market='+iso;
+ find<HTMLAnchorElement>('map-wits').href=point.url;
+ find<HTMLAnchorElement>('map-brief').href='/tools/brief'+query;
+ find<HTMLAnchorElement>('brief').href='/tools/brief'+query;
+ if(push)window.history.replaceState(null,'',location.pathname+query+location.hash);
+}
+for(const btn of labels){
+ const key=btn.dataset.market!;
+ const choose=()=>{iso=key;display(true)};
+ btn.addEventListener('click',choose);
+ atlas.querySelector('[data-shape="'+key+'"]')!.addEventListener('click',choose);
+}
+product.addEventListener('change',()=>display(true));
+display();atlas.hidden=false;
+</script>
+<style>
+.markets{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(325px,1fr);border-radius:20px;overflow:hidden;background:var(--green);margin-top:26px}
+.canvas{min-width:0;align-self:stretch;background:#eaf0e7;display:flex;flex-direction:column;justify-content:center}
+.map-area{position:relative;width:100%;aspect-ratio:500 / 440;overflow:hidden}
+.map-area svg{height:100%;width:100%;position:absolute}
+.context{fill:#d3d9d0;stroke:#f8f8f1;stroke-width:1}
+.country{stroke:#f6f6ee;stroke-width:1;cursor:pointer}
+.country:hover,.country.chosen{stroke:#954113;stroke-width:1.6}
+[data-band="0"]{--shade:#afc9ac}
+[data-band="1"]{--shade:#7ba588}
+[data-band="2"]{--shade:#408464}
+[data-band="3"]{--shade:#1a503a}
+path[data-band]{fill:var(--shade)}
+.indicator{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:round}
+.indicator path{stroke-dasharray:3 3}
+.indicator circle{fill:white}
+.indicator.chosen path{stroke:#aa4519;stroke-dasharray:none;stroke-width:2}
+.indicator.chosen circle{fill:#c2470f;stroke:#fcf8ec;stroke-width:2.5;r:7.5px}
+.map-tag{position:absolute;transform:translateY(-50%);font-size:clamp(.75rem,1.1vw,.95rem);font-weight:620;letter-spacing:-.018em;min-height:36px;line-height:1;border:1px solid #bfcdbf;background:#fffefa;padding:8px 14px;border-radius:50px;box-shadow:0 2px 6px #183c2a0c}
+.map-tag:hover{color:var(--orange);border-color:var(--orange)}
+.map-tag[aria-pressed=true]{background:var(--orange);color:white;border-color:var(--orange)}
+.west{left:4%}.east{right:4%}
+.legend{display:flex;flex-wrap:wrap;gap:7px 15px;padding:14px 18px;align-items:center;background:#f1f3ec;color:#38463a}
+.legend span{font-size:.76rem;display:flex;align-items:center;gap:6px}
+.legend span:first-child{font-weight:650}
+.legend i{display:inline-block;background:var(--shade);height:11px;width:11px;border-radius:3px}
+.info{align-self:center;min-width:0;padding:clamp(24px,3.2vw,47px);color:white}
+.info h2{font-size:clamp(1.8rem,2.6vw,2.43rem)}
+#map-share{letter-spacing:-.06em;font-size:clamp(3.2rem,6vw,5.6rem);line-height:1.05;display:block;color:#ffbf85;margin:16px 0 10px;font-weight:530;font-variant-numeric:tabular-nums}
+.eyebrow,.info p,.info .link{color:#f2f4eb}
+.eyebrow:before{background:#ffbf85}
+.info p{max-width:39ch;margin:0}
+.info .small,#map-history{color:#d3e4d4;font-size:.84rem;margin-top:12px}
+#map-history{font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.rank{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;padding:15px 0;border-block:1px solid #618b71}
+.rank>div{display:grid;grid-template-rows:1fr auto}.rank span,.rank b{display:block}
+.rank b{font-size:1.5rem;line-height:1.2;font-weight:550;letter-spacing:-.02em;margin-top:5px}
+.rank span{color:#dfede0;font-size:.84rem}
+.actions{gap:12px 20px;margin-top:18px}.info .btn{color:var(--ink);background:#fffdfa}.info .btn:hover{background:#fce0c1}.info .link:hover{color:#ffd5ad}
+.credit{margin-top:12px;max-width:95ch}
+.info :focus-visible{outline-color:#ffbf85}
+@media(max-width:970px){.markets{grid-template-columns:minmax(0,1fr)}.info{width:100%}.map-area{max-width:650px;margin-inline:auto}.legend{justify-content:center}.info p{max-width:60ch}.rank{max-width:450px}.info #map-share{font-size:3.65rem}.map-tag{font-size:.93rem}}
+@media(max-width:540px){.canvas{padding-block:6px 0}.map-tag{min-height:30px;font-size:clamp(.68rem,2.7vw,.84rem);padding:6px 9px}.west{left:2%}.east{right:2%}.markets{margin-inline:-9px}.legend{padding:11px 10px;justify-content:flex-start;gap:5px 10px}.legend span{font-size:.69rem}.legend span:first-child{width:100%}.info{padding:22px}.rank{gap:8px}.rank span{font-size:.76rem}.info .btn{padding-inline:16px}.info .actions{gap:10px 14px}}
+@media print{.markets,.credit{display:none}}
+</style>

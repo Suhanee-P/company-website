@@ -31,3 +31,10 @@ Keep the public Google and Bing verification tags on the homepage. The sitemap i
 - `public/cotton-lot-handover.pdf` contains a fictional evidence handover and `public/order-review-pilot.pdf` describes the IT pilot. Check embedded links, example units and QR destinations whenever these documents change.
 
 The site stores no lead database. Email and WhatsApp links open editable messages. Only a user-sent message reaches the company. The sample tracker uses browser local storage and exports CSV. The historical email API is retired. No mail credentials, account notes, private customer records or commercial terms belong in this repository.
+
+
+## Sample journey and map
+
+The homepage sample uses the same measurement example as the sheet tool. Its sample decisions are illustrative. Country shares come from the market data module. The market map buttons select a country and product, and the brief uses those two public codes only. Confirm the selection and the source link after a market data update. The sample story never transmits a message.
+
+Geography uses public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:50m data. The simplified European market outlines in `src/data/europe.json` use [countries](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) in EPSG:3035 for display only. The coastline in `public/trade-coast.svg` uses [land](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_land.geojson) in an azimuthal equidistant view centred on 41°N, 38°E. The arc illustrates the two regions under study. It does not represent a physical route. The mill, sample and parcel images are AI-generated illustrations of fictional subjects.
