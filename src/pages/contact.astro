@@ -43,7 +43,7 @@ const preview=document.querySelector('pre')!;
 const status=document.querySelector<HTMLElement>('.status')!;
 function update(){
  const item=topic.selectedOptions[0].text;
- const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’m interested in '+item.toLowerCase()+'.',val('question'),val('times')?'Preferred call times — '+val('times'):null].filter(Boolean).join('\n\n');
+ const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({buyers:'European buyer research',suppliers:'Indian supplier research',software:'export sales software',documents:'an export document review'}[topic.value]||item)+'.',val('question'),val('times')?'Preferred call times — '+val('times'):null].filter(Boolean).join('\n\n');
  preview.textContent=msg;status.textContent='';
  document.querySelector<HTMLAnchorElement>('#wa')!.href=chatLink(msg);
  document.querySelector<HTMLAnchorElement>('#em')!.href=emailLink('Trade enquiry — '+item,msg);

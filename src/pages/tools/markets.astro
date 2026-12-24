@@ -4,6 +4,7 @@ import Cta from '../../components/Cta.astro';
 import Intro from '../../components/Intro.astro';
 import Arrow from '../../components/Arrow.astro';
 import {imports,products,market,pct} from '../../data/markets';
+const labelsShort:Record<string,string>={'630231':'Cotton bedding','630260':'Terry linen','630291':'Other cotton linen'};
 const data=imports.filter(d=>d.year==='2025'&&d.iso!=='EUN'&&d.code==='630231').sort((a,b)=>b.india-a.india);
 const number=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:0});
 const path='/tools/markets';
@@ -12,7 +13,7 @@ const path='/tools/markets';
   <Intro label="Market explorer · 2025" title="Which EU markets already buy from India?" intro="Compare ten countries by how much they import and the share they source from India. Use the results to narrow your search for buyers."/>
   <div class="wrap tool">
     <div class="formgrid no-print">
-      <label>Product group<select id="product">{['630231','630260','630291'].map(c=><option value={c}>{c} · {products[c]}</option>)}</select></label>
+      <label>Product group<select id="product">{['630231','630260','630291'].map(c=><option value={c}>{c} · {labelsShort[c]}</option>)}</select></label>
       <label>Sort countries by<select id="sort"><option value="india">Imports from India</option><option value="share">India’s share</option><option value="world">Total imports</option><option value="name">Country name</option></select></label>
     </div>
     <p class="indent note" id="insight" role="status">Germany imported the most from India among these ten markets. Denmark sourced the largest share from India for this category.</p>
@@ -20,7 +21,7 @@ const path='/tools/markets';
     <p class="small">Reported imports in thousands of current US dollars, rounded. Every bar uses a 0–100% scale.</p>
     <table>
       <thead><tr><th>Country</th><th>All origins</th><th>From India</th><th>India’s share</th><th>Source</th></tr></thead>
-      <tbody id="result">{data.map(d=><tr><th scope="row">{d.name}</th><td data-label="All origins">{number(d.world)}</td><td data-label="From India">{number(d.india)}</td><td data-label="India’s share"><div class="metric"><meter min="0" max="100" value={d.share} aria-label={'India’s share in '+d.name}></meter><b>{pct(d.share)}</b></div></td><td><a href={d.url} aria-label={'WITS data for '+d.name}>WITS ↗</a></td></tr>)}</tbody>
+      <tbody id="result">{data.map(d=><tr><th scope="row">{d.name}</th><td data-label="All origins">{number(d.world)}</td><td data-label="From India">{number(d.india)}</td><td data-label="India’s share"><div class="metric"><meter min="0" max="100" value={d.share.toFixed(1)} aria-label={'India’s share in '+d.name}></meter><b>{pct(d.share)}</b></div></td><td><a href={d.url} aria-label={'WITS data for '+d.name}>WITS ↗</a></td></tr>)}</tbody>
     </table>
     <div class="actions no-print"><button class="btn" id="download">Download table ↓</button><a class="link" id="brief" href="/tools/brief?product=630231">Prepare a product brief <Arrow/></a></div>
     <noscript><p>Enable JavaScript for sorting and downloads. The table shows 2025 bed linen imports.</p></noscript>
@@ -59,7 +60,7 @@ const path='/tools/markets';
      const row=tbody.rows[i];
      row.cells[0].textContent=d.name;
      [d.world,d.india].forEach((v,j)=>{row.cells[j+1].textContent=v.toLocaleString('en-US',{maximumFractionDigits:0});row.cells[j+1].dataset.label=labels[j]});
-     const bar=row.querySelector('meter')!;bar.value=d.share;bar.setAttribute('aria-label','India’s share in '+d.name);
+     const bar=row.querySelector('meter')!;bar.value=Number(d.share.toFixed(1));bar.setAttribute('aria-label','India’s share in '+d.name);
      row.querySelector('b')!.textContent=pct(d.share);
      const link=row.querySelector('a')!;link.href=d.url;link.setAttribute('aria-label','WITS data for '+d.name);
    });
