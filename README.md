@@ -4,7 +4,7 @@
 
 ## Local checks
 
-Use Node 22.12+ or 24. Run `npm ci`, `npm run check`, then `npm test` to build and test the rendered site. Run `npm run worker:dev` after building to verify redirects, security headers and the 404 response. Use `npm run dev` during editing.
+Use Node 24.14 or a compatible later 24.x version. Run `npm ci`, `npm run check`, then `npm test` to build and test the rendered site. Run `npm run worker:dev` after building to verify redirects, security headers and the 404 response. Use `npm run dev` during editing.
 
 ## Release
 
@@ -45,6 +45,12 @@ The site stores no lead database. Email and WhatsApp links open editable message
 ## Local record matcher
 
 The data tool at `/tools/match-records` supports stock records and an optional `?example=cues` case for text-only catalogue links. Exact multi-column matching holds ambiguous rows. Each release needs explicit approval, and an incoming conflict requires the canonical replacement value. Keep the output, `public/data/record-matcher-v1.txt`, field labels and tests aligned. Use fictional identifiers and avoid claims about registry status or rights. Nothing in the matching code processes media.
+
+## Local purchase order reader
+
+At `/tools/order-reader`, labelled text supplies candidate fields for one order line. A separate nearest-neighbour classifier suggests a queue from fictional examples. The reply is a template. A reference mismatch blocks the combination of the records. Preserve the line numbers, uncertainty indicators, approval gate and discard-on-edit behaviour. Avoid storage, network calls with inputs and any integration that automatically sends a message or changes an order.
+
+The sample is fictional. Read its selectable PDF text through the file chooser as well as the pasted-text path before release. The Mozilla PDF.js library and worker are pinned in the lockfile and served as same-origin modules on demand. Check the response MIME types and the included Apache licence after an update. The site does not read scans. For support, use a fabricated test fixture.
 
 ## Service link previews
 

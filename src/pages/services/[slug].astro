@@ -35,7 +35,7 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
   <section class="wrap service-head"><div class="copy"><div class="eyebrow">{tech?'In-house · '+s.short:'Aresyn Trade · '+s.short}</div>
     <h1>{s.title}</h1><p class="lead">{s.intro}</p>
     <div class="actions"><a class="btn" href={'/contact?topic='+topic}>{tech?s.example[0]:'Discuss this service'} <Arrow diagonal/></a>
-    {tech?<a class="link" href={s.topic==='integrations'?'#replay':'#capabilities'}>{s.topic==='integrations'?'Try a repeat update':'What we build'} <span aria-hidden="true">↓</span></a>:<a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a>}</div>
+    {tech?<a class="link" href={s.topic==='integrations'?'#replay':s.topic==='ai'?'/tools/order-reader':'#capabilities'}>{s.topic==='integrations'?'Try a repeat update':s.topic==='ai'?'Try the order reader':'What we build'} {s.topic==='ai'?<Arrow/>:<span aria-hidden="true">↓</span>}</a>:<a class="link" href={s.example[1]}>{s.example[0]} <Arrow/></a>}</div>
   </div>
   <ServicePreview topic={topic} title={s.short} view={view}/>
   </section>

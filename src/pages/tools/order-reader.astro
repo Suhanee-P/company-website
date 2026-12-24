@@ -1,0 +1,145 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Cta from '../../components/Cta.astro';
+import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
+import {compareDocs,examples,issues,maxReader} from '../../lib/order-reader';
+import {intentLabels} from '../../lib/order-intent';
+import '../../styles/order-reader.css';
+const path='/tools/order-reader';
+const tool={'@type':'WebApplication',name:'Aresyn purchase order reader',url:abs(path),applicationCategory:'BusinessApplication',operatingSystem:'Any',
+ browserRequirements:'Requires JavaScript for interactive comparison. Use a recent browser for PDF text.',provider:{'@id':ORG_ID},
+ featureList:['Compare one purchase order line and a buyer message','Check references, item codes, quantities and delivery dates against source lines','Review a draft clarification','Read selectable PDF text locally']};
+const initial=compareDocs(examples.date);
+const sources=['order','email'] as const;
+---
+<Base path={path} title="Compare a PDF purchase order with an email | Aresyn" description="Check a delivery date, item code, quantity and order number against the buyer’s email. Try fictional examples or compare text on your device." schema={[tool,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:tool.name,href:path}])]}>
+  <header class="wrap ord-intro">
+    <div class="eyebrow">AI automation · Order reader</div>
+    <h1>Did the buyer change the order?</h1>
+    <p class="lead">Compare a single order line with a buyer’s email. Select a field to see the evidence, then draft a question for the buyer.</p>
+  </header>
+
+  <div class="wrap" id="ord-app">
+    <div class="ord-picker" hidden id="ord-picker">
+      <div role="group" aria-label="Choose an order case">
+        {Object.entries(examples).map(([id,example])=><button type="button" data-case={id} aria-pressed={id==='date'?'true':'false'}>{example.label}</button>)}
+        <button type="button" data-case="mine" aria-pressed="false">Use my own</button>
+      </div>
+      <a href="/data/Order-0738.pdf" download="Order-0738.pdf">Example PDF <span aria-hidden="true">↓</span></a>
+    </div>
+    <noscript><p>Here is the fictional delivery example. Turn on JavaScript to switch examples or prepare a reply.</p></noscript>
+
+    <section class="ord-entry" id="ord-entry" hidden aria-labelledby="entry-heading">
+      <h2 id="entry-heading">Compare your own text</h2>
+      <p>Use invented or redacted records only. Leave out names, account details and confidential information. The comparison runs here in this tab. Changing cases clears the draft.</p>
+      <div class="ord-edit">
+       <div>
+        <label for="ord-input">Purchase order</label>
+        <span id="ord-file-note">Paste text or choose a trusted PDF with selectable text. Up to three pages and 2 MB. Scans need a separate reading step.</span>
+        <input type="file" accept=".pdf,application/pdf" id="ord-file" aria-label="Read a purchase order PDF" aria-describedby="ord-file-note"/>
+        <textarea id="ord-input" spellcheck="false" autocomplete="off" rows="7" placeholder={'Order number  PO-0738\nItem code  TW-70\nQuantity  112 pcs\nDeliver by  6 March 2027'}></textarea>
+       </div>
+       <div>
+        <label for="ord-email">Buyer’s email</label>
+        <span>Include the order reference and just the relevant message. Remove signatures, earlier replies and unrelated dates.</span>
+        <textarea id="ord-email" spellcheck="false" autocomplete="off" rows="7" placeholder="Could we receive PO-0738 on 4 March 2027 instead?"></textarea>
+       </div>
+      </div>
+      <div class="ord-run">
+       <button type="button" class="btn" id="ord-compare">Compare sources <Arrow/></button>
+       <button type="button" class="link" id="ord-clear">Clear my inputs</button>
+       <button type="button" class="link" id="ord-fill">Use example text</button>
+      </div>
+      <p class="ord-hint" role="status" id="ord-hint" aria-atomic="true"></p>
+    </section>
+
+    <section id="ord-result" class="ord-result" aria-labelledby="ord-result-heading" tabindex="-1">
+      <div class="ord-bar">
+       <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3H18V9M3 12H21V21H3ZM3 12L8 12L10 15H14L16 12H21M9 7H15M3 12L5 6M21 12L19 6"/></svg>
+        <h2 id="ord-result-heading">Order review</h2><span id="ord-origin">Fictional example</span>
+       </div>
+       <span class="ord-flag" id="ord-state" role="status">1 field to check</span>
+      </div>
+      <div class="ord-grid">
+        <div class="ord-table">
+          <h3>What changed?</h3>
+          <p class="ord-guidance">Choose a row to highlight its source lines.</p>
+          <div class="ord-options" role="group" aria-label="Compare the four fields">
+            <div class="ord-labels" aria-hidden="true"><span>Field</span><span>Order</span><span>Email</span></div>
+            {initial.rows.map(row=><button type="button" data-key={row.key} aria-pressed={row.key===initial.focus?'true':'false'} data-status={row.status}>
+              <span>{row.label}<small>{issues[row.status]}</small></span>
+              <span data-value="order">{row.order||'—'}</span>
+              <span data-value="email">{row.email||'—'}</span>
+            </button>)}
+          </div>
+          <div class="ord-decision" aria-live="polite" aria-atomic="true">
+            <div><span class="ord-pin" aria-hidden="true">!</span><strong id="ord-question">Check the delivery date</strong></div>
+            <p id="ord-reason">The order says 6 March 2027. The email mentions 4 March 2027. Confirm the change before updating anything.</p>
+          </div>
+          <p class="ord-prediction">Suggested queue <strong id="ord-intent">{intentLabels[initial.intent]}</strong></p>
+          <p class="ord-help">The queue is a suggestion. Check every value yourself. A dash means no value was recognised.</p>
+        </div>
+        <div class="ord-sources">
+         {sources.map(side=><section aria-label={side==='order'?'Order evidence':'Email evidence'}>
+          <div class="ord-filebar">
+           {side==='order'?<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2H12L16 6V18H4ZM11 2V7H16M7 10H13M7 14H12"/></svg>:<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 5L10 11L18 5"/></svg>}
+           <h3 id={'ord-title-'+side}>{side==='order'?'Purchase order':'Buyer’s email'}</h3>
+           <span id={'ord-match-'+side}>Line 4</span>
+          </div>
+          <div class="ord-paper" id={'ord-'+side+'-ev'} tabindex="0" role="region" aria-label={side==='order'?'Order text':'Email text'}>
+            {initial[side].lines.map((line,i)=><div class="ord-evidence" data-hit={String(initial[side].hits[initial.focus].some(r=>r.line===i))}><span aria-hidden="true">{i+1}</span><span>{line||' '}</span></div>)}
+          </div>
+         </section>)}
+        </div>
+      </div>
+      <div class="ord-review" hidden id="ord-review">
+       <div>
+        <strong id="ord-review-note">Keep the original order unchanged.</strong>
+        <p>No mail is sent. Nothing is written to an order system.</p>
+       </div>
+       <button class="btn" id="ord-draft" type="button" aria-controls="ord-letter" aria-expanded="false">Prepare a reply <Arrow/></button>
+      </div>
+      <div id="ord-letter" hidden>
+        <div class="ord-letterbody">
+         <label for="ord-reply">Reply draft · Editable</label>
+         <p>Check the wording and both sources before using it.</p>
+         <textarea rows="6" id="ord-reply" spellcheck="false" autocomplete="off"></textarea>
+         <label class="ord-confirm"><input type="checkbox" id="ord-approve" autocomplete="off"/><span>I checked the sources and reviewed the draft.</span></label>
+         <div class="ord-run">
+          <button type="button" class="btn" id="ord-copy" disabled>Copy draft</button>
+          <button type="button" class="link" id="ord-save" disabled>Save comparison (JSON) ↓</button>
+         </div>
+         <p id="ord-feedback" role="status"></p>
+        </div>
+        <div class="ord-letterinfo">
+         <h3>What’s in the download?</h3>
+         <p>The four fields, their source line numbers and any differences. A mismatched message stays separate. The file excludes the original text and draft.</p>
+         <p>It may contain order details. Keep it private and check the result before taking any action.</p>
+        </div>
+      </div>
+    </section>
+    <p class="ord-after">Local comparison · No upload or mailbox access. <a href="/privacy">Privacy and contact choices</a></p>
+  </div>
+  <section class="wrap split section ord-info">
+    <h2>What can the reader recognise?</h2>
+    <div class="prose">
+      <p>Try one order number, one item code, one quantity with its unit and one delivery date. Use labels such as “Order number”, “Item code”, “Quantity” and “Deliver by”. The reader also recognises common German labels.</p>
+      <details><summary>Supported formats</summary>
+        <p>Use an order reference containing a digit, such as PO-0738. Codes must have 2 to 32 characters and no spaces. Include whole quantities in pieces, cartons or boxes. Units stay separate. Write the full new amount. Check relative changes and ranges manually. Use dates with a year such as 2027-03-06, 6 March 2027 or 6. März 2027. Dotted numeric dates use day, month, year. A slash date calls for a format check.</p>
+        <p>Use up to {maxReader.order.toLocaleString('en-GB')} characters of order text and {maxReader.email.toLocaleString('en-GB')} characters of email. Check the extracted PDF text before comparing. If the file has a complex layout, paste the relevant lines instead.</p>
+      </details>
+      <details><summary>How are decisions made?</summary>
+        <p>A small model compares the message with 60 fictional English and German requests to suggest a queue. It can miss intent, especially in longer messages. Separate rules look for the four fields. The draft uses a template. No external AI service reads the documents.</p>
+        <p>Missing labels, multiple items or indirect wording can give incomplete results. An apparent match still needs a person to read both records. This example cannot authorise a change or establish the identity of a sender.</p>
+        <p>Selectable text is read locally with <a href="https://mozilla.github.io/pdf.js/">Mozilla PDF.js</a> under the <a href="/data/pdfjs-license.txt">Apache 2.0 licence</a>.</p>
+      </details>
+      <div class="actions"><a class="link" href="/services/ai-solutions">Document automation <Arrow/></a><a class="link" href="/guides/test-ai-document-extraction">Measure extraction quality <Arrow/></a></div>
+    </div>
+  </section>
+  <Cta topic="ai" heading="Which fields need a second look?" body="Describe a recurring document and a decision your team makes. Keep customer data and real documents out of the first message."/>
+</Base>
+<script>
+import {startReader} from '../../lib/order-reader-view';
+startReader();
+</script>

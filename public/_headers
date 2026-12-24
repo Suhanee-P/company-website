@@ -11,6 +11,12 @@
   Content-Type: application/zip
   Content-Disposition: attachment; filename="aresyn-field-notes.zip"
   X-Robots-Tag: noindex
+/data/Order-0738.pdf
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="Order-0738.pdf"
+  X-Robots-Tag: noindex
+/data/pdfjs-license.txt
+  X-Robots-Tag: noindex
 /data/india-import-shares.csv
   Content-Type: text/csv; charset=utf-8
   Content-Disposition: attachment; filename="aresyn-india-import-shares.csv"

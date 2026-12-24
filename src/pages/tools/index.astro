@@ -30,6 +30,13 @@ const tools=[
     <a class="link" href="/tools/software-brief?topic=mobile">Try this example <Arrow/></a>
   </div>
  </section>
+ <section class="wrap path">
+  <img src="/screens/ai-1.svg" width="840" height="600" loading="lazy" alt="Fictional purchase order review with a delivery date flagged for clarification" />
+  <div><div class="eyebrow">Order reader · AI automation</div><h2>One order, two delivery dates</h2>
+   <p>The order says 6 March. The email asks for 4 March. Check where each value came from and prepare a reply. Try a single order line from your own text or PDF on this device.</p>
+   <a class="btn" href="/tools/order-reader">Open order reader <Arrow/></a>
+  </div>
+ </section>
  <section class="wrap revision matcher-intro">
   <div><div class="eyebrow">Data and reporting</div><h2>Which item belongs in the stock register?</h2>
    <p>Match receipts against an item list. Hold duplicates, review each correction and export approved rows. A second example compares media cue sheets.</p>
@@ -77,6 +84,7 @@ const tools=[
 .path{display:grid;grid-template-columns:minmax(0,1fr) 1.25fr;gap:clamp(25px,5vw,68px);margin-top:var(--space);align-items:center}
 .path.field{padding-bottom:clamp(24px,5vw,60px);border-bottom:1px solid var(--line)}
 .path img{width:100%;border-radius:var(--r);aspect-ratio:1.7;object-fit:cover}
+.path img[src^="/screens/"]{aspect-ratio:1.4;object-fit:contain}
 .path p{max-width:48ch;margin:16px 0}
 .path h2{font-size:clamp(1.9rem,3vw,2.9rem)}
 @media(max-width:760px){.path{grid-template-columns:1fr}.shelf{margin-bottom:13px}.shelf svg{max-width:115px}}
