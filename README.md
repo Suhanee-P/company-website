@@ -42,6 +42,10 @@ The build also creates `dist/downloads/aresyn-field-notes.zip` from the same edi
 The site stores no lead database. Email and WhatsApp links open editable messages. Only a user-sent message reaches the company. The sample tracker uses browser local storage and exports CSV. The historical email API is retired. No mail credentials, account notes, private customer records or commercial terms belong in this repository.
 
 
+## Order delivery after a lost confirmation
+
+The [local integration sample](pilot/order-integration/README.md) runs the same fictional order as the [browser replay](https://aresyntechnologies.com/services/erp-api-integration#replay). Run `node pilot/order-integration/demo.mjs` from the repository root on Node 24.14. The demo stops a delivery process after a database commit, then checks that retrying recovers its receipt. It runs separately from the website. The integration tests also run under `npm test`.
+
 ## Local record matcher
 
 The data tool at `/tools/match-records` supports stock records and an optional `?example=cues` case for text-only catalogue links. Exact multi-column matching holds ambiguous rows. Each release needs explicit approval, and an incoming conflict requires the canonical replacement value. Keep the output, `public/data/record-matcher-v1.txt`, field labels and tests aligned. Use fictional identifiers and avoid claims about registry status or rights. Nothing in the matching code processes media.

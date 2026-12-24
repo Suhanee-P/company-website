@@ -22,6 +22,7 @@ pilot/**/*.srt
 pilot/**/*.zip
 pilot/**/recordings/
 pilot/**/drafts/
+pilot/**/*.sqlite*
 
 # wrangler files
 .wrangler
