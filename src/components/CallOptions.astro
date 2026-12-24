@@ -1,0 +1,105 @@
+---
+import {callZones} from '../lib/call';
+---
+<div class="wide" id="call-options" hidden>
+  <input id="times" type="hidden" autocomplete="off"/>
+  <details>
+    <summary>Suggest a call <small>(optional)</small></summary>
+    <p class="small">Add one or two times to your message. Hardik will need to confirm a time with you.</p>
+    <div class="when">
+      <label class="wide">Your time zone
+        <select id="proposal-zone">{callZones.map(([id,place])=><option value={id}>{place}</option>)}</select>
+      </label>
+      <label>Local date<input type="date" id="proposal-date" max="2099-12-31"/></label>
+      <label>Local time<input type="time" id="proposal-time" value="10:00"/></label>
+    </div>
+    <div class="clock" aria-live="polite" aria-atomic="true">
+      <span class="tag" id="clock-label">In India</span>
+      <strong id="converted">Choose a date and time.</strong>
+    </div>
+    <button type="button" class="link" id="proposal-add" disabled>Add time to message</button>
+  </details>
+  <div id="included" aria-live="polite" aria-label="Proposed times"></div>
+</div>
+<script>
+import {callZones, dateInZone, india, proposeTime} from '../lib/call';
+const area=document.querySelector<HTMLElement>('#call-options')!;
+const zone=document.querySelector<HTMLSelectElement>('#proposal-zone')!;
+const day=document.querySelector<HTMLInputElement>('#proposal-date')!;
+const time=document.querySelector<HTMLInputElement>('#proposal-time')!;
+const converted=document.querySelector<HTMLElement>('#converted')!;
+const clockLabel=document.querySelector<HTMLElement>('#clock-label')!;
+const add=document.querySelector<HTMLButtonElement>('#proposal-add')!;
+const text=document.querySelector<HTMLInputElement>('#times')!;
+const list=document.querySelector<HTMLElement>('#included')!;
+const saved=new Map<number,string>();
+const local=Intl.DateTimeFormat().resolvedOptions().timeZone;
+if(local){
+ const device=local==='Asia/Calcutta'?india:local;
+ if(!callZones.some(z=>z[0]===device)){
+   zone.add(new Option(device.replaceAll('_',' ')+' (device)',device));
+ }
+ zone.value=device;
+}
+function check(){
+  day.min=dateInZone(Date.now(),zone.value);
+  const t=proposeTime(day.value,time.value,zone.value);
+  const disabled=!t.ok||saved.has(t.at)||saved.size>=2;
+  clockLabel.textContent=t.ok?'In India':'Call time';
+  converted.textContent=t.ok?t.inIndia:t.reason;
+  add.disabled=disabled;
+  add.textContent=saved.size>=2?'Two options included':t.ok&&saved.has(t.at)?'Time included':'Add time to message';
+  return t;
+}
+function sync(){
+  list.replaceChildren();
+  let n=0;
+  for(const [at,label] of saved){
+    const row=document.createElement('div');
+    const item=document.createElement('span');
+    const remove=document.createElement('button');
+    item.textContent=(++n)+'. '+label;
+    remove.textContent='Remove';
+    remove.type='button';
+    remove.setAttribute('aria-label','Remove time '+n);
+    remove.addEventListener('click',()=>{
+      saved.delete(at);sync();
+      if(!area.querySelector('details')!.open)area.querySelector('summary')!.focus();
+      else day.focus();
+    });
+    row.append(item,remove); list.append(row);
+  }
+  text.value=Array.from(saved.values(),(value,i)=>(i+1)+'. '+value).join('\n');
+  text.dispatchEvent(new Event('input',{bubbles:true}));
+  check();
+}
+area.addEventListener('input',check);
+add.addEventListener('click',()=>{
+  const t=check();
+  if(!t.ok||saved.size===2||saved.has(t.at))return;
+  saved.set(t.at,t.message);sync();
+});
+function refresh(){
+  for(const at of saved.keys())if(at<=Date.now())saved.delete(at);
+  sync();
+}
+window.addEventListener('pageshow',refresh);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+check();area.hidden=false;
+</script>
+<style>
+details{padding:13px 0;border-block:1px solid var(--line)}
+summary{font-size:1rem;color:var(--green)}summary small{font-weight:450}
+.when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:17px 0}
+.when label{min-width:0}
+.when input{box-sizing:border-box;min-height:46px;max-width:100%;min-width:0}
+.clock{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:15px 16px;background:var(--sage);border-radius:12px}
+.clock .tag{color:var(--green)}
+.clock strong{font-size:.94rem;font-variant-numeric:tabular-nums}
+#proposal-add{font-size:.95rem;padding-top:15px}
+#proposal-add[disabled]{cursor:default;text-decoration:none;color:var(--muted);font-weight:450}
+#included :global(div){display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.88rem;padding:12px 0;border-bottom:1px solid var(--line)}
+#included :global(span){flex:1 1 230px;overflow-wrap:anywhere}
+#included :global(button){color:var(--orange);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+@media(max-width:470px),(min-width:861px) and (max-width:1010px){.when{grid-template-columns:1fr}}
+</style>

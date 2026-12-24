@@ -1,4 +1,5 @@
 ---
+import CallOptions from '../components/CallOptions.astro';
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
 import {site,chatLink,emailLink} from '../data/site';
@@ -8,7 +9,7 @@ const greeting='Hello Aresyn, I would like to discuss an India–EU project.';
 <Base path="/contact" title="Contact Aresyn Trade | India–EU project enquiries" description="Speak with Hardik Prajapati in Gujarat about European buyer research, sourcing in India or an export sales workflow. Get in touch by email or WhatsApp." pageType="ContactPage">
 <section class="wrap split section">
   <div><div class="eyebrow">Contact Aresyn</div><h1>What are you working on?</h1>
-    <p class="lead">Tell Hardik about one product or process. A short description is enough to begin.</p>
+    <p class="lead">Tell Hardik about one product or process. Write in English, Hindi or Gujarati. A short description is enough to begin.</p>
     <div class="stack indent contact-list">
       <div><div class="tag">Email</div><a href={'mailto:'+site.email}>{site.email}</a></div>
       <div><div class="tag">WhatsApp</div><a href={chatLink(greeting)}>{site.phoneDisplay}</a></div>
@@ -24,7 +25,7 @@ const greeting='Hello Aresyn, I would like to discuss an India–EU project.';
       <label>Your name <small>(optional)</small><input id="name" maxlength="65" autocomplete="name"/></label>
       <label>Organisation <small>(optional)</small><input id="org" maxlength="85" autocomplete="organization"/></label>
       <label class="wide">What would help?<textarea id="question" rows="5" maxlength="650" placeholder="We make cotton sheets in Ahmedabad. Which hotel linen wholesalers in Denmark might review a sample?"></textarea></label>
-      <label class="wide">Preferred call times <small>(optional)</small><input id="times" maxlength="85" placeholder="Two options with dates and time zone"/></label>
+      <CallOptions/>
       <p class="small wide">Leave out sensitive files and customer information. Only the message you send reaches us. <a href="/privacy">Privacy details</a></p>
     </div>
     <div class="actions"><a class="btn green" id="wa" href={chatLink(greeting)}>WhatsApp <Arrow diagonal/></a><a class="btn light" id="em" href={emailLink('Trade enquiry',greeting)}>Open email <Arrow diagonal/></a></div>
@@ -47,11 +48,19 @@ if(brief&&topic.value==='buyers'&&!question.value){
  const next=assess(brief,new Date().toISOString().slice(0,10),false,false);
  question.value=requestText(brief,next.state);
 }
+const examples:Record<string,string>={
+  buyers:question.placeholder,
+  suppliers:'We need one-piece cotton sheets for a hotel laundry. Can you compare suppliers who can document the size after washing?',
+  software:'Our team retypes buyer orders into an ERP. Can we check carton sizes and flag unrecognised codes before entry?',
+  documents:'We outsource dyeing to two facilities. How can we link finished batches to the records our broker needs?',
+  other:'What are you trying to do? Where did you get stuck?'
+};
 const preview=document.querySelector('pre')!;
 const status=document.querySelector<HTMLElement>('.status')!;
 function update(){
  const item=topic.selectedOptions[0].text;
- const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({buyers:'European buyer research',suppliers:'Indian supplier research',software:'export sales software',documents:'an export document review'}[topic.value]||item)+'.',val('question'),val('times')?'Preferred call times — '+val('times'):null].filter(Boolean).join('\n\n');
+ question.placeholder=examples[topic.value]||examples.other;
+ const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({buyers:'European buyer research',suppliers:'Indian supplier research',software:'export sales software',documents:'an export document review'}[topic.value]||item)+'.',val('question'),val('times')?'Could you confirm whether one of these times works?\n'+val('times'):null].filter(Boolean).join('\n\n');
  preview.textContent=msg;status.textContent='';
  document.querySelector<HTMLAnchorElement>('#wa')!.href=chatLink(msg);
  document.querySelector<HTMLAnchorElement>('#em')!.href=emailLink('Trade enquiry — '+item,msg);
