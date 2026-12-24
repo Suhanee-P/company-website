@@ -14,6 +14,7 @@ export function summary(full=false){
    line('Market explorer','/tools/markets','2025 reported imports across ten EU markets. Each figure links to WITS.'),
    ...(full?['  India’s share equals imports from India divided by imports from all origins. Country rows include trade within the EU. The EU aggregate excludes trade between EU members. The derived comparison and original WITS source links are available at '+site.url+'/data/india-import-shares.csv.']:[]),
    line('Product brief','/tools/brief','Create a product checklist in your browser.'),
+   line('Flat sheet size check','/tools/sheet-size','Compare a flat sheet before washing and after drying against stated tolerances. Estimate the nominal width required for one panel.'),
    line('Order check','/tools/order-check','Compare item codes and carton counts in a redacted order, resolve exceptions and export a checked CSV.'),
    line('Lot record check','/tools/lot-trace','Trace a single production lot across stages. Flag missing records and mismatched handovers. No origin determination.'),
    line('Sample tracker','/tools/tracker','Track enquiries and sample follow-ups locally.'),'',

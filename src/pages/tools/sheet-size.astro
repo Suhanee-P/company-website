@@ -1,0 +1,226 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cta from '../../components/Cta.astro';
+import Intro from '../../components/Intro.astro';
+import {abs,ORG_ID} from '../../lib/seo';
+import {example,fields} from '../../lib/sheet';
+const path='/tools/sheet-size';
+const app={'@type':'WebApplication',name:'Flat sheet size and shrinkage check',url:abs(path),
+  applicationCategory:'BusinessApplication', operatingSystem:'Any',browserRequirements:'Requires JavaScript',
+  provider:{'@id':ORG_ID},featureList:['Measure change by direction','Compare before and after laundering','Estimate fabric width for a single panel','Export sample record']};
+const labels={target:'Target',tolerance:'Tolerance ±',before:'Before wash',after:'After drying'};
+const axes=['width','length'] as const;
+---
+<Base path={path} title="Sheet size and fabric shrinkage check | Aresyn Trade" description="Check a flat sheet against the buyer’s size tolerance before and after washing. Estimate fabric width for a single panel and download the sample record." schema={[app]}>
+ <Intro label="Cotton bed linen · Sample room" title="Will the sheet still fit after washing?" intro="Use one flat sheet to compare both dimensions with the buyer’s specification. Check whether the size on the label applies before the first wash or after drying.">
+  <p class="small">The starting measurements are fictional. Your entries stay in this tab. Save the record before you leave.</p>
+ </Intro>
+ <noscript><p class="wrap note">Turn on JavaScript to change the measurements. The worked example and formulas below are available without it.</p></noscript>
+ <section id="worksheet" class="wrap layout" hidden>
+  <div class="panel measure">
+    <div class="between"><h2>Sample details</h2><button class="link" id="clear" type="button">Start blank</button></div>
+    <p class="small">Enter centimetres, up to two decimal places. Measure between the same points each time.</p>
+    <div class="matrix">
+     <span></span>{axes.map(axis=><strong class="axis">{axis}</strong>)}
+     {fields.map(field=><>
+       <span class="field">{labels[field]}</span>
+       {axes.map(axis=><input id={axis+'-'+field} aria-label={labels[field]+' '+axis+' in cm'} inputmode="decimal" aria-required="true" autocomplete="off" value={example[axis][field]}/>)}
+     </>)}
+    </div>
+    <label for="basis">When does the target apply?</label>
+    <select id="basis">
+     <option value="unknown">Ask the buyer</option>
+     <option value="before">Before washing</option>
+     <option value="after">After washing and drying</option>
+    </select>
+    <div class="rule sub">
+     <h3>One-piece layout</h3>
+     <p class="small">Optional. Use finished fabric before laundering, excluding unusable edges. Include both side hems and trim in one allowance.</p>
+     <div class="formgrid pair">
+      <label>Usable width (cm)<input id="usable" inputmode="decimal" autocomplete="off" value={example.usable}/></label>
+      <label>Allowances (cm)<input id="allowance" inputmode="decimal" autocomplete="off" value={example.allowance}/></label>
+     </div>
+    </div>
+    <div class="rule sub">
+     <label>Sample ID <small>(optional)</small><input id="reference" maxlength="60" autocomplete="off" value={example.reference}/></label>
+     <label>Wash and dry details <small>(optional)</small><input id="cycle" maxlength="160" placeholder="Method, temperature, drying and number of cycles" autocomplete="off" value={example.cycle}/></label>
+    </div>
+    <div class="between"><button class="link" id="reset" type="button">Load example</button><a class="link jump" href="#result">View results ↓</a></div>
+    <div id="replace" class="note" hidden><p id="action"></p><div class="between"><button id="confirm" class="link">Replace entries</button><button id="cancel" class="link">Keep entries</button></div></div>
+  </div>
+  <div id="result" class="panel sage" tabindex="-1">
+   <div class="eyebrow" id="stage">Size check</div>
+   <h2 id="verdict" role="status"></h2>
+   <p id="hint" class="small"></p>
+   <div id="results">
+    {axes.map(axis=>
+     <div class="sub rule">
+      <div class="between"><h3 class="axis">{axis}</h3><strong class="change" id={axis+'-change'}></strong></div>
+      <div id={axis+'-interval'} class="small"></div>
+      <div class="plot" aria-hidden="true" id={axis+'-plot'}><span class="track"></span><span class="band"></span><span class="pin before"></span><span class="pin after"></span></div>
+      {(['before','after'] as const).map(when=><div class="between reading"><span class={when}>{when==='before'?'Before':'After'} <strong id={axis+'-'+when+'-cm'}></strong></span><span class="value" id={axis+'-'+when+'-status'}></span></div>)}
+     </div>
+    )}
+    <p class="small key">Each shaded bar marks its own size range. The square shows the initial measurement and the circle shows the result after drying.</p>
+    <div class="sub rule">
+      <h3>Can it be cut in one piece?</h3>
+      <p class="small" id="fabric"></p>
+      <div id="layouts">{(['before','after'] as const).map(when=>
+       <div class="between option"><span>{when==='before'?'Before wash':'After drying'} target</span><strong id={when+'-panel'}></strong></div>)}
+      </div>
+    </div>
+    <div class="sub rule">
+     <h3>Ask before sampling</h3>
+     <p id="question"></p>
+     <div class="actions"><button id="copy" class="link">Copy question</button><button id="save" class="btn green sm">Save record (CSV) ↓</button></div>
+     <div role="status" class="status" id="feedback"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="wrap split section example">
+  <div><div class="eyebrow">Worked example</div><h2>What does 240 × 250 cm mean?</h2>
+  <p><a href="https://engholmtextiles.dk/product/basis-glat-lagen-bomuld-hvid/">Engholm’s white flat sheet</a> comes in a 240 × 250 cm size without a joining seam. The listing gives us a useful question about measurement. It makes no claim about the mill in our example.</p>
+  <p class="small">Only the catalogue dimensions and construction come from the listing. All tolerances, wash results and fabric widths here are invented. A listing alone gives no indication of sourcing interest.</p></div>
+  <div class="stack">
+   <div><h3>One sheet, two conclusions</h3>
+   <p>Suppose a sheet starts at 246 × 255 cm. After washing and drying, it measures 238.62 × 249.90 cm. At ±2 cm, both dimensions are outside the range before washing and inside it afterwards.</p></div>
+   <div><h3>How the figures work</h3>
+   <p>Subtract the original dimension from the final one, divide by the original and multiply by 100. Here the width changes by −3% and length by −2%. A positive result means growth.</p>
+   <p>For a 240 cm target after drying, divide 240 by the observed width retention of 0.97 and add 4 cm for both sides together. Rounding up gives 251.43 cm, a shortfall of 0.43 cm against a 251 cm roll. The measured sample is still within tolerance. This estimate aims for the centre of the range.</p></div>
+   <div><h3>What the mill still needs to confirm</h3>
+   <p>Confirm fabric direction, edge losses, stitch take-up, usable width along the roll and variation between lots. Agree the method, sample count and acceptance rule. A single specimen cannot establish production performance.</p>
+   <p class="small">Discuss <a href="https://www.iso.org/standard/57309.html">specimen measurement</a> and <a href="https://www.iso.org/standard/41877.html">dimensional change</a> with a textile laboratory. <a href="https://www.iso.org/standard/75934.html">ISO 6330</a> covers domestic washing and drying. Confirm the actual laundry process separately for hotel use. This worksheet provides arithmetic only.</p></div>
+   <a href="/tools/tracker" class="link">Track a sample decision →</a>
+  </div>
+ </section>
+ <Cta heading="Which buyer needs this construction?" body="Tell us your finished width, material and target market. We can check which catalogues match and what still needs a buyer’s answer."/>
+</Base>
+<script>
+import {asCsv,download} from '../../lib/files';
+import {example,fields,cm,evaluate,percent,unit,status,sheetRows,approvalQuestion,type Axis,type Sample,type Basis} from '../../lib/sheet';
+const el=(id:string)=>document.getElementById(id)!;
+const input=(id:string)=>el(id) as HTMLInputElement;
+const txt=(id:string,text:string)=>{el(id).textContent=text};
+const axes=['width','length'] as const;
+const phases=['before','after'] as const;
+const notes=['usable','allowance','reference','cycle'] as const;
+const read=(axis:typeof axes[number])=>Object.fromEntries(fields.map(f=>[f,input(axis+'-'+f).value])) as Axis;
+const collect=():Sample=>({width:read('width'),length:read('length'),basis:input('basis').value as Basis,
+  usable:input('usable').value,allowance:input('allowance').value,reference:input('reference').value.trim(),cycle:input('cycle').value.trim()});
+function show(){
+ const s=collect(), r=evaluate(s);
+ txt('feedback','');
+ el('results').hidden=!r;
+ txt('stage',s.basis==='unknown'?'Size check · Stage open':s.basis==='before'?'Size check · Before wash':'Size check · After drying');
+ for(const axis of axes){
+   const target=cm(s[axis].target);
+   for(const f of fields){
+     const v=cm(s[axis][f],f==='tolerance');
+     input(axis+'-'+f).setAttribute('aria-invalid',String(Boolean(s[axis][f].trim()) && (v===null || (f==='tolerance' && target!==null && v>=target))));
+   }
+ }
+ if(!r){
+   txt('verdict','Complete both dimensions');
+   txt('hint','Enter positive measurements in cm and a tolerance from zero to less than the target. Use up to four digits before the decimal and two after it.');
+   return;
+ }
+ txt('verdict',r.permission);
+ txt('hint',s.basis==='unknown'?'Both stages are shown below. Confirm the intended stage before drawing a conclusion.':
+   'Checks only the selected stage and the size limits entered. Confirm the procedure and sample record separately.');
+ for(const axis of axes){
+   const m=r[axis];
+   txt(axis+'-change',unit(m.delta)+' cm · '+percent(m.percent));
+   txt(axis+'-interval','Target range '+unit(m.low)+' to '+unit(m.high)+' cm');
+   const plot=el(axis+'-plot');
+   const span=Math.max(1,m.tolerance,Math.abs(m.target-m.before),Math.abs(m.target-m.after));
+   const pos=(value:number)=>(50+(value-m.target)/span*46)+'%';
+   plot.style.setProperty('--left',pos(m.low));plot.style.setProperty('--right',pos(m.high));
+   for(const b of phases){
+     plot.style.setProperty('--'+b,pos(m[b]));
+     txt(axis+'-'+b+'-cm',unit(m[b])+' cm');
+     const id=axis+'-'+b+'-status';
+     txt(id,status(m.offsets[b]));
+     el(id).classList.toggle('outside',m.offsets[b]!==0);
+     el(id).parentElement!.classList.toggle('chosen',s.basis===b);
+   }
+ }
+ el('layouts').hidden=!r.layouts.after;
+ txt('fabric',!r.layouts.after?'For an estimate, enter a positive usable width and a total allowance of zero or more.':
+   'Estimated panel width for the nominal size, assuming the same fabric direction and wash response. Includes both side allowances. Verify with the sample room.');
+ for(const b of phases){
+   const panel=r.layouts[b];
+   if(!panel) continue;
+   const id=b+'-panel';
+   txt(id,unit(panel.required)+' cm · '+(panel.balance===0?'exact fit':unit(Math.abs(panel.balance))+' cm '+(panel.balance<0?'short':'spare')));
+   el(id).classList.toggle('outside',panel.balance<0);
+   el(id).parentElement!.classList.toggle('chosen',s.basis===b);
+ }
+ txt('question',approvalQuestion(r));
+}
+let dirty=false, blank=false;
+function replace(){
+ for(const axis of axes)for(const f of fields)input(axis+'-'+f).value=blank?'':example[axis][f];
+ for(const f of notes)input(f).value=blank?'':example[f];
+ input('basis').value='unknown';
+ el('replace').hidden=true; dirty=false;show();
+ if(blank)input('width-target').focus();else el('result').focus();
+}
+for(const id of ['clear','reset']) el(id).addEventListener('click',()=>{
+ blank=id==='clear';
+ if(!dirty){replace();return;}
+ txt('action',blank?'Clear your current measurements?':'Replace your measurements with the example?');
+ el('replace').hidden=false;el('confirm').focus();
+});
+el('confirm').addEventListener('click',replace);
+el('cancel').addEventListener('click',()=>{el('replace').hidden=true;el(blank?'clear':'reset').focus()});
+el('worksheet').addEventListener('input',()=>{dirty=true;el('replace').hidden=true;show()});
+el('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(el('question').textContent||'');txt('feedback','Question copied.')}
+ catch{txt('feedback','Select and copy the question above.')}
+});
+el('save').addEventListener('click',()=>{
+ const s=collect(),r=evaluate(s);
+ if(!r)return;
+ download('flat-sheet-check.csv',asCsv(sheetRows(s,r)),'text/csv');
+ txt('feedback','CSV prepared. Keep your local record private.');
+});
+show();el('worksheet').hidden=false;
+</script>
+<style>
+.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:start}
+.panel h3{font-size:1.25rem;letter-spacing:-.025em}
+.matrix{display:grid;grid-template-columns:1.12fr 1fr 1fr;align-items:center;gap:10px;margin:22px 0}
+.matrix>*{min-width:0}.field,.axis{letter-spacing:-.02em}.field,.matrix strong{font-size:.93rem;font-weight:600}
+.axis::first-letter{text-transform:uppercase}
+.matrix input{padding-inline:12px}
+input[aria-invalid=true]:not(:focus){border-color:var(--orange)}
+.sub{padding-top:21px;margin-top:23px}
+.sub.rule{border-color:#c8d2c3}
+.panel .sub p{margin-top:9px}.pair,.sub label+label,.measure select{margin-top:12px}
+.jump{display:none}.measure>.between:last-of-type{margin-top:13px}
+.change{font-size:1.04rem;letter-spacing:-.03em}
+#result h2{max-width:22ch}
+#result .between{gap:3px 15px}
+#result .eyebrow{margin-bottom:12px}
+#hint{margin-top:8px}
+#question{max-width:57ch}
+.plot{position:relative;height:24px;margin:14px 5px}
+.plot span{display:block;position:absolute}
+.track{left:0;right:0;height:1px;top:50%;background:#899c8a}
+.band{height:24px;border-radius:3px;background:rgba(62,121,67,.19);left:var(--left);width:max(2px,calc(var(--right) - var(--left)))}
+.pin,.reading .before::before,.reading .after::before{background:var(--ink);width:10px;height:10px}
+.pin{transform:translateX(-50%)}
+.pin.before{top:0;left:var(--before)}
+.pin.after{bottom:0;left:var(--after)}
+.reading .before::before,.reading .after::before{content:'';display:inline-block;margin-right:8px}
+.pin.after,.reading .after::before{background:var(--green);border-radius:50%}
+.reading,.option{font-size:.91rem;padding:6px 8px;margin-inline:-8px;border-radius:6px}
+.reading strong{padding-left:4px}.chosen{background:#fff}
+.value{color:var(--green);font-weight:600}.outside{color:#9d390e}
+.option:first-child{margin-top:12px}
+.status{margin-top:10px}
+.example{padding-bottom:0}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.jump{display:inline-flex}}
+@media(max-width:500px){.matrix{gap:7px}.matrix input{padding:10px 7px}.field,.matrix strong{font-size:.84rem}.pair{grid-template-columns:1fr}.layout .panel{padding:19px}.option{padding-block:10px}.actions{gap:12px}}
+</style>

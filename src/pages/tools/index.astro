@@ -6,12 +6,13 @@ import Arrow from '../../components/Arrow.astro';
 const tools=[
  ['markets','Compare markets','Sort ten EU markets by imports and India’s share for three cotton linen categories. Download the figures with source links.'],
  ['brief','Build a product brief','Turn your specifications and minimum order into a shareable brief. See what buyers may ask before you send a sample.'],
+ ['sheet-size','Check sheet dimensions','Compare width and length before and after washing. Test whether a single panel fits the roll and save a sample record.'],
  ['tracker','Track samples','Keep a next action and date against each enquiry, from a first conversation to a sample or a decision. Export your records.'],
  ['order-check','Check purchase orders','Match item codes, dates and carton sizes, flag exceptions and export only after a human review.'],
  ['lot-trace','Trace a production lot','Follow one lot between facilities, compare handover quantities and export a list of missing records for a reviewer.']
 ];
 ---
-<Base path="/tools" title="Tools for textile exporters and importers | Aresyn Trade" description="Compare EU import markets, build a product brief, track samples, check orders and trace a production lot in your browser. No account or document upload needed." pageType="CollectionPage">
+<Base path="/tools" title="Tools for textile exporters and importers | Aresyn Trade" description="Compare EU import markets, check shrinkage, build a brief, track samples, check orders and trace a production lot in your browser. No account or document upload needed." pageType="CollectionPage">
  <Intro label="Trade tools" title="From a market idea to a checked order" intro="Use these tools in your browser. You choose which details to share and which to keep on your device."/>
  <div class="cards wrap">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><span class="tag">0{i+1}</span><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
  <Cta/>

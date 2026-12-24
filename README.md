@@ -26,6 +26,7 @@ Keep the public Google and Bing verification tags on the homepage. The sitemap i
 - `src/data/guides.ts` and `src/data/services.ts` supply the website and machine-readable summaries. Update the review date when the content is checked. Refresh or archive dated event pages when events have passed.
 - `public/cotton-bedding-brief.pdf` is the public one-page sample. `node scripts/share-card.mjs` regenerates the social card from the illustrative textile artwork.
 
+- The flat sheet size tool in `src/lib/sheet.ts` compares one specimen before washing and after drying with inclusive tolerances. Inputs use centimetres. The nominal panel estimate assumes constant retention, with side allowances added once after reversing the observed width change.
 - The purchase order checker in `src/lib/order.ts` validates redacted, single-order CSV or tab-separated rows in memory. It has no ERP connection. The check log can show errors. Only a fully matched table that the user explicitly reviews can be exported as reviewed.
 - `public/cotton-lot-handover.pdf` contains a fictional evidence handover and `public/order-review-pilot.pdf` describes the IT pilot. Check embedded links, example units and QR destinations whenever these documents change.
 
