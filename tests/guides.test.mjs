@@ -4,12 +4,12 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {profiles} from '../src/data/profiles.ts';
 const page=path=>readFileSync('dist/'+path+'.html','utf8');
 
-test('guide screenshots have specific descriptions and concise link names',()=>{
+test('guide illustrations have specific descriptions and concise link names',()=>{
  const index=page('guides');
  const descriptions=new Set();
  for(const tag of index.match(/<img\b[^>]+>/g)??[]){
    const alt=tag.match(/\balt="([^"]+)"/)?.[1];
-   assert.ok(alt?.length>32,'Missing screenshot description');
+   assert.ok(alt?.length>32,'Missing illustration description');
    descriptions.add(alt);
  }
  assert.equal(descriptions.size,7);
@@ -35,7 +35,7 @@ test('guides expose their complete checklist, reset, save and dedicated project 
   assert.ok(page(slug).includes('href="/tools/brief?goal=suppliers"'));
 });
 test('the tools and guide cards have illustrations and all sample decisions work without JavaScript',()=>{
- const types=['lot-trace','brief','markets','order-check','tracker','sheet-size'];
+ const types=['lot-trace','brief','markets','order-check','tracker','sheet-size','case-packs'];
  for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);

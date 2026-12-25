@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import QuickContact from '../components/QuickContact.astro';
+import {abs,breadcrumb,ORG_ID} from '../lib/seo';
+import {artAlt} from '../lib/serviceArt';
+const parts=[
+ {
+  id:'software',topic:'integrations',group:'In-house engineering',name:'Software and IT for India and the EU',
+  q:'What happens when the same order update arrives twice?',
+  answer:'In the fictional order SO-1042, the quantity changes from 96 to 112 pieces. When the same approved revision arrives a second time, the quantity must stay at 112. The operator needs to see why the repeat was skipped.',
+  takeaway:'Our engineers in Gujarat build integrations, AI automation, reporting, web portals and mobile apps. We also support cloud releases and recovery. Agree on one test first, then review the result before release. Handover includes source code and operating instructions.',
+  file:'aresyn-software-and-it.pdf',label:'Company profile',href:'/services/erp-api-integration#replay',action:'Replay an order change'
+ },
+ {
+  id:'orders',topic:'ai',group:'Order entry',name:'Reviewing a purchase order before ERP entry',
+  q:'Does the buyer count cartons or pieces?',
+  answer:'A fictional order line says 12 cartons. Each approved carton holds 8 pieces. The stock system should receive 96 pieces. If the pack size is missing, an operator should check the product record before confirming the quantity.',
+  takeaway:'One pilot design uses two layouts and 50 redacted examples. Configure the checks on 30, then test the other 20 for missed errors, unnecessary flags and review time. Keep live posting and customer messages off. Compare the checked CSV and exception log with the current process.',
+  file:'order-review-pilot.pdf',label:'Order review pilot',href:'/tools/case-packs',action:'Compare two pack sizes'
+ },
+ {
+  id:'bedding',topic:'buyers',group:'Aresyn Trade · Buyer research',name:'Cotton bed linen for Denmark and the Netherlands',
+  q:'Which account should a mill check first?',
+  answer:'For plain white hotel sheets, check whether MPS Textiles has a gap in its private-label range. Ask Brændgaard about a current brief. Defer Hagatex unless a separate need emerges. This research sample, dated 24 December 2026, describes product fit. None of these firms has confirmed interest.',
+  takeaway:'For HS 630231, India supplied 17.8% of Denmark’s and 4.6% of the Netherlands’ reported import value in 2025. Totals include trade within the EU. The market tool links to the World Bank WITS tables. Confirm sizes, wash testing and the approval contact before sending a sample.',
+  file:'cotton-bedding-brief.pdf',label:'Cotton bedding brief',href:'/research',action:'Read the five account profiles'
+ },
+ {
+  id:'records',topic:'documents',group:'Aresyn Trade · Export records',name:'Tracing a finished cotton lot',
+  q:'Which record connects weaving to finishing?',
+  answer:'In the fictional flat sheet shipment D-26, loom log LL-18 ends at woven lot W-24. Cutting starts from finished lot F-10. The missing record is the finishing partner’s job card connecting W-24 and F-10.',
+  takeaway:'Ask for the dated card, the facility and the quantities. If the card is unavailable, keep the gap open. Give your customs adviser the original records, the unresolved question, its owner and a review date. The adviser assesses the rules for the shipment.',
+  file:'cotton-lot-handover.pdf',label:'Lot handover',href:'/tools/lot-trace',action:'Check a sample lot'
+ }
+];
+const path='/resources';
+const extra=[
+ ['/tools/order-reader','Read an order','Open a fictional order PDF and compare its reference, date, quantity and item with an email.'],
+ ['/tools/markets','Check import figures','Compare ten EU markets for three cotton bedding categories. See sources and download a CSV.'],
+ ['/tools/field-notes','Write a shift handover','Work in English or German using text or your own recording. An offline version is available.']
+];
+---
+<Base title="Software examples and trade research briefs | Aresyn" path={path} description="Read Aresyn’s software profile and worked examples of ERP order review, European buyer research and cotton lot tracing. Try the checks or download a one-page PDF." pageType="CollectionPage" schema={[
+ breadcrumb([{name:'Home',href:'/'},{name:'Resources',href:path}]),
+ ...parts.map(p=>({'@type':'CreativeWork',name:p.name,description:p.answer,url:abs(path+'#'+p.id),author:{'@id':ORG_ID},encoding:{'@type':'MediaObject',encodingFormat:'application/pdf',contentUrl:abs('/'+p.file)}}))
+]}>
+ <header class="intro wrap">
+  <div class="eyebrow">Aresyn resources</div>
+  <h1>One decision at a time</h1>
+  <p class="lead">Read our software profile and three worked examples. Try a check in your browser or keep the one-page PDF for your team.</p>
+  <nav aria-label="Choose a brief">{parts.map(p=><a href={'#'+p.id}>{p.label} ↓</a>)}</nav>
+ </header>
+ {parts.map(p=><section class="wrap entry" id={p.id}>
+  <div><div class="eyebrow">{p.group}</div><h2>{p.name}</h2>
+   <img width="640" height="340" loading="lazy" src={'/illustrations/'+p.topic+'.svg'} alt={artAlt(p.topic)}/>
+  </div>
+  <div><h3>{p.q}</h3><p>{p.answer}</p><p>{p.takeaway}</p>
+   {p.id==='bedding'&&<p><a href="/tools/markets">Check the market data and sources</a></p>}
+   <div class="actions"><a class="link" href={p.href}>{p.action} <Arrow/></a><a class="link" href={'/'+p.file} download>{p.label} (PDF) ↓</a></div>
+  </div>
+ </section>)}
+ <section class="wrap access"><h2>More examples to try</h2><div class="cards three">{extra.map(([url,title,desc])=>
+   <a class="card" href={url}><h3>{title}</h3><p>{desc}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
+   <QuickContact topic="other" caption="Want to adapt an example to your work? Tell Hardik which step you want to change."/>
+ </section>
+</Base>
+<style>
+nav{display:flex;flex-wrap:wrap;gap:5px 24px;margin-top:24px}nav a{display:flex;align-items:center;min-height:40px;font-weight:570;text-underline-offset:4px}
+.entry,.access{padding-block:clamp(38px,5.3vw,75px);border-top:1px solid var(--line)}
+.entry{display:grid;grid-template-columns:.82fr 1.18fr;gap:7%}.entry img{margin-top:24px;border-radius:var(--r);width:min(100%,380px)}
+.entry p{margin-top:15px}.entry h2{font-size:clamp(1.94rem,3.2vw,3.1rem)}.entry h3{font-size:clamp(1.35rem,1.85vw,1.75rem)}.actions{gap:6px 22px;margin-top:14px}
+.link{font-size:.94rem}.access h2{margin-bottom:23px}
+@media(max-width:760px){.entry{grid-template-columns:1fr;gap:24px}.entry img{max-width:280px}.entry .actions{align-items:flex-start;flex-direction:column}}
+</style>

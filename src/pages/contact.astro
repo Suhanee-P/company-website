@@ -1,35 +1,40 @@
 ---
+import QuickContact from '../components/QuickContact.astro';
 import HomeLanguages from '../components/HomeLanguages.astro';
 import DraftChannels from '../components/DraftChannels.astro';
 import CallOptions from '../components/CallOptions.astro';
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
-import {site,chatLink} from '../data/site';
+import {site} from '../data/site';
 import {services} from '../data/services';
 import {technology} from '../data/technology';
-const greeting='Hello Aresyn, I would like to discuss a software or IT requirement.';
+const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 ---
 <Base path="/contact" title="Contact Aresyn Technologies | Software, IT and trade" description="Discuss software development, integration, cloud support or India–EU trade services with Hardik Prajapati in Gujarat. Contact us by email or WhatsApp." pageType="ContactPage">
 <section class="wrap split section">
-  <div><div class="eyebrow">Contact Aresyn</div><h1>What are you working on?</h1>
-    <p class="lead">Tell Hardik what your team wants to build or improve. Write in English, Hindi or Gujarati. A short description is enough to begin.</p>
+  <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to Hardik Prajapati</h1>
+    <p class="lead">Send one question about software or India–EU trade. You can write in English, Hindi or Gujarati.</p>
+    <QuickContact topic="other" caption="Open a chat or email, then review and send in your app."/>
     <HomeLanguages contact/>
     <div class="stack indent contact-list">
-      <div><div class="tag">Email</div><a href={'mailto:'+site.email}>{site.email}</a></div>
-      <div><div class="tag">WhatsApp</div><a href={chatLink(greeting)}>{site.phoneDisplay}</a></div>
+      <div><div class="tag">Email</div><a id="address" href={'mailto:'+site.email}>{site.email}</a> <button class="link" type="button" id="copy-email" hidden>Copy email</button><span class="small" role="status" id="email-result"></span></div>
+      <div><div class="tag">WhatsApp</div><a href={site.whatsapp}>{site.phoneDisplay}</a></div>
       <div><div class="tag">Based in</div><p>Gujarat, India · IST (UTC+5:30)</p></div>
     </div>
+    <a href="#call-options" class="link call-link">Suggest a call <span aria-hidden="true">↓</span></a>
     <a class="link indent" id="brief-link" href="/tools/software-brief">Build a software brief <Arrow/></a>
     <p class="small indent">For general enquiries, email <a href={'mailto:'+site.general}>{site.general}</a>.</p>
   </div>
   <div class="tool">
-    <h2>Prepare a message</h2>
-    <p class="small">Choose a channel below, then review and send in your app.</p>
+    <div class="eyebrow">Optional</div><h2>Draft a message or suggest a call</h2>
+    <p class="small">Choose a topic to see a starting question. Edit your message here or in your app.</p>
     <div id="composer" class="formgrid indent">
       <label class="wide">I’m interested in<select id="topic"><option value="software">Software or IT enquiry</option><optgroup label="Software and IT">{technology.map(s=><option value={s.topic} data-hint={s.prompt}>{s.short}</option>)}</optgroup><optgroup label="India–EU trade services">{services.map(s=><option value={s.topic==='software'?'orders':s.topic}>{s.short}</option>)}</optgroup><option value="other">Something else</option></select></label>
-      <label>Your name <small>(optional)</small><input id="name" maxlength="65" autocomplete="name"/></label>
-      <label>Organisation <small>(optional)</small><input id="org" maxlength="85" autocomplete="organization"/></label>
-      <label class="wide">What would help?<textarea id="question" rows="5" maxlength="650" placeholder="Our team switches between spreadsheets and email. Can you help us make it easier to track changes?"></textarea></label>
+      <label class="wide">What would help?<textarea id="question" rows="3" maxlength="650" placeholder="Our team switches between spreadsheets and email. Can you help us make it easier to track changes?"></textarea></label>
+      <details class="wide"><summary>Add your details <small>(optional)</small></summary><div class="formgrid">
+      <label>Your name<input id="name" maxlength="65" autocomplete="name"/></label>
+      <label>Organisation<input id="org" maxlength="85" autocomplete="organization"/></label>
+      </div></details>
       <CallOptions/>
       <p class="small wide">Leave out sensitive files and customer information. Only the message you send reaches us. <a href="/privacy">Privacy details</a></p>
     </div>
@@ -40,8 +45,18 @@ const greeting='Hello Aresyn, I would like to discuss a software or IT requireme
 </section>
 </Base>
 <script>
+import {firstContact} from '../lib/firstContact';
 import {mountDraftLinks} from '../lib/draftLinks';
 import {assess,briefs,requestText} from '../data/requests';
+const copyAddress=document.querySelector<HTMLButtonElement>('#copy-email')!;
+copyAddress.hidden=false;
+copyAddress.addEventListener('click',async()=>{
+ const hint=document.querySelector<HTMLElement>('#email-result')!;
+ try{
+   await navigator.clipboard.writeText(document.getElementById('address')!.textContent!.trim());
+   hint.textContent='Copied';
+ }catch{hint.textContent='Select the email address above and copy it.'}
+});
 const topic=document.querySelector<HTMLSelectElement>('#topic')!;
 const val=(id:string)=>document.querySelector<HTMLInputElement>('#'+id)!.value.trim();
 const selected=new URLSearchParams(location.search).get('topic');
@@ -72,6 +87,15 @@ function update(){
  question.placeholder=topic.selectedOptions[0].dataset.hint||examples[topic.value]||examples.other;
  const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({buyers:'European buyer research',suppliers:'Indian supplier research',software:'a software or IT requirement',orders:'export sales software',documents:'an export document review'}[topic.value]||item)+'.',val('question'),val('times')?'Could you confirm whether one of these times works?\n'+val('times'):null].filter(Boolean).join('\n\n');
  preview.textContent=setDraft('Aresyn enquiry — '+item,msg);status.textContent='';
+ // Visitors who start typing should keep the same message at either set of links.
+ const quick=document.querySelector<HTMLElement>('[data-quick]')!;
+ const intro=firstContact(topic.value==='software'&&!selected?'other':topic.value)!;
+ const hasDraft=Boolean(val('name')||val('org')||val('question')||val('times'));
+ const ready=!document.getElementById('prefill')!.hidden;
+ quick.hidden=hasDraft&&!ready;
+ const shortcut=(selector:string)=>quick.querySelector<HTMLAnchorElement>(selector)!;
+ shortcut('[data-chat]').href=hasDraft&&ready?document.querySelector<HTMLAnchorElement>('#wa')!.href:(import.meta.env.DEV?intro.chat:intro.route);
+ shortcut('[data-mail]').href=hasDraft&&ready?document.querySelector<HTMLAnchorElement>('#em')!.href:intro.mail;
 }
 update();
 document.querySelector('#composer')!.addEventListener('input',update);
@@ -80,8 +104,8 @@ document.querySelector('#copy')!.addEventListener('click',async()=>{try{await na
 <style>
 .split{grid-template-columns:1fr 1.25fr;gap:7%}
 h1{font-size:clamp(2.5rem,5vw,4.6rem)}
-.contact-list{font-size:1.15rem}.contact-list .tag{margin-bottom:4px}
+#copy-email{font-size:.9rem;min-height:36px;margin-right:7px}.call-link{margin:16px 18px 0 0}.contact-list{font-size:1.1rem}.contact-list .tag{margin-bottom:4px}
 .contact-list p{margin-top:0}.contact-list a,.small a{overflow-wrap:anywhere}
-.tool>p{margin-top:10px}pre{margin-top:14px}
+.tool>p{margin-top:10px}.tool h2{font-size:clamp(1.8rem,2.75vw,2.5rem)}details .formgrid{margin-top:12px}pre{margin-top:14px}
 @media(max-width:860px){.split{grid-template-columns:1fr;gap:40px}.contact-list{font-size:1rem;display:flex;flex-wrap:wrap;gap:18px}.contact-list>*{margin:0}}
 </style>

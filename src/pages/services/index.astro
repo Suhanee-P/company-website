@@ -1,32 +1,67 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Intro from '../../components/Intro.astro';
 import Arrow from '../../components/Arrow.astro';
+import QuickContact from '../../components/QuickContact.astro';
 import Cta from '../../components/Cta.astro';
 import {services} from '../../data/services';
 import {technology} from '../../data/technology';
 import {service} from '../../lib/seo';
+import {artAlt} from '../../lib/serviceArt';
+const groups=[technology,services];
 ---
-<Base title="Software development and IT services | Aresyn Technologies" description="AI automation, ERP and API integration, web and mobile apps, business reporting and cloud support. Built in-house in Gujarat for companies in India and the EU." path="/services" pageType="CollectionPage" schema={technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
-<Intro label="In-house engineering · India and the EU" title="Software and IT services" intro="Bring us an idea, a manual task or a system that needs work. Our team handles design, development, testing, deployment and ongoing support."/>
-<div class="wrap preface"><p class="small">Explore each service through two sample screens with fictional data.</p>
- <a class="link" download href="/aresyn-software-and-it.pdf">Company profile (PDF) ↓</a></div>
-<div class="cards wrap tech">{technology.map(s=><a class="card" href={'/services/'+s.slug}><div class="thumbnail"><img width="840" height="600" src={'/screens/'+s.topic+'-1.svg'} alt={'Illustrative '+s.short+' screen with fictional data'} loading="lazy"/></div><h2>{s.short}</h2><p>{s.summary}</p><span class="link">Explore this service <Arrow/></span></a>)}</div>
-<section class="wrap section" id="trade-services">
- <div class="between sub"><div><div class="eyebrow">Aresyn Trade</div><h2>India–EU trade services</h2></div><a href="/trade" class="link">Explore Aresyn Trade <Arrow/></a></div>
- <div class="cards">{services.map(s=><a href={'/services/'+s.slug} class="card"><div class="thumbnail"><img width="840" height="600" src={'/screens/'+(s.topic==='software'?'orders':s.topic)+'-1.svg'} alt={'Illustrative '+s.short+' screen with fictional data'} loading="lazy"/></div><span class="tag">{s.audience}</span><h3>{s.short}</h3><p>{s.summary}</p><span class="link">See the scope <Arrow/></span></a>)}</div>
-</section>
-<Cta topic="software" heading="Where do you want to start?" body="Tell us what your team does now and which part you would like to change."/>
+<Base title="Software development and IT services | Aresyn Technologies" description="AI automation, ERP and API integration, web and mobile apps, business reporting and cloud support. Built in-house in Gujarat for companies in India and the EU." path="/services" pageType="CollectionPage" schema={[...technology,...services].map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
+ <header class="wrap collection">
+  <div>
+   <div class="eyebrow">Built in-house · India and the EU</div>
+   <h1>Software and IT services</h1>
+   <p class="lead">Our engineers in Gujarat build apps, connect systems and automate the work your team repeats every day.</p>
+  </div>
+  <QuickContact topic="software" caption="What would you like your software to do?"/>
+ </header>
+ <nav class="wrap shelf" aria-label="Other ways to explore">
+  <a class="link" href="#trade-services">Looking for trade services? <span aria-hidden="true">↓</span></a>
+  <a class="link" href="/tools/software-brief">Plan a project <Arrow/></a>
+  <a class="link" href="/resources">Read examples <Arrow/></a>
+  <a class="link" download href="/aresyn-software-and-it.pdf">Company profile (PDF) ↓</a>
+ </nav>
+ {groups.map((group,i)=><section class="wrap catalog" id={i?'trade-services':'technology'} aria-label={i?'Aresyn Trade':'Software and IT'}>
+  {i===1&&<div class="between sub"><div><div class="eyebrow">Aresyn Trade</div><h2>India–EU trade services</h2></div><a href="/trade" class="link">Explore Aresyn Trade <Arrow/></a></div>}
+  <div class="cards">{group.map((s,n)=>{
+    const topic=s.topic==='software'?'orders':s.topic;
+    return <a class="card" href={'/services/'+s.slug} aria-labelledby={'name-'+topic}>
+     <div class="thumbnail"><img width="640" height="340" src={'/illustrations/'+topic+'.svg'} alt={artAlt(topic)} loading={!i&&n<3?'eager':'lazy'}/></div>
+     {'audience' in s&&<span class="tag">{s.audience}</span>}
+     {i?<h3 id={'name-'+topic}>{s.short}</h3>:<h2 id={'name-'+topic}>{s.short}</h2>}
+     <p>{s.summary}</p>
+     <span class="link">{i?'How we help':'What we build'} <Arrow/></span>
+    </a>
+  })}</div>
+ </section>)}
+ <div class="wrap mobile-profile"><a class="link" download href="/aresyn-software-and-it.pdf">Company profile (PDF) ↓</a></div>
+ <Cta topic="software" heading="Where should we start?" body="Send us a question or suggest a time to speak with Hardik."/>
 </Base>
 <style>
-.cards .card{padding:14px 14px 16px}
+.mobile-profile{display:none}
+.collection{display:grid;grid-template-columns:1.45fr minmax(345px,1fr);gap:5%;align-items:end;padding-top:clamp(38px,5vw,74px)}
+.collection h1{font-size:clamp(2.7rem,4.85vw,4.6rem);letter-spacing:-.053em;line-height:1.04}
+.collection .lead{margin-top:18px;font-size:clamp(1rem,1.32vw,1.17rem);max-width:58ch}
+.collection :global(.quick){justify-self:end;align-self:center;max-width:392px;margin:0}
+.collection .eyebrow{margin-bottom:15px}
+.shelf{display:flex;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);margin-block:29px 22px;padding-top:7px}
+.shelf a{font-size:.93rem;gap:8px}.shelf a:first-child{margin-right:auto}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{padding:12px 12px 14px}
 .card :is(h2,h3,p,.tag,.link){margin-inline:12px}
-.card .tag{margin-bottom:13px}
-.preface{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 22px;margin-bottom:19px}.preface .link{font-size:.95rem;min-height:42px}
-.thumbnail{width:100%;border:1px solid #14242415;border-radius:11px;overflow:hidden;margin-bottom:24px;background:#edf0ee}
+.card :is(h2,h3){font-size:clamp(1.36rem,2.05vw,1.84rem);letter-spacing:-.044em}
+.card .tag{margin-bottom:12px;font-size:.7rem}
+.card p{margin-top:11px;margin-bottom:13px;line-height:1.55}
+.card .link{font-size:.93rem}
+.thumbnail{width:100%;border-radius:13px;overflow:hidden;margin-bottom:24px;background:var(--sage)}
 .thumbnail img{width:100%;height:auto}
-@media(prefers-reduced-motion:no-preference) and (hover:hover){.thumbnail img{transition:transform .24s ease-out}.card:hover img{transform:scale(1.04)}}
-.cards.tech,#trade-services .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:760px){.cards.tech,#trade-services .cards{grid-template-columns:1fr}}
-.tech h2{font-size:clamp(1.45rem,2.12vw,2rem)}.sub{margin-bottom:32px}section#trade-services{padding-bottom:0}
+.sub{margin-bottom:28px}#trade-services{padding-top:var(--space);scroll-margin-top:8px}
+#trade-services .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.thumbnail img{transition:transform .26s ease-out}.card:hover img{transform:scale(1.04)}}
+@media(max-width:1120px){#trade-services .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{gap:16px}}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.collection{grid-template-columns:1fr;gap:20px}.collection :global(.quick){justify-self:start;max-width:none}.shelf{margin:18px auto;gap:0 19px}.shelf a{font-size:.89rem}.collection h1{font-size:clamp(2.5rem,7.3vw,3.8rem)}}
+@media(max-width:600px){.mobile-profile{display:block;margin-top:20px}.cards,#trade-services .cards{grid-template-columns:1fr;gap:21px}.collection .eyebrow{font-size:.69rem;letter-spacing:.081em;margin-bottom:16px}.shelf a{min-height:38px}.shelf a:first-child{flex-basis:100%;justify-content:flex-start}.shelf a[download]{display:none}.shelf{margin-block:14px}.shelf a{font-size:.9rem}.thumbnail{margin-bottom:19px}.card :is(h2,h3){font-size:1.65rem}}
 </style>

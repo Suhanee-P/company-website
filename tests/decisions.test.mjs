@@ -60,7 +60,7 @@ test('rendered decisions have useful sample results with scripting turned off',(
  for(const text of ['52 / 60 min','20 / 15 min','5 min over target'])assert.ok(check.includes(text));
 });
 
-test('sitemap dates match the editorial record, with every service screenshot in its page',()=>{
+test('sitemap dates match the editorial record, with each service illustration on its page',()=>{
  const roots=readFileSync('dist/sitemap-index.xml','utf8');
  const xml=readFileSync('dist/sitemap-0.xml','utf8');
  const pages=[...xml.matchAll(/<url><loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>(.*?)<\/url>/g)];
@@ -81,7 +81,7 @@ test('sitemap dates match the editorial record, with every service screenshot in
    }
    const urls=[...images.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(m=>m[1]);
    assert.equal(new Set(urls).size,urls.length);
-   if(pathname.startsWith('/services/'))assert.equal(urls.filter(url=>url.includes('/screens/')).length,2);
+   if(pathname.startsWith('/services/'))assert.equal(urls.filter(url=>url.includes('/illustrations/')).length,1);
    for(const url of urls){
      const image=new URL(url);
      assert.equal(image.origin,origin);
@@ -90,6 +90,6 @@ test('sitemap dates match the editorial record, with every service screenshot in
      all.add(image.pathname);
    }
  }
- assert.equal([...all].filter(x=>x.startsWith('/screens/')).length,20);
+ assert.equal([...all].filter(x=>x.startsWith('/illustrations/')).length,10);
  assert.ok(all.has('/field-note.webp'));
 });

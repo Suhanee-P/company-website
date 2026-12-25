@@ -4,7 +4,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import sharp from 'sharp';
 import {technology} from '../src/data/technology.ts';
 import {services} from '../src/data/services.ts';
-import {serviceViews} from '../src/data/serviceViews.ts';
+import {artAlt} from '../src/lib/serviceArt.ts';
 
 const read=f=>readFileSync('dist/'+f,'utf8');
 const page=f=>read(f+'.html');
@@ -34,14 +34,13 @@ test('six unique keypad buttons control the correct software descriptions and li
  }
 });
 
-test('all ten services share their own real preview image with an accessible description',async()=>{
+test('all ten services share their own illustrated preview image with an accessible description',async()=>{
  const images=new Set();
  for(const s of [...technology,...services]){
    const html=page('services/'+s.slug);
    const file='previews/'+s.slug+'.jpg';
    const url=base+'/'+file;
-   const view=serviceViews[s.topic==='software'?'orders':s.topic];
-   const alt=s.short+' · '+view.labels[0]+'. '+view.captions[0]+' Fictional example from Aresyn.';
+   const alt=s.short+' · '+artAlt(s.topic==='software'?'orders':s.topic);
    for(const name of ['property="og:image','name="twitter:image']){
      assert.ok(html.includes(name+'" content="'+url+'"'),s.slug);
      assert.ok(html.includes(name+':alt" content="'+alt+'"'),s.slug+' alt');
@@ -51,9 +50,9 @@ test('all ten services share their own real preview image with an accessible des
    const {width,height,format}=await sharp(bytes).metadata();
    assert.deepEqual([width,height,format],[1200,630,'jpeg']);
    images.add(bytes.toString('base64'));
-   // Check the rendered product area independently of the coloured headline.
+   // Check the rendered illustration independently of the coloured headline.
    const sample=await sharp(bytes).extract({left:455,top:77,width:680,height:476}).resize(240).toBuffer();
-   assert.ok((await sharp(sample).stats()).entropy>2.6,'Product area looks blank on '+s.slug);
+   assert.ok((await sharp(sample).stats()).entropy>2.6,'Illustration looks blank on '+s.slug);
  }
  assert.equal(images.size,10);
 });

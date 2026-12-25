@@ -1,14 +1,10 @@
-// Labels and narrative for original interface illustrations. All records are fictional.
+// Four practical capabilities per service, in reading order.
 export type ServiceView={
-  labels:[string,string];
-  captions:[string,string];
   heading:string;
   includes:[string,string][];
 };
 export const serviceViews:Record<string,ServiceView>={
  ai:{
-   labels:['Check the PDF','Review the reply'],
-   captions:['The order says 6 March. An email asks for 4 March. The date stays on hold.','A reviewer keeps the original date and flags the request for a reply. Nothing is sent automatically.'],
    heading:'Which parts of the inbox can we automate?',
    includes:[
     ['Read emails and documents','Extract references, dates, line items and units. Show the original text next to each value.'],
@@ -18,8 +14,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  integrations:{
-   labels:['Workflow','Replay check'],
-   captions:['A shop changes an order from 96 to 112 pieces. The ERP still shows the previous quantity.','The approved update runs once. When the same message arrives again, the order stays at 112.'],
    heading:'Which systems can we connect?',
    includes:[
     ['Orders, inventory and dispatch','Connect an online store with your ERP or warehouse. Carry changes, cancellations and returns through to the right record.'],
@@ -29,8 +23,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  data:{
-   labels:['Delivery map','Source records'],
-   captions:['A regional report traces 112 net pieces to four countries after subtracting eight returns from 120 dispatched.','The same total can be traced to four dispatch records and the returns against them.'],
    heading:'Which numbers can your team verify?',
    includes:[
     ['Operational dashboards','Track open orders, dispatches, inventory or returns by date, site and product. Show when each measure was updated.'],
@@ -40,8 +32,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  web:{
-   labels:['Customer portal','Staff view'],
-   captions:['A customer selects a fabric and size and requests a sample from the portal.','The team sees the same choices, assigns the request and checks the next step.'],
    heading:'What can people do in the browser?',
    includes:[
     ['Customer and supplier portals','Let people sign in, submit requests, check progress and see the records they are allowed to access.'],
@@ -51,8 +41,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  cloud:{
-   labels:['Failed release','Recovery'],
-   captions:['An import stops after a test release. The last good version and affected service are visible.','The team restores that version and checks the next import before closing the incident.'],
    heading:'What can we maintain and improve?',
    includes:[
     ['Application support and monitoring','Find slow screens, failed imports and interruptions. Agree which alerts need action, who responds and when.'],
@@ -62,8 +50,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  mobile:{
-   labels:['Scan offline','Sync records'],
-   captions:['A warehouse worker scans a carton without a connection. Three scans are saved on the phone.','Once the connection returns, all three scans reach the register without duplicate entries.'],
    heading:'What can your team do on a phone?',
    includes:[
     ['Field work and inventory','Scan labels, count stock, take delivery notes and attach authorised photos at the point of work.'],
@@ -73,8 +59,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  buyers:{
-   labels:['Compare accounts','Check the fit'],
-   captions:['Three fictional accounts illustrate how product range and sales channel change the shortlist.','A hotel linen listing supports a question about wash tests. It does not establish buying interest.'],
    heading:'What goes into a buyer shortlist?',
    includes:[
     ['Market and product fit','Compare demand for a specific product in selected EU countries. Keep product codes, dates and reporting units consistent.'],
@@ -84,8 +68,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  suppliers:{
-   labels:['Compare mills','Inspect evidence'],
-   captions:['Two fictional mills respond to the same towel specification. Only one matches the requested weight.','A stated match still needs a finished sample and a test record for the same item.'],
    heading:'How do we compare suppliers in India?',
    includes:[
     ['One specification for every supplier','Agree on material, dimensions, performance, tolerance and order size so replies can be compared.'],
@@ -95,8 +77,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  orders:{
-   labels:['Sample board','Approval record'],
-   captions:['The team can see which samples are ready to send, in transit or waiting for an answer.','The approval record ties a wash test, the reviewer and the next action to one sample.'],
    heading:'What can an export team manage together?',
    includes:[
     ['Enquiries and follow-ups','Turn a fair conversation or website enquiry into a record with a product, owner and agreed next action.'],
@@ -106,8 +86,6 @@ export const serviceViews:Record<string,ServiceView>={
    ]
  },
  documents:{
-   labels:['Trace a lot','Question for the mill'],
-   captions:['The packing list names a finishing batch. The record does not show which woven roll went into it.','A draft asks the mill for the roll ID, date and length needed to link weaving to finishing.'],
    heading:'What can we prepare for a document review?',
    includes:[
     ['An evidence index','Group invoices, packing lists, production records and supplier statements by order, item and lot.'],

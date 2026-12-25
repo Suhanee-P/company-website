@@ -6,14 +6,14 @@ import Arrow from '../../components/Arrow.astro';
 import {briefs,ebtc} from '../../data/requests';
 import {advisor} from '../../data/profiles';
 import {article,breadcrumb} from '../../lib/seo';
-import {site} from '../../data/site';
+import {revisions} from '../../data/revisions';
 const path='/research/distribution-requests';
 const title='European distributor requests for Indian suppliers | Aresyn';
 const description='Review Finnish home linens, Dutch paper products and a bath linen request with a territory limit. Check what to prepare before contacting an EEN adviser.';
-const date=new Date(site.updated);
+const date=new Date(revisions[path].published),modified=new Date(revisions[path].updated);
 ---
-<Base {title} {description} {path} ogType="article" publishedTime={date} modifiedTime={date} schema={[
- article({title,description,path,datePublished:date}),
+<Base {title} {description} {path} ogType="article" publishedTime={date} modifiedTime={modified} schema={[
+ article({title,description,path,datePublished:date,dateModified:modified}),
  breadcrumb([{name:'Home',href:'/'},{name:'Sample research',href:'/research'},{name:'Distribution requests',href:path}])
 ]}>
  <Intro label="Independent review · 24 December 2026" title="Which request fits your factory?" intro="Two of these three public requests include India. Choose a product to see what to check and when to hold the sample."/>
@@ -35,6 +35,7 @@ const date=new Date(site.updated);
         <a href={r.url}>EEN request {r.code} ↗</a>
         <p class="small">Published listing period ends <time datetime={r.expires}>{r.through}</time>. The request can change or close early.</p>
       </div>
+      {r.id==='netherlands'&&<a class="link" href="/tools/case-packs?example=paper">Compare two paper pack sizes <Arrow/></a>}
       {i===0&&<a href="/guides/finland-textiles-distribution" class="link">Check the Finnish brief <Arrow/></a>}
       {i===1&&<a href="#models" class="link">Compare stock arrangements <span aria-hidden="true">↓</span></a>}
      </div>

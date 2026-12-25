@@ -32,6 +32,29 @@
 /cost/gps-tracking-and-maps /services/mobile-app-development 301
 /cost/barcode-and-qr-scanning /services/mobile-app-development 301
 /cost/offline-mode /services/mobile-app-development 301
+
+# Existing image links now resolve to the relevant diagram.
+/screens/ai-1.svg /illustrations/ai.svg 301
+/screens/ai-2.svg /illustrations/ai.svg 301
+/screens/integrations-1.svg /illustrations/integrations.svg 301
+/screens/integrations-2.svg /illustrations/integrations.svg 301
+/screens/data-1.svg /illustrations/data.svg 301
+/screens/data-2.svg /illustrations/data.svg 301
+/screens/web-1.svg /illustrations/web.svg 301
+/screens/web-2.svg /illustrations/web.svg 301
+/screens/cloud-1.svg /illustrations/cloud.svg 301
+/screens/cloud-2.svg /illustrations/cloud.svg 301
+/screens/mobile-1.svg /illustrations/mobile.svg 301
+/screens/mobile-2.svg /illustrations/mobile.svg 301
+/screens/buyers-1.svg /illustrations/buyers.svg 301
+/screens/buyers-2.svg /illustrations/buyers.svg 301
+/screens/suppliers-1.svg /illustrations/suppliers.svg 301
+/screens/suppliers-2.svg /illustrations/suppliers.svg 301
+/screens/orders-1.svg /illustrations/orders.svg 301
+/screens/orders-2.svg /illustrations/orders.svg 301
+/screens/documents-1.svg /illustrations/documents.svg 301
+/screens/documents-2.svg /illustrations/documents.svg 301
+
 /cost/* /services 301
 /industries/* /services 301
 /og/* /aresyn-card.jpg 301

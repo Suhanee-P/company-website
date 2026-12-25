@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import QuickContact from '../components/QuickContact.astro';
 import Arrow from '../components/Arrow.astro';
 import SampleJourney from '../components/SampleJourney.astro';
 import ServiceList from '../components/ServiceList.astro';
@@ -21,7 +22,8 @@ const featured=services[0];
       <div class="eyebrow">Aresyn Trade · India–EU services</div>
       <h1>Find European<br/>buyers for<br/><em>your textiles.</em></h1>
       <p class="lead">We help Indian manufacturers decide which importers to approach, what to ask and when to send a sample.</p>
-      <div class="actions"><a class="btn" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="#sample-journey">Follow a sample <span aria-hidden="true">↓</span></a></div>
+      <QuickContact topic="trade" caption="Start with one product and the country you have in mind."/>
+      <div class="actions" style="margin-top:8px"><a class="link" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="#sample-journey">Follow a sample <span aria-hidden="true">↓</span></a></div>
     </div>
     <a class="hero-image" href="#sample-journey" aria-label="Follow a cotton sheet through a sample decision">
       <img srcset="/linen-samples-560.webp 560w, /linen-samples-900.webp 900w, /linen-samples.webp 1254w" sizes="(max-width: 760px) 90vw, (max-width: 1400px) 44vw, 610px" src="/linen-samples.webp" alt="Folded ivory, rust, natural and indigo textile samples with a blank tag" width="1254" height="1254" fetchpriority="high" />

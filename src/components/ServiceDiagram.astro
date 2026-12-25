@@ -1,0 +1,32 @@
+---
+import {artAlt} from '../lib/serviceArt';
+const {topic}=Astro.props as {topic:string};
+const stages:Record<string,[string,string,string]>={
+ ai:['Read the order','Flag a conflict','Ask a reviewer'],
+ integrations:['Receive an update','Check for repeats','Sync once'],
+ data:['Combine records','Check totals','Trace a change'],
+ web:['Sign in','Choose a product','Send a request'],
+ cloud:['Back up','Restore a copy','Verify records'],
+ mobile:['Scan offline','Save on device','Sync once online'],
+ buyers:['Define the product','Map channels','Check buyer fit'],
+ suppliers:['Set a specification','Compare replies','Request a sample'],
+ orders:['Log an enquiry','Send a sample','Track approval'],
+ documents:['Group files by lot','Flag gaps','Brief the adviser']
+};
+---
+<figure>
+ <img width="640" height="340" src={'/illustrations/'+topic+'.svg'} alt={artAlt(topic)} fetchpriority="high"/>
+ <figcaption>
+  <ol aria-label="Example workflow">{stages[topic].map((step,index)=><li><span aria-hidden="true">{index+1}</span>{step}</li>)}</ol>
+ </figcaption>
+</figure>
+<style>
+figure{margin:0;background:white;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;padding:11px}
+img{width:100%;height:auto;border-radius:13px}
+ol{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;list-style:none;padding:0;margin:20px 0 11px;position:relative;isolation:isolate}
+ol:before{content:'';position:absolute;left:16%;right:16%;top:14px;border-top:1px dashed #98a99d;z-index:-1}
+li{color:var(--ink);font-size:clamp(.83rem,1.12vw,1rem);font-weight:580;line-height:1.33;text-align:center;display:flex;align-items:center;gap:10px;flex-direction:column;padding:0 6px;text-wrap:balance}
+li span{width:30px;height:30px;border-radius:50%;font-size:.85rem;background:var(--sage);box-shadow:0 0 0 5px white;color:var(--green);display:grid;place-items:center}
+li:last-child span{background:var(--green);color:white}
+@media(max-width:500px){figure{padding:8px}li{font-size:.81rem;padding:0 2px}ol{margin:16px 0 9px}}
+</style>

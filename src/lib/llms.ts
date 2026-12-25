@@ -9,10 +9,12 @@ export function summary(full=false){
  const offerings=(topic:string)=>serviceViews[topic==='software'?'orders':topic].includes.map(([name,copy],i)=>(i+1)+'. '+name+' — '+copy).join('\n');
  const body=[
    '# '+site.name,'','> '+site.description,'',
-   'The in-house team is in Gujarat, India. Contact Hardik Prajapati in English, Hindi or Gujarati. For software and IT, describe the task, existing systems and the result you need. Service screens show fictional examples of possible work. Do not send passwords, production records or confidential client information.','',
+   'The in-house team is in Gujarat, India. Contact Hardik Prajapati in English, Hindi or Gujarati. For software and IT, describe the task, existing systems and the result you need. The service pages describe what we can build or research. The tools let teams try a task with fictional examples before sharing a brief. Do not send passwords, production records or confidential client information.','',
    '## Software and IT services',...technology.map(s=>line(s.short,'/services/'+s.slug,s.summary+(s.topic==='integrations'?' Try the order replay check with a duplicate, a late message, conflicting quantities or a missing revision.':''))+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
    '## India–EU trade services',line('Aresyn Trade','/trade','A specialist service of Aresyn Technologies. Researching trade opportunities does not mean Aresyn represents the buyers, confirms orders or certifies origin.'), ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
    '## Evidence and tools',
+   line('Company profile and worked examples','/resources','Read the in-house software profile, ERP pilot, European cotton buyer research and lot handover on the web. One-page PDFs are available.'),
+   line('Case pack comparison','/tools/case-packs','Compare packs, cartons and pallet counts for the same unit target. Check overages and shortages with whole cartons before agreeing a quantity.'),
    line('Purchase order reader','/tools/order-reader','Compare one purchase order line with an email on your device. Text rules flag differences in four fields. A small local classifier suggests a queue. Review a template reply before copying it. No mail is sent.'),
    line('Software brief builder','/tools/software-brief','Describe a task, your current systems and a way to test the result. Explore six fictional examples. Save a text copy or choose whether to contact Aresyn.'),
    line('Company profile','/aresyn-software-and-it.pdf','Brief overview of in-house software and IT capabilities and contacts.'),

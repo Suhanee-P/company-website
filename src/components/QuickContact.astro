@@ -1,0 +1,28 @@
+---
+import {firstContact} from '../lib/firstContact';
+const {topic,caption='Tell Hardik about one task. A sentence is enough.'}=Astro.props as {topic:string;caption?:string};
+const contact=firstContact(topic);
+if(!contact)throw Error('Check enquiry topic '+topic);
+---
+<div class="quick" data-quick={topic}>
+  {caption&&<p>{caption}</p>}
+  <div>
+    <a class="btn green" href={import.meta.env.DEV?contact.chat:contact.route} data-chat rel="noopener noreferrer nofollow" target="_blank">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.3 16.5A10 10 0 1 1 7.4 21L2 22.3Z"/><path fill="currentColor" d="M8.4 6.5c.5 0 .7.1.9.5l1 2.4c.2.4-.1.7-.9 1.6-.2.3 0 .5.4 1a9 9 0 0 0 3.4 2.6c.4.1.6-.2 1.4-1.2.2-.3.5-.3.9-.1l2 1c.4.2.5.3.4.9-.1 1.6-1.5 2.4-3 2.3-2.7-.4-5.2-2.3-6.9-4.6-1.7-2.3-2.2-4.6-.3-6.2.2-.2.5-.2.7-.2Z"/></svg>
+      WhatsApp Hardik
+    </a>
+    <a class="btn light" data-mail href={contact.mail}>
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke-width="1.75" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+      Email Hardik
+    </a>
+  </div>
+</div>
+<style>
+.quick{margin-top:23px}.quick>div{display:flex;flex-wrap:wrap;gap:10px}
+.quick p{font-size:.98rem;font-weight:500;line-height:1.5;margin:0 0 12px;color:var(--ink)}
+.quick .btn{padding:14px 17px;gap:9px;font-size:.99rem;min-height:50px}
+@media(max-width:1050px){.quick .btn{font-size:.93rem;padding:13px;gap:7px}}
+@media(max-width:410px){.quick>div{gap:7px}.quick .btn{font-size:.88rem;gap:6px;padding:12px 11px}.quick svg{width:18px}}
+@media(max-width:350px){.quick .btn{flex:1 1 100%}}
+@media print{.quick{display:none}}
+</style>

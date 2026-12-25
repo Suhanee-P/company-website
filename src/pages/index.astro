@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import QuickContact from '../components/QuickContact.astro';
 import Arrow from '../components/Arrow.astro';
 import HomeLanguages from '../components/HomeLanguages.astro';
 import ServicePad from '../components/ServicePad.astro';
@@ -18,8 +19,9 @@ const faqs=[
    <div>
      <div class="eyebrow">Software &amp; IT · India and the EU</div>
      <h1>Custom software,<br/><em>built in-house.</em></h1>
-     <p class="lead">We build web and mobile apps, connect business systems and automate everyday work. You speak directly with the engineers who build and support your software.</p>
-     <div class="actions"><a href="/contact" class="btn">Start a conversation <Arrow diagonal/></a><a class="link" href="/services">Our services <Arrow/></a></div>
+     <p class="lead">We build web and mobile apps, connect business systems and automate everyday work. Talk directly to the engineers in Gujarat who will build and support your software.</p>
+     <QuickContact topic="home" caption="What’s one thing you’d like your software to do?"/>
+     <div class="actions first"><a class="link" href="/services">Explore services <Arrow/></a><a href="/contact#call-options" class="link">Suggest a call <Arrow diagonal/></a></div>
      <HomeLanguages/>
    </div>
    <ServicePad/>
@@ -55,7 +57,7 @@ const faqs=[
 .front{grid-template-columns:1fr 1fr;gap:5%;padding-block:clamp(45px,5.2vw,86px) clamp(54px,6.2vw,96px)}
 .front h1{font-size:clamp(2.7rem,5.26vw,5.05rem)}
 .front .lead{max-width:43ch}
-.front>div{min-width:0}
+.front>div{min-width:0}.front .actions.first{margin-top:8px;font-size:.95rem}
 .front .eyebrow{letter-spacing:.112em}
 .trade{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:5.8%;border-radius:var(--r);overflow:hidden;background:var(--sage)}
 .trade img{width:100%;height:100%;max-height:510px;object-fit:cover}

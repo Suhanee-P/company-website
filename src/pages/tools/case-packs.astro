@@ -1,0 +1,184 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import PackIllustration from '../../components/PackIllustration.astro';
+import QuickContact from '../../components/QuickContact.astro';
+import {examples,properties,units} from '../../lib/casePacks';
+import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
+const path='/tools/case-packs';
+const labels={inside:'Units per pack',packs:'Packs per carton',perPallet:'Cartons per pallet'};
+const app={
+ '@type':'WebApplication',name:'Aresyn case pack comparison',url:abs(path),
+ applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
+ provider:{'@id':ORG_ID},featureList:['Compare carton quantities','Check a shortage or overage','Save a comparison as text']
+};
+const options=[['parts','Fictional parts'],['paper','Fictional paper'],['own','Your figures']];
+---
+<Base path={path} title="Case pack comparison | Pieces, cartons and pallets | Aresyn" description="Compare two pack sizes for one order. Check units per carton, whole cartons needed, extra units, shortages and pallet counts. Save the results on your device." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Case packs',href:path}])]}>
+ <section class="wrap opening">
+  <div><div class="eyebrow">Tools · Case pack comparison</div>
+   <h1>Will the same cartons cover the order?</h1>
+   <p class="lead">Change the pack size and see what happens to one order. Compare whole cartons, extra units and any shortage if you keep the old carton count.</p>
+  </div>
+  <figure><PackIllustration/><figcaption><span>Pack</span><span>Carton</span><span>Pallet</span></figcaption></figure>
+ </section>
+ <div class="wrap" id="workbench" hidden>
+  <div class="switcher" role="group" aria-label="Choose starting figures">
+   {options.map(([value,label])=><button type="button" data-model={value} aria-pressed={value==='parts'}>{label}</button>)}
+  </div>
+  <p class="small" id="mode">Edit a fictional example or choose Your figures for a blank comparison. Each draft stays separate in this tab.</p>
+  <div class="work">
+   <section class="panel" id="inputs" aria-label="Enter quantities">
+    <div class="pair">
+     <label>Target quantity<input type="text" id="target" value={examples.parts.target} inputmode="numeric" autocomplete="off" aria-describedby="hint" required/></label>
+     <label>Counting unit<select id="unit" autocomplete="off">{Object.keys(units).map(unit=><option value={unit}>{unit[0].toUpperCase()+unit.slice(1)}</option>)}</select></label>
+    </div>
+    <p class="small" id="hint">Use positive whole numbers without separators. Up to 9 digits for the target and 6 per pack, carton or pallet field.</p>
+    <div class="pack-label" aria-hidden="true"><span>Pack A</span><span>Pack B</span></div>
+    {properties.map(prop=><fieldset><legend>{labels[prop]} {prop==='perPallet'&&<small>(optional)</small>}</legend>
+     <div class="pair">{(['a','b'] as const).map(letter=><label><span class="nonvisual">{'Pack '+letter.toUpperCase()+' · '+labels[prop]}</span>
+      <input id={letter+'-'+prop} aria-describedby="hint" value={examples.parts[`${letter}-${prop}`]} type="text" inputmode="numeric" autocomplete="off" required={prop!=='perPallet'}/>
+     </label>)}</div>
+    </fieldset>)}
+    <div class="options"><button class="link" type="button" id="restart">Reset this example</button></div>
+    <div id="confirm" hidden><p>Discard the changes in this comparison?</p><button type="button" class="btn sm" id="discard">Discard changes</button><button type="button" class="btn light sm" id="cancel">Keep editing</button></div>
+   </section>
+   <section class="report" aria-labelledby="out-title">
+    <div class="eyebrow" id="out-title">Comparison</div>
+    <h2 role="status" aria-atomic="true" id="finding">Keeping 10 cartons with B leaves you 40 pieces short.</h2>
+    <p id="invalid" hidden></p>
+    <div id="answers">
+     <p id="baseline"></p>
+     <div class="comparison">
+      {['a','b'].map((side,i)=><div>
+       <h3>Pack {i?'B':'A'}</h3>
+       <p class="capacity" id={'capacity-'+side}></p>
+       <strong id={'cartons-'+side}></strong>
+       <p id={'units-'+side}></p>
+       <p id={'extra-'+side} class="delta"></p>
+       <p id={'pallet-'+side}></p>
+      </div>)}
+     </div>
+     <p id="advice"></p>
+    </div>
+    <div class="actions"><button type="button" class="btn green" id="save" disabled>Save comparison (.txt) ↓</button></div>
+    <p class="small">Your figures stay in this tab until you save a copy. Results assume the same product and counting unit. Confirm any overage or split carton with the buyer. This tool doesn’t assess weight, dimensions or safe stacking.</p>
+   </section>
+  </div>
+ </div>
+ <noscript><p class="wrap">Enable JavaScript to edit the quantities. The worked example below explains the calculation.</p></noscript>
+ <section class="wrap method">
+  <div><div class="eyebrow">Worked example · Fictional</div><h2>Why one extra carton?</h2>
+   <p>For 1,000 pieces, A has 20 pieces per pack × 5 packs per carton. Ten cartons hold exactly 1,000. B has 24 pieces × 4 packs. Ten cartons hold 960. Eleven cartons give 1,056, so ask whether the buyer accepts 56 extra pieces or wants a split carton.</p>
+   <p>For paper, 160 sheets × 25 packs and 200 sheets × 20 packs both give 4,000 sheets a carton. The number in each pack can still matter to the customer. Check the fold, dimensions and dispenser fit separately.</p>
+  </div>
+  <div><h3>Where do the figures come from?</h3><p>Use one agreed product revision. Take the pack and carton counts from the specification, and enter a pallet count only if the supplier has confirmed it. Leave it blank if unknown.</p>
+   <a class="link" href="/tools/order-check">Check a purchase order <Arrow/></a>
+   <QuickContact topic="packs" caption="Need this check inside your ERP? Tell us what your team retypes."/>
+  </div>
+ </section>
+</Base>
+<script>
+import {blank,examples,comparePack,impact,packNote,counted,palletText,cases,printCount,type Field} from '../../lib/casePacks';
+import {download} from '../../lib/files';
+const node=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+const field=(key:Field)=>node<HTMLInputElement|HTMLSelectElement>(key);
+const fields=Object.keys(blank) as Field[];
+const drafts={own:{...blank},parts:{...examples.parts},paper:{...examples.paper}};
+type Mode=keyof typeof drafts;
+let current:Mode='parts';
+const tabs=document.querySelectorAll<HTMLButtonElement>('[data-model]');
+const update=()=>{
+ const own=current==='own';
+ const data=drafts[current];
+ const r=comparePack(data);
+ const notice=node('invalid');
+ node('out-title').textContent=own?'Your comparison':'Fictional example · '+current;
+ node('answers').hidden=!r.ok;
+ node<HTMLButtonElement>('save').disabled=!r.ok;
+ notice.hidden=r.ok;
+ for(const key of fields){
+  const invalid=!r.ok&&r.errors.includes(key);
+  if(invalid&&!(!data[key]&&own))field(key).setAttribute('aria-invalid','true');
+  else field(key).removeAttribute('aria-invalid');
+ }
+ if(!r.ok){
+  const missing=r.errors.map(key=>key==='target'?'target quantity':key==='unit'?'unit':
+   key[0].toUpperCase()+' · '+({inside:'units per pack',packs:'packs per carton',perPallet:'cartons per pallet'} as Record<string,string>)[key.slice(2)]);
+  node('finding').textContent='Enter a target and two pack sizes.';
+  notice.textContent='Check '+missing.join(', ')+'. Use positive whole numbers. Pallet counts can be left empty.';
+  return;
+ }
+ const {a,b,unit}=r;
+ node('finding').textContent=impact(r);
+ node('baseline').textContent='Target of '+counted(r.target,unit)+' · With the same number of cartons, A gives '+printCount(a.qty)+' and B gives '+printCount(r.sameCount)+'.';
+ for(const side of ['a','b'] as const){
+  const item=r[side];
+  node('capacity-'+side).textContent=counted(item.factor,unit)+' per carton';
+  node('cartons-'+side).textContent=cases(item.cartons);
+  node('units-'+side).textContent=counted(item.qty,unit)+' in total';
+  node('extra-'+side).textContent=item.over?counted(item.over,unit)+' extra':'Exact quantity';
+  node('pallet-'+side).textContent=palletText(item);
+ }
+ node('advice').textContent=a.factor===b.factor&&a.inside!==b.inside?'Both cartons hold the same total. Check whether the buyer accepts the different pack size.':b.loose?
+ 'One fewer carton of B leaves a shortage of '+counted(b.loose,unit)+'. Check whether a partial carton is allowed.':
+ 'B meets the target with whole cartons. Confirm the pack format before switching.';
+};
+const show=(key:Mode)=>{
+ current=key;
+ for(const id of fields)field(id).value=drafts[key][id];
+ for(const t of tabs)t.setAttribute('aria-pressed',String(t.dataset.model===key));
+ node('confirm').hidden=true;
+ node('restart').textContent=key==='own'?'Clear my figures':'Reset this example';
+ update();
+};
+for(const t of tabs)t.addEventListener('click',()=>show(t.dataset.model as Mode));
+node('inputs').addEventListener('input',()=>{
+ for(const id of fields)drafts[current][id]=field(id).value;
+ node('confirm').hidden=true;
+ update();
+});
+node('restart').addEventListener('click',()=>{node('confirm').hidden=false;node('cancel').focus()});
+node('discard').addEventListener('click',()=>{
+ drafts[current]={...(current==='own'?blank:examples[current])};show(current);field('target').focus();
+});
+node('cancel').addEventListener('click',()=>{node('confirm').hidden=true;node('restart').focus()});
+node('save').addEventListener('click',()=>{
+ const r=comparePack(drafts[current]);
+ if(r.ok)download('aresyn-case-packs-'+current+'.txt',packNote(r,current==='own'?'Your figures':'Fictional example · '+current));
+});
+show(new URLSearchParams(location.search).get('example')==='paper'?'paper':'parts');
+node('workbench').hidden=false;
+</script>
+<style>
+.opening,.method,.work{display:grid;grid-template-columns:1.1fr .85fr;align-items:center;gap:6%;padding-block:clamp(38px,5vw,70px)}
+.opening h1{font-size:clamp(2.56rem,4.7vw,4.6rem)}.opening .lead,.method p{margin-top:18px}
+figure{margin:0;padding:16px 26px 24px;border-radius:var(--r);background:var(--sage)}figure :global(svg){width:100%;height:auto}
+figcaption{display:grid;grid-template-columns:26% 31% 35%;gap:4%;font-size:.92rem;text-align:center;font-weight:650;margin-top:8px}
+.switcher{display:flex;flex-wrap:wrap;gap:9px;padding-block:18px 12px;border-top:1px solid var(--line)}
+.switcher button{font-size:.97rem;font-weight:600;padding:12px 18px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:50px;min-height:45px}
+.switcher [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.work{align-items:start;grid-template-columns:1fr 1.2fr;gap:24px;padding-top:22px}
+.work>*{padding:clamp(20px,3vw,38px);min-width:0}
+.pair,.pack-label,.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#hint{margin-top:12px}
+.pack-label{color:var(--green);border-top:1px solid var(--line);font-weight:680;margin-top:21px;padding-top:19px}
+fieldset{margin:13px 0 0;min-width:0;padding:0;border:0}
+legend{padding:0;margin-bottom:6px;color:var(--ink);font-size:.94rem;font-weight:560}
+input,select{width:100%;min-width:0;padding:12px;font-size:1.02rem;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:#b43f0b;box-shadow:inset 0 0 0 1px #b43f0b}
+.nonvisual{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.options{margin:9px 0 -10px}.options button{font-size:.94rem}
+#confirm{background:#f7e8dc;padding:13px;margin-top:10px;border-radius:14px}#confirm button{margin:10px 8px 0 0}
+.report{background:var(--sage);border-radius:var(--r);overflow-wrap:anywhere}
+.report h2{font-size:clamp(1.75rem,2.9vw,2.75rem);line-height:1.12}
+#baseline,#invalid,.report .small{margin-top:13px}.report .actions{margin-top:20px}
+.comparison{margin-block:22px}
+.comparison>div{background:var(--paper);padding:19px 17px;border-radius:15px}
+.comparison h3{font-size:1.13rem}.comparison p{font-size:.97rem;line-height:1.42;margin-top:7px}.comparison strong{display:block;font-size:clamp(1.2rem,2vw,1.9rem);margin-top:15px;line-height:1.14;letter-spacing:-.045em}
+.comparison .delta{color:var(--green);font-weight:650}
+.method{border-top:1px solid var(--line);align-items:start}.method .link{margin-top:11px}
+@media(max-width:890px){.work,.method{grid-template-columns:1fr;gap:25px}.opening{gap:4%}.opening figure{padding:12px}.comparison>div{padding:20px}}
+@media(max-width:670px){.opening{grid-template-columns:1fr;gap:18px}figure{max-width:380px}.switcher{gap:6px}.switcher button{font-size:.87rem;padding:10px 11px}.work>*{padding:18px 15px}.comparison,.pair,.pack-label{gap:9px}.comparison>div{padding:14px 10px}.comparison p{font-size:.87rem}input,select{padding:10px 7px}}
+@media(max-width:360px){.comparison{grid-template-columns:1fr}}
+</style>

@@ -49,6 +49,16 @@ const {type}=Astro.props as {type:string};
   <path d="M50 55h7M74 55h7M98 55h7M50 69h7M74 69h7M50 83h7M74 83h7" stroke-width="4" stroke="#7fa88b"/>
   <g class="detail"><circle cx="123" cy="78" r="24" fill="#ffb887" stroke="#a53f13"/><path d="M123 64v15l11 7" stroke-width="3.5" stroke="#a53f13"/></g>
  </>}
+ {type==='case-packs' && <>
+  {[0,1].map(i=><g transform={i?'translate(92 19)':'translate(8 19)'}>
+    <path d="M1 19 36 2 71 19 36 36Z" fill={i?'#f7c7a2':'#fff8ef'}/>
+    <path d="M1 19V57L36 74V36Z" fill={i?'#eca376':'#d0e3cf'}/>
+    <path d="M36 36 71 19V57L36 74Z" fill={i?'#d88356':'#8eb298'}/>
+    <path d="M15 12 50 29V44L58 40V25L23 8Z" fill="#fffbeb"/>
+    <path d="M9 38 27 47V57L9 48Z" fill="#fff"/>
+  </g>)}
+  <path class="detail" d="M49 11H126L120 5M126 105H49L55 111"/>
+ </>}
  {type==='order-check' && <>
   <path d="M95 12h47v71H95Z" fill="#fffdf5"/><path d="M104 26h27M104 34h18M104 44h12"/>
   <path d="M33 44l42-18 41 18v42l-41 18-42-18Z" fill="#ccdcca"/>

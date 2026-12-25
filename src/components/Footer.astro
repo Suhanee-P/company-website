@@ -16,7 +16,7 @@ const t=label(lang);
     <div><Brand/><p>Software and IT, built in-house.<br/>Gujarat, India · Serving India and the EU</p></div>
     <div><h2>Software &amp; IT</h2>{technology.map(s=><a href={'/services/'+s.slug}>{s.short}</a>)}</div>
     <div><h2>India–EU trade</h2><a href="/trade">Aresyn Trade</a><a href="/services/eu-buyer-research">European buyer research</a><a href="/services/india-sourcing">Indian supplier research</a><a href="/services/export-document-readiness">Export document review</a><a href="/research">Research samples</a><a href="/tools">Business tools</a></div>
-    <div><h2>Contact</h2><a href={'mailto:'+site.email}>{site.email}</a><a href={chatLink('Hello Aresyn, I have a question about your services.')}>WhatsApp {site.phoneDisplay}</a><a href="/contact">Suggest a call</a><a href="/about">About Aresyn</a><a href="/guides">Guides</a></div>
+    <div><h2>Contact</h2><a href={'mailto:'+site.email}>{site.email}</a><a href={chatLink('Hello Aresyn, I have a question about your services.')}>WhatsApp {site.phoneDisplay}</a><a href="/contact#call-options">Suggest a call</a><a href="/about">About Aresyn</a><a href="/guides">Guides</a><a href="/resources">Examples and PDFs</a></div>
   </div>}
   <div class="bottom"><span>© {new Date().getFullYear()} Aresyn Technologies</span>{!t&&<><a href="/gu" hreflang="gu" lang="gu">ગુજરાતી</a><a href="/hi" hreflang="hi" lang="hi">हिन्दी</a></>}{t&&<a href="/" hreflang="en" lang="en">English</a>}<a href="/privacy">{t?t.privacy+' ('+t.en+')':'Privacy'}</a><a href={t?'#contact':'/contact'}>{t?.contact??'Get in touch'}</a></div>
 </div></footer>

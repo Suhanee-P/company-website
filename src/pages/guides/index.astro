@@ -5,15 +5,7 @@ import Arrow from '../../components/Arrow.astro';
 import ToolArt from '../../components/ToolArt.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
-const description:Record<string,string>={
- ai:'An order review flags a delivery date that differs from the email.',
- mobile:'A warehouse app saves three carton scans while the phone is offline.',
- integrations:'An order update branches into an ERP write or a skipped duplicate.',
- data:'A dispatch report shows deliveries after returns, with a subtotal for each country.',
- web:'A buyer chooses a size and fabric for a new cotton sample request.',
- cloud:'A failed import appears on a monitoring screen beside the latest software release.',
- orders:'A sample board shows parcels awaiting dispatch and customer approval.'
-};
+import {artAlt} from '../../lib/serviceArt';
 const sections=[
  {label:'Software and IT',items:guides.filter(g=>g.screen&&g.topic!=='orders')},
  {label:'India–EU trade',items:guides.filter(g=>!g.screen||g.topic==='orders')}
@@ -26,7 +18,7 @@ const art:Record<string,string>={'Trade fairs':'tracker','Buyer research':'marke
  <h2>{group.label}</h2>
  <div class="cards">{group.items.map(g=><a class="card" href={'/guides/'+g.slug} aria-labelledby={'guide-'+g.slug}>
   <div class="guide-top"><span class="tag">{g.category}</span>
-   {g.screen?<img data-illustration={g.screen} width="840" height="600" loading="lazy" src={'/screens/'+g.screen+'-1.svg'} alt={description[g.screen]}/>:<ToolArt type={art[g.category]}/>}
+   {g.screen?<img data-illustration={g.screen} width="640" height="340" loading="lazy" src={'/illustrations/'+g.screen+'.svg'} alt={artAlt(g.screen)}/>:<ToolArt type={art[g.category]}/>}
   </div>
   <h3 id={'guide-'+g.slug}>{g.title}</h3><p>{g.intro}</p><span class="link">Open guide and checklist <Arrow/></span>
  </a>)}</div></section>)}

@@ -9,6 +9,7 @@ const tools=[
  ['brief','Build a product brief','Turn your specifications and minimum order into a shareable brief. See what buyers may ask before you send a sample.'],
  ['sheet-size','Check sheet dimensions','Compare width and length before and after washing. Test whether a single panel fits the roll and save a sample record.'],
  ['tracker','Track samples','Keep a next action and date against each enquiry, from a first conversation to a sample or a decision. Export your records.'],
+ ['case-packs','Compare case packs','Change the number in each pack or carton. Check for shortages, extra units and the number of pallets needed to cover the order.'],
  ['order-check','Check purchase orders','Match item codes, dates and carton sizes, flag exceptions and export only after a human review.'],
  ['lot-trace','Trace a production lot','Follow one lot between facilities, compare handover quantities and export a list of missing records for a reviewer.']
 ];
@@ -31,7 +32,7 @@ const tools=[
   </div>
  </section>
  <section class="wrap path">
-  <img src="/screens/ai-1.svg" width="840" height="600" loading="lazy" alt="Fictional purchase order review with a delivery date flagged for clarification" />
+  <img src="/illustrations/ai.svg" width="640" height="340" loading="lazy" alt="An envelope and an order pass under a lens for a human check." />
   <div><div class="eyebrow">Order reader · AI automation</div><h2>One order, two delivery dates</h2>
    <p>The order says 6 March. The email asks for 4 March. Check where each value came from and prepare a reply. Try a single order line from your own text or PDF on this device.</p>
    <a class="btn" href="/tools/order-reader">Open order reader <Arrow/></a>
@@ -84,7 +85,7 @@ const tools=[
 .path{display:grid;grid-template-columns:minmax(0,1fr) 1.25fr;gap:clamp(25px,5vw,68px);margin-top:var(--space);align-items:center}
 .path.field{padding-bottom:clamp(24px,5vw,60px);border-bottom:1px solid var(--line)}
 .path img{width:100%;border-radius:var(--r);aspect-ratio:1.7;object-fit:cover}
-.path img[src^="/screens/"]{aspect-ratio:1.4;object-fit:contain}
+.path img[src^="/illustrations/"]{aspect-ratio:640/340;object-fit:contain}
 .path p{max-width:48ch;margin:16px 0}
 .path h2{font-size:clamp(1.9rem,3vw,2.9rem)}
 @media(max-width:760px){.path{grid-template-columns:1fr}.shelf{margin-bottom:13px}.shelf svg{max-width:115px}}

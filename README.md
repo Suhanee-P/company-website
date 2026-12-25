@@ -24,7 +24,7 @@ The sitemap serialiser in `scripts/discovery.mjs` lists the local images used in
 
 - `src/data/technology.ts` supplies the homepage keypad, software capability pages and contact topics. Keep the public site focused on capabilities and leave customer portfolios out of the build. Share previews use `public/aresyn-card.jpg` for technology and `public/trade-card.jpg` for trade.
 - `src/data/site.ts` defines the organisation and contact routes.
-- `src/data/serviceViews.ts` defines four capabilities and two illustrative screens per service. Static SVGs are built in `src/pages/screens/[view].svg.ts` using the drawing functions in `src/lib/screens`. All quantities, systems and records are fictional. The UI component `ServicePreview.astro` handles switching, zoom and keyboard use.
+- `src/data/serviceViews.ts` defines four capabilities for each service. `src/lib/serviceArt.ts` draws ten original diagrams for `/illustrations/`, guides, tools and social sharing. `ServiceDiagram.astro` provides three text steps. Keep the end position readable with motion disabled.
 - `src/data/markets.ts` contains UN Comtrade data from World Bank WITS. Each row links to its corresponding trade table. Use the same reporter, partner, period, unit and product definition when refreshing. Member reports and external EU totals have different coverage.
 - `src/data/profiles.ts` contains illustrative research. Confirm company claims and current availability at the linked sources before using an example commercially. Keep public evidence distinct from a conversation or order.
 - `src/data/guides.ts` and `src/data/services.ts` supply the website and machine-readable summaries. Update the review date when the content is checked. Refresh or archive dated event pages when events have passed.
@@ -62,9 +62,17 @@ At `/tools/order-reader`, labelled text supplies candidate fields for one order 
 
 The sample is fictional. Read its selectable PDF text through the file chooser as well as the pasted-text path before release. The Mozilla PDF.js library and worker are pinned in the lockfile and served as same-origin modules on demand. Check the response MIME types and the included Apache licence after an update. The site does not read scans. For support, use a fabricated test fixture.
 
+## Enquiry paths and measurement
+
+Shortcuts work with no JavaScript. `/talk/whatsapp/<topic>` accepts only fixed labels defined by `src/lib/firstContact.ts` and opens a reviewable message to the approved business number. The Worker ignores query values. A visitor’s edited text always goes straight to the chosen app. Verify the production-style links locally with `npm run worker:dev` after a build. Astro dev links directly to WhatsApp.
+
+The Worker logs the event `aresyn_navigation` only for a user-activated document navigation to a listed page or shortcut. In Cloudflare Workers Logs group the application messages by step and topic. The two steps are `page` and `open_whatsapp`. Default invocation logging is disabled. Cloudflare still processes standard operational metadata. No per-person profiles, marketing pixels or tracking cookies are used. A browser may omit headers, crawlers can imitate them and reloads count again. Email handoffs and direct draft links are deliberately unmeasured. Confirm actual conversations in the business inboxes.
+
+The resources page offers HTML equivalents and context for downloadable documents. Keep its example numbers and claims aligned with the PDFs. The case pack tool counts only equal units and offers local plain-text exports.
+
 ## Service link previews
 
-The static image route in `src/pages/previews/[slug].jpg.ts` generates one 1200 × 630 JPEG for each service at build time. It uses the same first screen as the page. Adjust the short summary in that file if a use case changes. Keep the fictional example label. Verify that the product screenshot and headline fit in the compressed JPEG, then confirm the Open Graph and Twitter image URLs on the canonical service page.
+The static route in `src/pages/previews/[slug].jpg.ts` generates one 1200 × 630 JPEG for each service from a short, accurate example and a static copy of its original diagram. Check both the art and the type at chat size. Verify the Open Graph and Twitter URLs and alternative descriptions.
 
 ## Sample journey and map
 

@@ -32,7 +32,7 @@ const first=technology[0];
     <label for="area">What do you want to work on?</label>
     <select id="area" autocomplete="off">{technology.map(s=><option value={s.topic} data-page={'/services/'+s.slug}>{s.short}</option>)}</select>
     <div class="example">
-      <a id="view-sample" href={'/services/'+first.slug} target="_blank" rel="noopener"><img id="product" width="840" height="600" alt={'Illustrative '+first.short+' screen'} src={'/screens/'+first.topic+'-1.svg'}/></a>
+      <a id="view-sample" href={'/services/'+first.slug} target="_blank" rel="noopener"><img id="product" width="640" height="340" alt={'View '+first.short+' service in a new tab'} src={'/illustrations/'+first.topic+'.svg'}/></a>
       <div>
        <div class="tag">Fictional example</div>
        <p id="case">{scenarios.ai.task}</p>
@@ -105,8 +105,8 @@ function show(){
  const sample=scenarios[topic];
  const href=area.selectedOptions[0].dataset.page!;
  const img=byId<HTMLImageElement>('product');
- img.src='/screens/'+topic+'-1.svg';
- img.alt='View '+title()+' sample screens in a new tab';
+ img.src='/illustrations/'+topic+'.svg';
+ img.alt='View '+title()+' service in a new tab';
  anchor('view-sample').href=anchor('details-link').href=href;
  anchor('details-link').firstChild!.textContent='Explore '+title()+' ';
  byId('case').textContent=sample.task;

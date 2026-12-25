@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
+import {whatsappRoute} from '../src/lib/firstContact.ts';
 import {fields,makeBrief} from '../src/data/brief.ts';
 import {imports,market,pct} from '../src/data/markets.ts';
 import {asCsv} from '../src/lib/files.ts';
@@ -67,7 +68,7 @@ test('canonical pages, static links, schema, robots, CSP-compatible scripts and 
    assert.doesNotMatch(html,/<script type="module">/);
    for(const [,link] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
      const path=new URL(link,site.url).pathname;
-     assert.ok(files.includes(resolve(path)),file+' → '+path);
+     assert.ok(files.includes(resolve(path))||whatsappRoute(path),file+' → '+path);
    }
  }
  for(const agent of ['OAI-SearchBot','ChatGPT-User','Googlebot','Bingbot','PerplexityBot','Claude-SearchBot'])assert.ok(read('robots.txt').includes('User-agent: '+agent+'\nAllow: /'));
