@@ -42,7 +42,7 @@ test('the tools and guide cards have illustrations and all sample decisions work
  for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);
-  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders','data','web','cloud','enquiries'].includes(d)));
+  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders','data','web','cloud','enquiries','sleeve'].includes(d)));
   if(slug==='tools') assert.deepEqual(illustrations.sort(),types.toSorted());
  }
  const research=page('research');

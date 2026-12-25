@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import QuickContact from '../components/QuickContact.astro';
 import Arrow from '../components/Arrow.astro';
+import ToolArt from '../components/ToolArt.astro';
 import SampleJourney from '../components/SampleJourney.astro';
 import ServiceList from '../components/ServiceList.astro';
 import Cta from '../components/Cta.astro';
@@ -9,26 +10,42 @@ import {faqPage,service} from '../lib/seo';
 import {services} from '../data/services';
 import {market,pct} from '../data/markets';
 const faqs=[
- {q:'Do you have confirmed orders for Indian mills?',a:'No. We identify companies that carry relevant products and look for published sourcing requests. We label each separately. Only the buyer can confirm an order or a sample request.'},
+ {q:'Do you have confirmed orders for manufacturers?',a:'No. We identify companies that carry relevant products and look for published sourcing requests. We label each separately. Only the buyer can confirm an order or a sample request.'},
  {q:'Can you find manufacturers in India for a European company?',a:'Yes. Start with the product, order range, delivery country and required tests. We compare supplier capabilities and highlight the questions that still need an answer.'},
  {q:'What should I send first?',a:'A short description of one product, its minimum order, lead time and target market is enough. Keep buyer lists, drawings and commercial documents private until we agree on the scope and how to share them.'},
  {q:'Can we start before tariff preferences apply?',a:'Yes. Product fit, supplier checks and sample preparation can start now. Your customs adviser should verify the applicable rules, dates and evidence for each shipment.'}
 ];
 const featured=services[0];
+const examples=[
+  ['sheet-size','Home textiles','Finland','Check design rights','/research/distribution-requests?product=finland'],
+  ['paper','Paper towels','Netherlands','Check who owns stock','/research/distribution-requests?product=netherlands'],
+  ['sleeve','Brass sleeves','Germany','Test factory capacity','/guides/brass-sleeves-capacity']
+];
 ---
-<Base title="European buyer research for Indian exporters | Aresyn Trade" description="Find European buyers for Indian home textiles. Aresyn checks product fit, buying channels and sample requirements, and researches Indian suppliers for EU importers." path="/trade" ogImage="/trade-card.jpg" schema={[faqPage(faqs),service({name:featured.short,description:featured.intro,path:'/services/'+featured.slug})]}>
+<Base title="EU buyer research and Indian supplier search | Aresyn Trade" description="Research buyers in the EU and compare suppliers in India. Check real examples for home textiles, paper towels and precision brass components." path="/trade" ogImage="/trade-card.jpg" schema={[faqPage(faqs),service({name:featured.short,description:featured.intro,path:'/services/'+featured.slug})]}>
   <section class="wrap hero">
     <div>
       <div class="eyebrow">Aresyn Trade · India–EU services</div>
-      <h1>Find European<br/>buyers for<br/><em>your textiles.</em></h1>
-      <p class="lead">We help Indian manufacturers decide which importers to approach, what to ask and when to send a sample.</p>
+      <h1>Find EU buyers or source <em>from India.</em></h1>
+      <p class="lead">We help Indian manufacturers decide which buyers to approach. For European importers, we compare Indian suppliers against one specification.</p>
       <QuickContact topic="trade" caption="Start with one product and the country you have in mind."/>
-      <div class="actions" style="margin-top:8px"><a class="link" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="#sample-journey">Follow a sample <span aria-hidden="true">↓</span></a></div>
+      <div class="actions" style="margin-top:8px"><a class="link" href="/tools/brief">Build a brief <Arrow/></a><a class="link" href="#examples">See examples <span aria-hidden="true">↓</span></a></div>
     </div>
     <a class="hero-image" href="#sample-journey" aria-label="Follow a cotton sheet through a sample decision">
       <img srcset="/linen-samples-560.webp 560w, /linen-samples-900.webp 900w, /linen-samples.webp 1254w" sizes="(max-width: 760px) 90vw, (max-width: 1400px) 44vw, 610px" src="/linen-samples.webp" alt="Folded ivory, rust, natural and indigo textile samples with a blank tag" width="1254" height="1254" fetchpriority="high" />
       <span class="caption"><span>Cotton bed linen</span><span>Gujarat &nbsp; → &nbsp; Europe</span><span class="go" aria-hidden="true">↓</span></span>
     </a>
+  </section>
+  <section class="wrap examples rule" id="examples" aria-labelledby="examples-title">
+    <div class="eyebrow">Public requests · Independent reviews</div>
+    <h2 id="examples-title">What should you check first?</h2>
+    <div class="example-links">
+      {examples.map(([art,product,country,action,href])=><a href={href}>
+        <ToolArt type={art}/>
+        <div><span class="tag">{country}</span><h3>{product}</h3><span class="go-example">{action}<Arrow/></span></div>
+      </a>)}
+    </div>
+    <p class="small">These examples show how to assess a request. Check the original listing for current availability. Only the buyer can confirm an order.</p>
   </section>
   <SampleJourney/>
   <section class="pale"><div class="wrap section split">
@@ -54,6 +71,17 @@ const featured=services[0];
   <Cta/>
 </Base>
 <style>
+.examples{padding-block:clamp(32px,4vw,58px);scroll-margin-top:16px}
+.examples h2{font-size:clamp(2rem,3.6vw,3.25rem);margin:14px 0 24px}
+.example-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.example-links a{display:grid;grid-template-columns:minmax(60px,30%) 1fr;align-items:center;gap:12px;background:var(--white);border:1px solid var(--line);padding:18px 16px;border-radius:18px;text-decoration:none}
+.example-links a:hover,.example-links a:focus-visible{border-color:var(--green)}
+.example-links h3{font-size:clamp(1.17rem,1.72vw,1.55rem);margin-top:4px}
+.go-example{display:inline-flex;gap:6px;align-items:center;color:var(--green);font-size:.9rem;line-height:1.34;font-weight:620;margin-top:9px}
+.go-example :global(svg){width:15px;flex:none}
+.examples .small{margin-top:16px}
+@media(min-width:741px) and (max-width:1050px){.example-links a{grid-template-columns:1fr;align-content:start}.example-links :global([data-illustration]){width:102px}}
+@media(max-width:740px){.example-links{grid-template-columns:1fr;gap:10px}.example-links a{grid-template-columns:minmax(54px,24%) 1fr;gap:15px;padding:15px 12px}.go-example{margin-top:5px}}
 .hero-image .caption .go{display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ink);font-size:1.28rem;width:42px;height:42px;line-height:1;flex:none}
 .hero-image .caption span:nth-child(2){margin-left:auto}
 @media(prefers-reduced-motion:no-preference){.go{transition:transform .2s}.hero-image:hover .go{transform:translateY(4px)}}

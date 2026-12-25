@@ -216,6 +216,22 @@ export const guides:Guide[]=[
  ]
 },
  {
+ slug:'brass-sleeves-capacity',category:'Manufacturing',topic:'buyers',
+ title:'Can your line supply 10 million brass sleeves a year?',
+ meta:'Brass clamping sleeves for Germany | Capacity check | Aresyn',
+ intro:'An Indian factory can turn enough parts and still miss a delivery. Try the numbers for a German enquiry and see which step limits production.',
+ sections:[
+ ['Read the request before planning a run','An Indo-German Chamber of Commerce listing describes precision brass clamping sleeves for electrical connections. The German company is looking for an Indian manufacturer. Ten million pieces a year is an indicative quantity. It gives the factory a starting point for a capacity check.','We reviewed the listing on 26 December 2026. Confirm the current status with the chamber. Aresyn has no role in selecting suppliers or placing orders.'],
+ ['Check the material and process together','The request specifies CuZn42 with lead at or below 0.1%. Ask which material record confirms the grade and the lead content of the actual lot. A catalogue that says “lead-free brass” leaves that question open.','Confirm turning and internal threading, then identify who handles nickel electroplating. The listing allows a qualified plating partner. Ask both teams what volume they can reserve for this part.'],
+ ['Find the step that sets the pace','Imagine machining can release 950,000 acceptable pieces a month and plating can handle 800,000. Even if the final inspection team can check 920,000, only 9.6 million can pass through in twelve months. The gap is 400,000 pieces.','The calculator uses the lowest monthly limit multiplied by the number of shipping months. Dividing the target by the number of months and rounding up gives the busiest month under an even split. If deliveries vary, check each release separately.'],
+ ['Prepare a public company profile','The chamber lists ISO 9001 as a minimum. Check the entity, factory site, certificate scope and validity. Describe relevant electrical components, output and export experience with examples the factory is allowed to disclose.','The form we reviewed asked for a publicly viewable company presentation or portfolio up to 10 MB. Use a separate file approved for publication. Check the link while signed out. Leave customer drawings and internal production records out.'],
+ ['Keep the application with the manufacturer','Check the current notice for precision brass clamping sleeves under Inquiries from Germany. Use the supplier form linked there if it is still accepting expressions of interest. The chamber considers submissions through that form only. It does not promise an introduction or an order.']
+ ],
+ checklist:['Grade and lead ceiling checked against a material record','Turning, internal threads and nickel plating covered','Net monthly capacity confirmed at every stage','Site and scope checked on the current ISO 9001 certificate','Public portfolio reviewed and link tested while signed out','Current chamber notice and submission route confirmed'],
+ sources:[['Indo-German Chamber of Commerce · Inquiries from Germany','https://indien.ahk.de/en/career-business-opportunities/business-opportunities/inquiries-from-germany']],
+ next:['Review a different buyer request','/research/distribution-requests']
+ },
+ {
  slug:'heimtextil-frankfurt-follow-up',category:'Trade fairs',topic:'buyers',
  title:'A sample follow-up plan for Heimtextil Frankfurt 2027',
  meta:'Heimtextil 2027 follow-up checklist for Indian mills | Aresyn',

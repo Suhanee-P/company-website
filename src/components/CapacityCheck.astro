@@ -1,0 +1,88 @@
+---
+import {assessCapacity, samplePlan, stages} from '../lib/capacity';
+const plan=assessCapacity(samplePlan)!;
+---
+<section class="bench" id="capacity-check" aria-labelledby="cap-title">
+  <div class="eyebrow">Production planning · Fictional figures</div>
+  <h3 id="cap-title">Can all three stages keep up?</h3>
+  <p id="cap-help">Use accepted pieces available for this part after other orders and losses. The same monthly limits apply throughout the example.</p>
+  <div class="period">
+    {['Annual quantity','Shipping months'].map((name,i)=><label>{name}<input value={samplePlan[i]} inputmode="numeric" autocomplete="off" readonly aria-describedby="cap-help cap-error"/></label>)}
+  </div>
+  <div class="goal"><i aria-hidden="true"></i><span>{plan.planned}</span></div>
+  <div class="steps-cap">
+    {stages.map((name,i)=><label>
+      <span>{name}</span>
+      <input value={samplePlan[i+2]} inputmode="numeric" autocomplete="off" readonly aria-label={name+' pieces available each month'} aria-describedby="cap-help cap-error"/>
+      <span class="track" aria-hidden="true"><span style={'width:'+plan.bars[i]+'%'}></span><i style={'left:'+plan.marker+'%'}></i></span>
+    </label>)}
+  </div>
+  <p id="cap-error" role="alert" hidden>Enter whole pieces up to 999,999,999. The target must be positive and shipping months must be between 1 and 12. A stage can have zero available.</p>
+  <div class="cap-output" role="status" aria-atomic="true" data-short={plan.delta<0?'yes':'no'}>
+    <strong>{plan.label}</strong><span>{plan.detail}</span>
+  </div>
+  <div class="adjust" hidden>
+    <button type="button" class="btn sm green" id="more-plating">Try 880,000 plated per month</button>
+    <button type="button" class="link" id="reset-capacity">Reset figures</button>
+  </div>
+  <p class="hint">This check runs in your browser. Figures stay on this page. Confirm actual release dates, batch sizes and time between stages before promising delivery.</p>
+  <noscript><p>Enable JavaScript to change the example.</p></noscript>
+</section>
+<script>
+import {assessCapacity,pieceCount,samplePlan} from '../lib/capacity';
+const panel=document.getElementById('capacity-check')!;
+const fields=Array.from(panel.querySelectorAll('input'));
+const goal=panel.querySelector<HTMLElement>('.goal')!;
+const tracks=Array.from(panel.querySelectorAll<HTMLElement>('.track'));
+const output=panel.querySelector<HTMLElement>('.cap-output')!;
+const invalid=panel.querySelector<HTMLElement>('#cap-error')!;
+function refresh(){
+ const plan=assessCapacity(fields.map(f=>f.value));
+ fields.forEach((f,i)=>{
+   const n=pieceCount(f.value);
+   const bad=n===null||(!i&&!n)||(i===1&&(n<1||n>12));
+   if(bad)f.setAttribute('aria-invalid','true');
+   else f.removeAttribute('aria-invalid');
+ });
+ invalid.hidden=Boolean(plan);
+ output.hidden=goal.hidden=!plan;
+ tracks.forEach(t=>t.hidden=!plan);
+ if(!plan)return;
+ goal.querySelector('span')!.textContent=plan.planned;
+ tracks.forEach((t,i)=>{
+   t.querySelector('span')!.style.width=plan.bars[i]+'%';
+   t.querySelector('i')!.style.left=plan.marker+'%';
+ });
+ output.dataset.short=plan.delta<0?'yes':'no';
+ output.querySelector('strong')!.textContent=plan.label;
+ output.querySelector('span')!.textContent=plan.detail;
+}
+fields.forEach(f=>{f.readOnly=false;f.addEventListener('input',refresh)});
+panel.querySelector<HTMLElement>('.adjust')!.hidden=false;
+panel.querySelector('#more-plating')!.addEventListener('click',()=>{fields[3].value='880,000';refresh()});
+panel.querySelector('#reset-capacity')!.addEventListener('click',()=>{fields.forEach((f,i)=>f.value=samplePlan[i]);refresh()});
+refresh();
+</script>
+<style>
+.bench{margin-block:1.6rem 0;border:1px solid var(--line);border-radius:20px;background:#fffefa;padding:clamp(17px,2.35vw,32px);font-size:1rem;line-height:1.5;font-variant-numeric:tabular-nums;scroll-margin-top:20px}
+.bench h3{font-size:clamp(1.6rem,2.2vw,2rem);line-height:1.12;margin:.7rem 0}
+.bench .eyebrow{font-size:.72rem;line-height:1.55}
+.bench p{margin:0;font-size:.94rem}.period{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;margin-block:18px;align-items:end}
+.bench input{font-size:1rem;font-weight:560;padding:10px 11px;min-height:44px;line-height:1.3}
+.bench input[aria-invalid]{border:2px solid var(--orange)}.bench input:read-only{background:var(--paper)}
+.goal{display:flex;align-items:center;gap:11px;font-weight:560;font-size:.86rem;color:var(--muted);border-block:1px solid var(--line);padding-block:12px}
+.bench i{display:inline-block;flex:none;width:3px;height:18px;background:var(--orange);border-radius:1px}
+.steps-cap{margin-block:12px}
+.steps-cap label{display:grid;grid-template-columns:minmax(100px,1fr) minmax(66px,1.6fr) minmax(108px,130px);gap:8px 12px;align-items:center;padding:5px 0}
+.steps-cap input{margin:0;grid-column:3;text-align:right}.track{grid-column:2;grid-row:1;position:relative;height:10px;background:#e4e9e1;border-radius:4px}
+.track span{display:block;height:100%;background:var(--green);border-radius:4px}
+.track i{position:absolute;transform:translateX(-50%);top:-4px}
+.cap-output{padding:15px 18px;border-radius:12px;background:var(--sage);font-size:.92rem}
+.cap-output[data-short=yes]{background:#fff0e4}.cap-output[data-short=yes] strong{color:#953707}
+.cap-output strong{display:block;font-size:1.18rem;line-height:1.28;letter-spacing:-.025em;margin-bottom:6px;color:var(--green)}
+#cap-error{color:#953707;font-weight:560;margin-block:10px}.adjust{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-block:16px 0}
+.adjust .btn,.adjust .link{font-size:.9rem;line-height:1.3;min-height:42px;white-space:normal}
+.bench .hint{color:var(--muted);font-size:.84rem;margin-top:15px}
+@media(max-width:990px) and (min-width:801px),(max-width:535px){.steps-cap label{grid-template-columns:1fr minmax(92px,1.05fr);gap:8px;padding-block:10px}.steps-cap input{grid-column:2}.track{grid-column:1/-1;grid-row:2}.steps-cap label>span:first-child{font-size:.86rem}.period{gap:8px;grid-template-columns:1fr .82fr}.period label{font-size:.86rem}.bench input{padding-inline:8px}.bench .eyebrow{letter-spacing:.06em}.adjust .btn{padding-inline:10px}}
+@media print{.adjust{display:none}.bench{break-inside:avoid}}
+</style>

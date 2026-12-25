@@ -131,6 +131,13 @@ const changes: [string, string[]][] = [
     '/tools/tracker',
     '/research',
   ]],
+  ['2026-12-26T00:14:45+05:30', [
+    '/guides/brass-sleeves-capacity',
+    '/guides',
+    '/trade',
+    '/services/eu-buyer-research',
+    '/services/india-sourcing',
+  ]],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {

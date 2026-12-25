@@ -6,6 +6,7 @@ import FieldScore from '../../components/FieldScore.astro';
 import ImportReview from '../../components/ImportReview.astro';
 import PortalViews from '../../components/PortalViews.astro';
 import RestoreDrill from '../../components/RestoreDrill.astro';
+import CapacityCheck from '../../components/CapacityCheck.astro';
 import EnquiryCheck from '../../components/EnquiryCheck.astro';
 import FieldChecklist from '../../components/FieldChecklist.astro';
 import Cta from '../../components/Cta.astro';
@@ -16,6 +17,7 @@ export function getStaticPaths(){return guides.map(g=>({params:{slug:g.slug},pro
 const {g}=Astro.props;
 const path='/guides/'+g.slug;
 const tech=Boolean(g.screen);
+const factory=g.slug==='brass-sleeves-capacity';
 const publishedTime=new Date(revisions[path].published);
 const updatedTime=new Date(revisions[path].updated);
 const updateLabel=updatedTime.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
@@ -32,10 +34,11 @@ const prompts: Record<string, {heading:string;body:string}>={
 };
 ---
 <Base title={g.meta} tradePage={!tech} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={updatedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,dateModified:updatedTime,path,...(tech?{image:abs('/aresyn-card.jpg'),type:'TechArticle' as const}:{})}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
- <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p>{g.slug==='website-enquiries-to-crm'&&<a class="link" href="#route-test">Try the five deliveries <span aria-hidden="true">↓</span></a>}</Intro>
+ <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p>{g.slug==='website-enquiries-to-crm'&&<a class="link" href="#route-test">Try the five deliveries <span aria-hidden="true">↓</span></a>}{factory&&<div class="actions jump"><a class="link" href="#capacity-check">Try the capacity check <span aria-hidden="true">↓</span></a><a class="link" href={g.sources[0][1]}>Read the chamber notice <Arrow diagonal/></a></div>}</Intro>
  <div class="wrap split rule section">
    <FieldChecklist brand={tech?'Aresyn Technologies':'Aresyn Trade'} items={g.checklist} heading={g.title} path={path} next={g.next}/>
-   <article class="prose">{g.sections.map(([title,...paras],i)=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}{g.slug==='website-enquiries-to-crm'&&i===0&&<EnquiryCheck/>}{g.slug==='test-ai-document-extraction'&&i===1&&<FieldScore/>}{g.topic==='data'&&i===1&&<ImportReview/>}{g.topic==='web'&&i===1&&<PortalViews/>}{g.topic==='cloud'&&i===1&&<RestoreDrill/>}</>)}{g.slug==='finland-textiles-distribution'&&<a class="link" href="/research/distribution-requests?product=finland">Check whether your range fits <Arrow/></a>}{g.topic==='documents'&&<div class="actions"><a class="link" href="/tools/lot-trace">Find the missing record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Download the exercise (PDF) ↓</a></div>}{g.topic==='orders'&&g.slug==='when-to-automate-order-entry'&&<a class="link" href="/tools/order-check">Check a sample order <Arrow/></a>}{g.topic==='ai'&&<a class="link" href="/services/ai-solutions">See a document review <Arrow/></a>}
+   <article class="prose">{g.sections.map(([title,...paras],i)=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}{factory&&i===2&&<CapacityCheck/>}{g.slug==='website-enquiries-to-crm'&&i===0&&<EnquiryCheck/>}{g.slug==='test-ai-document-extraction'&&i===1&&<FieldScore/>}{g.topic==='data'&&i===1&&<ImportReview/>}{g.topic==='web'&&i===1&&<PortalViews/>}{g.topic==='cloud'&&i===1&&<RestoreDrill/>}</>)}{g.slug==='finland-textiles-distribution'&&<a class="link" href="/research/distribution-requests?product=finland">Check whether your range fits <Arrow/></a>}{g.topic==='documents'&&<div class="actions"><a class="link" href="/tools/lot-trace">Find the missing record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Download the exercise (PDF) ↓</a></div>}{g.topic==='orders'&&g.slug==='when-to-automate-order-entry'&&<a class="link" href="/tools/order-check">Check a sample order <Arrow/></a>}{factory&&<div class="actions"><a class="link" href="/services/eu-buyer-research">Research European buyers <Arrow/></a><a class="link" href="/services/erp-api-integration#replay">Test a repeated order change <Arrow/></a></div>}
+    {g.topic==='ai'&&<a class="link" href="/services/ai-solutions">See a document review <Arrow/></a>}
     {g.topic==='ai'&&<a class="link" href="/tools/order-reader">Compare a PDF order and email <Arrow/></a>}
     {g.topic==='data'&&<div class="actions"><a class="link" href="/services/data-analytics">Trace figures to their source <Arrow/></a><a class="link" href="/services/erp-api-integration#replay">Try a duplicate update <Arrow/></a></div>}
     {g.topic==='integrations'&&<div class="actions"><a class="link" href="/services/erp-api-integration">Connect your systems <Arrow/></a><a class="link" href="/services/custom-web-applications">Build a customer portal <Arrow/></a></div>}
@@ -45,6 +48,6 @@ const prompts: Record<string, {heading:string;body:string}>={
     {g.slug==='how-to-write-a-software-project-brief'&&<a class="link" href="/services/mobile-app-development">Plan an offline mobile app <Arrow/></a>}
     <h2>Sources and further reading</h2><ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul><a href="/guides" class="link">All field guides <Arrow/></a></article>
  </div>
- <Cta topic={g.topic} {...prompts[g.topic]}/>
+ {factory?<Cta topic="buyers" heading="Checking an enquiry for your factory?" body="Tell us the part, its destination and the question you need answered. Leave drawings and commercial details out of the first message."/>:<Cta topic={g.topic} {...prompts[g.topic]}/>}
 </Base>
-<style>.split{grid-template-columns:minmax(316px,.7fr) 1.35fr;align-items:start;padding-bottom:0}.intro .small{margin-top:15px}.prose{max-width:720px;min-width:0}@media(max-width:800px){.split{grid-template-columns:1fr}.prose{font-size:1.04rem}}</style>
+<style>.actions.jump{margin-top:12px;gap:0 21px}.split{grid-template-columns:minmax(316px,.7fr) 1.35fr;align-items:start;padding-bottom:0}.intro .small{margin-top:15px}.prose{max-width:720px;min-width:0}@media(max-width:800px){.split{grid-template-columns:1fr}.prose{font-size:1.04rem}}</style>

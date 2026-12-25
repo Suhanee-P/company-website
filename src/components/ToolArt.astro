@@ -2,6 +2,21 @@
 const {type}=Astro.props as {type:string};
 ---
 <svg data-illustration={type} width="180" height="116" viewBox="0 0 180 116" fill="none" stroke="#224f40" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ {type==='sleeve' && <>
+   <g opacity=".55" stroke-width="1.6">
+     <path d="M14 84v15m114-15v15M14 94h114M151 22h16m-16 59h16m-5-59v59"/>
+     <path d="m20 91-6 3 6 3m102-6 6 3-6 3m37-69 3-6 3 6m-6 47 3 6 3-6"/>
+   </g>
+   <g class="detail">
+    <path d="M34 22h94v59H34C7 81 7 22 34 22Z" fill="#e3aa52"/>
+    <path d="M22 31h97l-6 11H17m0 20h95l5 11H21" fill="#f6d48f" stroke="none"/>
+    <path d="M19 69h97" stroke="#b77424" stroke-width="5"/>
+    <path d="M42 22c-25 0-25 59 0 59M49 22c-25 0-25 59 0 59M113 22c-25 0-25 59 0 59" stroke-width="1.8"/>
+    <ellipse cx="127" cy="51.5" rx="20.5" ry="29.5" fill="#ffe6ab"/>
+    <ellipse cx="127" cy="51.5" rx="12.5" ry="20.5" fill="#574326"/>
+    <path d="M121 35q16 15 0 33m5-35q18 18 0 37m6-36q15 17 0 35" stroke="#efbe66" stroke-width="1.65"/>
+   </g>
+ </>}
  {type==='enquiries' && <>
    <path d="M69 55h17q7 0 7-7V32q0-6 7-6h16M93 39v43q0 7 7 7h16"/>
    <path d="m109 20 7 6-7 6m0 51 7 6-7 6"/>
