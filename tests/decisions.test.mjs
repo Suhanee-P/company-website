@@ -74,7 +74,7 @@ test('sitemap dates match the editorial record, with each service illustration o
    const {published,updated}=revisions[pathname];
    assert.equal(last,updated);
    assert.ok(published<=updated&&Date.parse(updated)<=Date.now());
-   if(pathname.startsWith('/guides/')){
+   if(pathname.startsWith('/guides/')||pathname==='/research'){
     assert.ok(html.includes('property="article:published_time" content="'+published+'"'));
     assert.ok(html.includes('property="article:modified_time" content="'+updated+'"'));
     assert.ok(html.includes('datetime="'+updated+'"'));

@@ -45,12 +45,12 @@ const extra=[
  breadcrumb([{name:'Home',href:'/'},{name:'Resources',href:path}]),
  ...parts.map(p=>({'@type':'CreativeWork',name:p.name,description:p.answer,url:abs(path+'#'+p.id),author:{'@id':ORG_ID},encoding:{'@type':'MediaObject',encodingFormat:'application/pdf',contentUrl:abs('/'+p.file)}}))
 ]}>
- <header class="intro wrap">
+ <section class="intro wrap">
   <div class="eyebrow">Aresyn resources</div>
-  <h1>One decision at a time</h1>
-  <p class="lead">Read our software profile and three worked examples. Try a check in your browser or keep the one-page PDF for your team.</p>
+  <h1>Software and trade examples</h1>
+  <p class="lead">See how to handle a repeated order, assess a European buyer or trace a cotton lot. Try each check in your browser or keep a one-page PDF.</p>
   <nav aria-label="Choose a brief">{parts.map(p=><a href={'#'+p.id}>{p.label} ↓</a>)}</nav>
- </header>
+ </section>
  {parts.map(p=><section class="wrap entry" id={p.id}>
   <div><div class="eyebrow">{p.group}</div><h2>{p.name}</h2>
    <img width="640" height="340" loading="lazy" src={'/illustrations/'+p.topic+'.svg'} alt={artAlt(p.topic)}/>

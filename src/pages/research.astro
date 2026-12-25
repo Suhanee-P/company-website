@@ -6,14 +6,17 @@ import Arrow from '../components/Arrow.astro';
 import {profiles,een,cbi,advisor} from '../data/profiles';
 import {market,pct} from '../data/markets';
 import {article} from '../lib/seo';
-import {site} from '../data/site';
+import {revisions} from '../data/revisions';
+const publishedTime=new Date(revisions['/research'].published);
+const modifiedTime=new Date(revisions['/research'].updated);
 const groups=[['all','All'],['ask','Ask first'],['fit','Check fit'],['hold','Defer']];
 const scale=Math.ceil(Math.max(...['DNK','NLD'].map(iso=>market(iso).share))/5)*5;
 const title='Cotton bed linen buyers in Europe | A sample shortlist';
 const description='Five Dutch and Danish accounts screened for an Indian cotton bedding mill. See product evidence, unanswered questions, sample decisions and a Finnish sourcing request.';
 ---
-<Base title={title} description={description} path="/research" ogType="article" schema={[article({title,description,path:'/research',datePublished:new Date(site.updated)})]}>
+<Base title={title} description={description} path="/research" ogType="article" publishedTime={publishedTime} modifiedTime={modifiedTime} schema={[article({title,description,path:'/research',datePublished:publishedTime,dateModified:modifiedTime})]}>
  <Intro label="Sample research · 24 December 2026" title="Who should receive a cotton bedding sample?" intro="An Indian mill makes white woven cotton sheets and pillowcases. We’d check a Dutch hospitality wholesaler first and ask a Danish agency about gaps in its range before sending anything.">
+   <p class="small indent">By <a href="/about">Aresyn Technologies</a> · Updated <time datetime={modifiedTime.toISOString()}>{modifiedTime.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'})}</time></p>
    <div class="actions"><a class="btn" href="/cotton-bedding-brief.pdf" download>Download one-page brief ↓</a><a class="link" href="/tools/brief">Build your own brief <Arrow/></a></div>
  </Intro>
  <section class="wrap split rule section">
@@ -29,7 +32,7 @@ const description='Five Dutch and Danish accounts screened for an Indian cotton 
  </section>
  <section class="wrap">
    <div class="eyebrow">Account review</div><h2>Five companies, five decisions</h2>
-   <p class="lead indent">This is an illustrative screen using public company pages. None of these companies has confirmed interest in this mill or endorsed Aresyn.</p>
+   <p class="lead indent">We compared the mill’s offer with product ranges on each company’s website. None of these companies has confirmed interest in this mill or endorsed Aresyn.</p>
    <div id="choices" hidden>
     <div class="choices" role="group" aria-label="Filter by next action">{groups.map(([key,name])=>
       <button type="button" data-group={key} aria-controls="shortlist" aria-pressed={key==='all'?'true':'false'}>{name} <span>{key==='all'?profiles.length:profiles.filter(d=>d.group===key).length}</span></button>

@@ -15,14 +15,14 @@ const app={
 const first=technology[0];
 ---
 <Base path={path} title="Software project brief builder | Aresyn Technologies" description="Write a short software project brief. Describe a task, the tools you use and how you will test the result. Try six examples and save a text copy in your browser." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Software brief',href:path}])]}>
- <header class="wrap intro-brief">
+ <section class="wrap intro-brief">
   <div>
    <div class="eyebrow">Software and IT · Planning tool</div>
    <h1>Write a <em>software brief</em></h1>
    <p class="lead">Describe one task, the tools your team uses and a result you could test. Save a copy for yourself or discuss it with an engineer.</p>
   </div>
   <p class="small">Your draft stays in this tab until you save or share it. Leave out names, passwords and private records. <a href="/privacy">Privacy details</a></p>
- </header>
+ </section>
  <noscript><section class="wrap fallback tool"><h2>Use these five prompts</h2>
   <ol>{parts.map(([,q])=><li>{q}</li>)}</ol>
   <p>Enable JavaScript for the live preview and export, or send your own summary to <a href={'mailto:'+site.email}>{site.email}</a>.</p>
@@ -79,6 +79,13 @@ const first=technology[0];
     </section>
     <a class="link" href={'/services/'+first.slug} id="details-link">Explore {first.short} <Arrow/></a>
    </div>
+ </section>
+ <section class="wrap brief-check">
+  <h2>How specific should a test be?</h2>
+  <p>“Sync the order” is hard to verify. Here’s a test for a shop and a warehouse, using fictional quantities.</p>
+  <blockquote>{scenarios.integrations.result}</blockquote>
+  <p>{scenarios.integrations.exception} That gives the engineer a test for the usual case and a reason to pause.</p>
+  <a class="link" href="/services/erp-api-integration#replay">Try a repeated update <Arrow/></a>
  </section>
  <aside class="wrap path-link"><a class="link" href="/guides/how-to-write-a-software-project-brief">How to write a brief <Arrow/></a><a class="link" href="/tools">All tools <Arrow/></a><a class="link" href="/contact">Start with a short question <Arrow diagonal/></a></aside>
 </Base>
@@ -226,9 +233,13 @@ dd.empty{color:#626f69;font-style:italic;font-size:.95rem}
 .share details{margin-top:12px}summary{font-size:1rem}.share pre{margin:12px 0;font-size:.94rem;white-space:pre-wrap}
 #long a,.share p,.fallback p{overflow-wrap:anywhere}
 #details-link{margin-top:20px}#field-task{scroll-margin-top:75px}
-.path-link{margin-top:44px;display:flex;flex-wrap:wrap;gap:9px 30px}.fallback ol{margin-block:18px}
+.brief-check{padding-top:30px;border-top:1px solid var(--line);margin-top:44px}
+.brief-check h2{font-size:clamp(1.6rem,2.35vw,2.15rem)}
+.brief-check p,.brief-check blockquote{max-width:65ch;margin:12px 0;font-size:1.03rem;line-height:1.58}
+.brief-check blockquote{border-inline-start:3px solid var(--green);padding-inline-start:16px;font-weight:540}
+.path-link{margin-top:32px;display:flex;flex-wrap:wrap;gap:9px 30px}.fallback ol{margin-block:18px}
 @media(min-width:901px) and (min-height:790px){.result{position:sticky;top:14px}}
 @media(max-width:900px){.intro-brief,.brief{grid-template-columns:1fr;gap:20px}.intro-brief{padding:34px 0 24px}.intro-brief .lead{margin-top:14px;font-size:1.06rem}.intro-brief .small{max-width:56ch}.brief{gap:32px}}
 @media(max-width:495px){.example{grid-template-columns:minmax(92px,35%) 1fr;gap:11px;padding:12px}.example img{width:100%;margin:auto}.example p{font-size:.89rem}.example .tag{font-size:.68rem}.example .link{font-size:.86rem}.example .link{min-height:43px}.inputs h2{font-size:1.58rem}}
-@media print{.inputs,.intro-brief,.share,.path-link,#details-link,.status{display:none}.brief{display:block;border:0}.result{position:static}#preview{box-shadow:none}}
+@media print{.brief-check,.inputs,.intro-brief,.share,.path-link,#details-link,.status{display:none}.brief{display:block;border:0}.result{position:static}#preview{box-shadow:none}}
 </style>

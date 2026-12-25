@@ -9,11 +9,11 @@ const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(pat
  browserRequirements:'Requires JavaScript',provider:{'@id':ORG_ID},featureList:['Compare two CSV or tab-separated lists','Hold duplicate and unmatched records','Approve individual corrections','Download approved rows or a separate review log']};
 ---
 <Base path={path} title="Match two CSV files and review duplicates | Aresyn" description="Match supplier items with stock receipts or compare a media cue sheet with a catalogue. Hold duplicates, check conflicts and download reviewed rows locally." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Match records',href:path}])]}>
-<header class="wrap mt-intro">
+<section class="wrap mt-intro">
  <div class="eyebrow">Data and reporting · CSV record matcher</div>
  <h1>Which rows belong together?</h1>
- <p class="lead">Compare two lists. Check the differences and save only the matches you approve. Your data stays in this tab.</p>
-</header>
+ <p class="lead">Compare two CSV files for stock receipts or media cue sheets. Check duplicate references and export the matches you approve. Your data stays in this tab.</p>
+</section>
 <section id="matcher" class="wrap mt-app" aria-label="Match and review records" hidden>
  <div class="mt-controls between">
   <div class="mt-tabs" role="group" aria-label="Record type">

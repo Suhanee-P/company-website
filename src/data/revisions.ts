@@ -121,6 +121,16 @@ const changes: [string, string[]][] = [
     '/services/erp-api-integration',
     '/services/custom-web-applications',
   ]],
+  ['2026-12-25T23:36:04+05:30', [
+    '/services',
+    '/resources',
+    '/tools/field-notes',
+    '/tools/match-records',
+    '/tools/order-reader',
+    '/tools/software-brief',
+    '/tools/tracker',
+    '/research',
+  ]],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {

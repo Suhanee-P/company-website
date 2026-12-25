@@ -17,7 +17,8 @@ let body=source.slice(start,end)
  .replace('data-word="badge"','data-word="offlineTag"')
  .replaceAll('src="/field-note.webp"','src="data:image/webp;base64,'+image+'"');
 if(!body.includes('id="fn-dialog"')||!body.includes('id="fn-help"')||!body.includes('data-offline'))throw Error('Incomplete editor');
-body+='</div></div>';
+// The interactive workspace closes before the static usage notes.
+body+='</div>';
 const css=read('src/styles/global.css')+'\n'+read('src/styles/field-notes.css')+`
  .edition{display:flex;gap:8px 20px;justify-content:space-between;flex-wrap:wrap;align-items:center;padding:19px 0;border-bottom:1px solid var(--line)}
  .edition strong{letter-spacing:-.035em;font-size:1.15rem}.edition span{letter-spacing:.08em;color:var(--green);font-weight:650;font-size:.8rem}

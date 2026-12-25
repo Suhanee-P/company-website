@@ -2,7 +2,7 @@
 export const words={
   badge:['Software tools · Prototype','Softwaretools · Prototyp'],
   title:['Field notes','Übergabenotizen'],
-  intro:['Find the right moment in a recording. Review the wording and choose what to pass to the next shift.','Finden Sie die passende Stelle in einer Aufnahme. Prüfen Sie den Wortlaut und wählen Sie aus, was die nächste Schicht erfahren soll.'],
+  intro:['Review shift notes in English or German. Start with text or load SRT or WebVTT captions. Play your own recording alongside them to check what the next shift needs to know.','Prüfen Sie Schichtnotizen auf Deutsch oder Englisch. Geben Sie Text ein oder laden Sie Untertitel im SRT- oder WebVTT-Format. Spielen Sie dazu Ihre eigene Aufnahme ab und wählen Sie aus, was die nächste Schicht wissen muss.'],
   offlineLabel:['Review without internet','Ohne Internetverbindung prüfen'],
   offlineButton:['Download offline copy (ZIP)','Offlineversion herunterladen (ZIP)'],
   offlineDetails:['Unzip the folder, then open Field-notes.html in a desktop browser. It starts with the example. Your own files and edits stay separate.','Entpacken Sie die ZIP-Datei und öffnen Sie Field-notes.html im Desktopbrowser. Die Datei startet mit dem Beispiel. Eigene Dateien und Änderungen bleiben separat.'],

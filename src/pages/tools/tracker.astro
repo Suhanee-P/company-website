@@ -64,6 +64,13 @@ import {phases,stages,limits} from '../../lib/tracker';
   </div>
   <p id="try-real" hidden><button id="leave" class="btn green">Open my own log</button></p>
 </div>
+<section class="wrap follow">
+  <div><div class="eyebrow">Fictional example · FS-01</div><h2>What happens after a buyer asks for a sample?</h2></div>
+  <div><p>A hotel linen distributor wants a flat sheet. The export team needs to know which wash cycle determines its finished size. Mark the stage as “Specification requested” and choose a day for someone to ask the buyer.</p>
+   <p>When the answer arrives, update the action and owner. Use a short account reference and keep a local backup. This tracker sends no reminders.</p>
+   <a class="link" href="/guides/heimtextil-frankfurt-follow-up">Plan a trade fair follow-up <span aria-hidden="true">→</span></a>
+  </div>
+</section>
 <Cta topic="orders" heading="Need a shared tracker?" body="Tell us how you manage sample requests, handoffs and approvals across your team."/>
 </Base>
 <script>
@@ -71,6 +78,11 @@ import {startBoard} from '../../lib/board';
 startBoard();
 </script>
 <style>
+.follow{display:grid;grid-template-columns:1fr 1.25fr;gap:22px 7%;margin-top:52px;padding-top:35px;border-top:1px solid var(--line)}
+.follow h2{font-size:clamp(1.65rem,2.6vw,2.25rem);margin-top:15px}
+.follow p{font-size:1.04rem;line-height:1.59;margin:0 0 12px}
+@media(max-width:740px){.follow{grid-template-columns:1fr}}
+@media print{.follow{display:none}}
 .board-head h2{font-size:clamp(1.65rem,2.7vw,2.65rem)}
 .buttons{display:flex;align-items:center;flex-wrap:wrap;gap:13px 22px}
 #entry,#copy-log,#try-real{margin-top:32px}

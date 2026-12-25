@@ -10,14 +10,14 @@ import {artAlt} from '../../lib/serviceArt';
 const groups=[technology,services];
 ---
 <Base title="Software development and IT services | Aresyn Technologies" description="AI automation, ERP and API integration, web and mobile apps, business reporting and cloud support. Built in-house in Gujarat for companies in India and the EU." path="/services" pageType="CollectionPage" schema={[...technology,...services].map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
- <header class="wrap collection">
+ <section class="wrap collection">
   <div>
    <div class="eyebrow">Built in-house · India and the EU</div>
    <h1>Software and IT services</h1>
    <p class="lead">Our engineers in Gujarat build apps, connect systems and automate the work your team repeats every day.</p>
   </div>
   <QuickContact topic="software" caption="What would you like your software to do?"/>
- </header>
+ </section>
  <nav class="wrap shelf" aria-label="Other ways to explore">
   <a class="link" href="#trade-services">Looking for trade services? <span aria-hidden="true">↓</span></a>
   <a class="link" href="/tools/software-brief">Plan a project <Arrow/></a>

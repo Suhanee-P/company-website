@@ -16,14 +16,14 @@ const initial=scenario('en');
 ---
 <Base path={path} title="Field notes for shift handovers | Aresyn Technologies" description="Find, review and export shift notes in English or German. Pair text, SRT or WebVTT captions with a recording on your device. Try a fictional packing desk handover." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Field notes',href:path}])]}>
  <div class="wrap fn" id="field-notes" lang="en">
-  <header class="fn-header">
+  <section class="fn-header">
    <div><div class="eyebrow" data-word="badge">{words.badge[0]}</div><h1 data-word="title">{words.title[0]}</h1>
    <p class="lead" data-word="intro">{words.intro[0]}</p></div>
    <div role="group" class="fn-switch fn-langs" aria-label="Language" hidden>
     <button aria-pressed="true" data-lang="en" lang="en" type="button">English</button>
     <button aria-pressed="false" data-lang="de" lang="de" type="button">Deutsch</button>
    </div>
-  </header>
+  </section>
   <noscript><figure><img width="500" height="333" src="/field-note.webp" alt={words.examplePhoto[0]}/><figcaption>{words.exampleType[0]}</figcaption></figure>
    <ol>{initial.map(row=><li>{exact(row.start)} · {row.body}</li>)}</ol>
    <p>JavaScript is needed to filter, review or save notes.</p>
@@ -136,6 +136,7 @@ const initial=scenario('en');
     <div class="fn-controls"><button class="btn sm green" id="fn-save" data-word="update" type="button">{words.update[0]}</button>
      <button class="link" id="fn-cancel" type="button" data-word="cancel">{words.cancel[0]}</button></div>
    </dialog>
+  </div>
    <details class="fn-about"><summary data-word="how">{words.how[0]}</summary>
     <p data-word="captionsInfo">{words.captionsInfo[0]}</p><p data-word="explain">{words.explain[0]}</p><p data-word="privacy">{words.privacy[0]}</p><p data-word="safe">{words.safe[0]}</p>
    </details>
@@ -145,7 +146,6 @@ const initial=scenario('en');
    </aside>
    <nav class="fn-bottom"><a class="link" href="/contact?topic=ai"><span data-word="contact">{words.contact[0]}</span> <Arrow diagonal/></a>
     <a class="link" href="/tools/software-brief?topic=ai"><span data-word="related">{words.related[0]}</span> <Arrow/></a></nav>
-  </div>
  </div>
 </Base>
 <script>

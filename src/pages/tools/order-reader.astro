@@ -14,11 +14,11 @@ const initial=compareDocs(examples.date);
 const sources=['order','email'] as const;
 ---
 <Base path={path} title="Compare a PDF purchase order with an email | Aresyn" description="Check a delivery date, item code, quantity and order number against the buyer’s email. Try fictional examples or compare text on your device." schema={[tool,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:tool.name,href:path}])]}>
-  <header class="wrap ord-intro">
+  <section class="wrap ord-intro">
     <div class="eyebrow">AI automation · Order reader</div>
     <h1>Did the buyer change the order?</h1>
-    <p class="lead">Compare a single order line with a buyer’s email. Select a field to see the evidence, then draft a question for the buyer.</p>
-  </header>
+    <p class="lead">Compare a PDF purchase order line with the buyer’s email. Check the order number, item, quantity and date before you draft a reply.</p>
+  </section>
 
   <div class="wrap" id="ord-app">
     <div class="ord-picker" hidden id="ord-picker">
