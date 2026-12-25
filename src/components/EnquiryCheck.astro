@@ -1,0 +1,86 @@
+---
+import {arrivals,evaluateEnquiries,summaryLine} from '../lib/enquiries';
+const base=evaluateEnquiries({byReference:false,fallback:false});
+---
+<section id="route-test" tabindex="-1" aria-labelledby="route-title">
+ <div class="eyebrow">Try it · Fictional form</div>
+ <h3 id="route-title">Five deliveries, three enquiries</h3>
+ <p>One delivery repeats an earlier submission and one is a test. Change the rules to give all three questions from two contacts an owner.</p>
+ <div class="switches" hidden>
+  <label><input type="checkbox" id="route-ref" autocomplete="off"/>
+   <span><strong>Use the submission reference</strong>Keep a new question from the same person.</span></label>
+  <label><input type="checkbox" id="route-owner" autocomplete="off"/>
+   <span><strong>Give general questions to the intake team</strong>Assign a fallback owner when no specialist matches.</span></label>
+ </div>
+ <noscript><p>With both rules on, F-32 reaches the integration team and F-33 reaches the intake team. F-31 still creates only one task.</p></noscript>
+ <div class="score" role="status" aria-atomic="true">
+  <strong id="route-summary">{summaryLine(base)}</strong>
+  <div class="segments" aria-hidden="true">{[1,2,3].map(i=><span class:list={{matched:i<=base.assigned}}></span>)}</div>
+  <p id="route-reason">The second question from contact A was lost. Contact B has no owner.</p>
+ </div>
+ <ol role="list" class="traces" aria-label="Form deliveries and their outcomes">
+  {arrivals.map((a,i)=><li>
+   <div><b>{a.reference}</b><span>{a.test?'Test':'Contact '+a.person}</span></div>
+   <div>{a.request}<span>{['First question','Same delivery again','New question','Quality check','No category'][i]}</span></div>
+   <strong data-result={base.results[i].status}>{base.results[i].label}</strong>
+  </li>)}
+ </ol>
+ <p class="caveat">This example runs in your browser. It does not connect to a form, CRM or mailbox. An assignment alone cannot confirm a reply.</p>
+ <div class="exports" hidden>
+  <button class="link" id="route-save" type="button">Save test results (.txt) ↓</button>
+  <button class="link" id="route-reset" type="button">Reset example</button>
+ </div>
+</section>
+<script>
+ import {evaluateEnquiries,summaryLine,decisionNote} from '../lib/enquiries';
+ import {download} from '../lib/files';
+ const root=document.querySelector<HTMLElement>('#route-test')!;
+ const byId=<T extends HTMLElement=HTMLElement>(id:string)=>root.querySelector<T>('#route-'+id)!;
+ const ref=byId<HTMLInputElement>('ref'),owner=byId<HTMLInputElement>('owner');
+ const settings=()=>({byReference:ref.checked,fallback:owner.checked});
+ function show(){
+  const report=evaluateEnquiries(settings());
+  byId('summary').textContent=summaryLine(report);
+  byId('reason').textContent=[
+   report.missing?'The second question from contact A was lost.':'F-32 has a separate task for the integration team.',
+   report.waiting?'Contact B has no owner.':'The intake team has F-33.'
+  ].join(' ');
+  root.querySelectorAll<HTMLElement>('[data-result]').forEach((el,i)=>{
+    const result=report.results[i];el.textContent=result.label;el.dataset.result=result.status;
+  });
+  root.querySelectorAll('.segments span').forEach((el,i)=>el.classList.toggle('matched',i<report.assigned));
+  byId<HTMLButtonElement>('reset').disabled=!ref.checked&&!owner.checked;
+ }
+ ref.onchange=owner.onchange=show;
+ byId('reset').onclick=()=>{ref.checked=false;owner.checked=false;show();ref.focus()};
+ byId('save').onclick=()=>download('aresyn-enquiry-check.txt',decisionNote(settings()));
+ root.querySelectorAll<HTMLElement>('.switches,.exports').forEach(el=>el.hidden=false);show();
+</script>
+<style>
+#route-test{margin:25px 0 40px;padding:clamp(17px,2.2vw,30px);color:var(--ink);border-radius:18px;border:1px solid var(--line);background:white;font-size:1rem;line-height:1.5;scroll-margin-top:90px}
+.eyebrow{margin-bottom:12px}h3{font-size:clamp(1.5rem,2vw,1.8rem);line-height:1.15}p{font-size:1rem;line-height:1.5;margin-top:12px}
+.switches{display:grid;gap:13px;padding:20px 0 0}
+.switches label{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:.91rem;font-weight:440;cursor:pointer;min-height:45px}
+.switches strong{display:block;color:var(--ink);font-size:1rem;font-weight:620}
+.switches input[type=checkbox]{width:21px;height:21px;flex:none;margin:2px 0 0;accent-color:var(--green)}
+.score{background:var(--sage);border-radius:14px;margin-top:21px;padding:16px}
+.score strong{display:block;font-size:1.24rem;letter-spacing:-.03em}
+.segments{display:flex;gap:6px;margin-top:10px}
+.segments span{flex:1;background:#fff;border:1px solid #adbeb1;height:10px;border-radius:20px}
+.segments .matched{background:var(--green);border-color:var(--green)}
+@media(prefers-reduced-motion:no-preference){.segments span{transition:background-color .22s}}
+.score p,.caveat{font-size:.92rem;margin-top:10px}
+#route-test .traces{list-style:none;margin:14px 0 0;padding:0}
+#route-test .traces li{display:grid;grid-template-columns:.78fr 1.25fr 1.21fr;align-items:center;gap:12px;border-bottom:1px solid var(--line);margin:0;padding:12px 0;font-size:.94rem}
+.traces span{display:block;font-size:.81rem;color:var(--muted)}
+.traces b{font-variant-numeric:tabular-nums}.traces strong{font-weight:600;color:var(--muted);font-size:.89rem;justify-self:end;text-align:right}
+.traces [data-result=assigned]{color:var(--green)}
+.traces [data-result=lost],.traces [data-result=pending]{color:var(--orange)}
+.exports{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:5px}
+.exports .link{font-size:.93rem}.exports button:disabled{opacity:.55;cursor:default}
+@media(max-width:560px),(min-width:801px) and (max-width:965px){
+ #route-test .traces li{grid-template-columns:.63fr 1.37fr;gap:5px 10px}
+ .traces strong{grid-column:2;text-align:left;justify-self:start}
+}
+@media print{.exports,.switches{display:none}}
+</style>

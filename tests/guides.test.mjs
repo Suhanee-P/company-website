@@ -25,10 +25,13 @@ test('guides expose their complete checklist, reset, save and dedicated project 
   const slug=file.slice(0,-5);
   const html=page('guides/'+slug);
   assert.ok(html.includes('data-source="https://aresyntechnologies.com/guides/'+slug+'"'));
-  const count=html.match(/type="checkbox"/g)?.length||0;
+  const list=html.match(/<aside[^>]*id="field-list"[^>]*>([\s\S]*?)<\/aside>/)?.[1]||'';
+  const count=list.match(/type="checkbox"/g)?.length||0;
+  const brand=html.includes('"@type":"TechArticle"')?'Aresyn Technologies':'Aresyn Trade';
+  assert.ok(html.includes('data-brand="'+brand+'"'),slug);
   assert.ok(count>=3&&html.includes('>0/'+count+'</text>'));
   for(const id of ['save-field','reset-field','field-state']) assert.ok(html.includes('id="'+id+'"'));
-  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents|ai|data|web|cloud)"/);
+  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents|ai|data|web|cloud|integrations)"/);
  }
  assert.ok(page('guides/when-to-automate-order-entry').includes('Where do orders get stuck?'));
  for(const slug of ['guides/india-supplier-rfq','services/india-sourcing'])
@@ -39,7 +42,7 @@ test('the tools and guide cards have illustrations and all sample decisions work
  for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);
-  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders','data','web','cloud'].includes(d)));
+  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders','data','web','cloud','enquiries'].includes(d)));
   if(slug==='tools') assert.deepEqual(illustrations.sort(),types.toSorted());
  }
  const research=page('research');

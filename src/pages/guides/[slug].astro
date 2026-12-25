@@ -6,6 +6,7 @@ import FieldScore from '../../components/FieldScore.astro';
 import ImportReview from '../../components/ImportReview.astro';
 import PortalViews from '../../components/PortalViews.astro';
 import RestoreDrill from '../../components/RestoreDrill.astro';
+import EnquiryCheck from '../../components/EnquiryCheck.astro';
 import FieldChecklist from '../../components/FieldChecklist.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
@@ -19,6 +20,7 @@ const publishedTime=new Date(revisions[path].published);
 const updatedTime=new Date(revisions[path].updated);
 const updateLabel=updatedTime.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
 const prompts: Record<string, {heading:string;body:string}>={
+ integrations:{heading:'Where does a question go missing?',body:'Name your form, the CRM and who should answer. An invented example is enough. Keep customer records and sign-in details private.'},
  data:{heading:'Which items are hard to match?',body:'Describe the two systems and the identifiers on each side. Leave out real supplier files and stock records.'},
  web:{heading:'What do customers ask most often?',body:'Give us one recurring question, who answers it today and which system holds the answer.'},
  cloud:{heading:'Which task needs to work first?',body:'Tell us what the team needs to do after an interruption. Leave access details and private system records out of the first message.'},
@@ -30,16 +32,17 @@ const prompts: Record<string, {heading:string;body:string}>={
 };
 ---
 <Base title={g.meta} tradePage={!tech} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={updatedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,dateModified:updatedTime,path,...(tech?{image:abs('/aresyn-card.jpg'),type:'TechArticle' as const}:{})}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
- <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p></Intro>
+ <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p>{g.slug==='website-enquiries-to-crm'&&<a class="link" href="#route-test">Try the five deliveries <span aria-hidden="true">↓</span></a>}</Intro>
  <div class="wrap split rule section">
-   <FieldChecklist items={g.checklist} heading={g.title} path={path} next={g.next}/>
-   <article class="prose">{g.sections.map(([title,...paras],i)=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}{g.slug==='test-ai-document-extraction'&&i===1&&<FieldScore/>}{g.topic==='data'&&i===1&&<ImportReview/>}{g.topic==='web'&&i===1&&<PortalViews/>}{g.topic==='cloud'&&i===1&&<RestoreDrill/>}</>)}{g.slug==='finland-textiles-distribution'&&<a class="link" href="/research/distribution-requests?product=finland">Check whether your range fits <Arrow/></a>}{g.topic==='documents'&&<div class="actions"><a class="link" href="/tools/lot-trace">Find the missing record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Download the exercise (PDF) ↓</a></div>}{g.topic==='orders'&&g.slug==='when-to-automate-order-entry'&&<a class="link" href="/tools/order-check">Check a sample order <Arrow/></a>}{g.topic==='ai'&&<a class="link" href="/services/ai-solutions">See a document review <Arrow/></a>}
+   <FieldChecklist brand={tech?'Aresyn Technologies':'Aresyn Trade'} items={g.checklist} heading={g.title} path={path} next={g.next}/>
+   <article class="prose">{g.sections.map(([title,...paras],i)=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}{g.slug==='website-enquiries-to-crm'&&i===0&&<EnquiryCheck/>}{g.slug==='test-ai-document-extraction'&&i===1&&<FieldScore/>}{g.topic==='data'&&i===1&&<ImportReview/>}{g.topic==='web'&&i===1&&<PortalViews/>}{g.topic==='cloud'&&i===1&&<RestoreDrill/>}</>)}{g.slug==='finland-textiles-distribution'&&<a class="link" href="/research/distribution-requests?product=finland">Check whether your range fits <Arrow/></a>}{g.topic==='documents'&&<div class="actions"><a class="link" href="/tools/lot-trace">Find the missing record <Arrow/></a><a class="link" href="/cotton-lot-handover.pdf">Download the exercise (PDF) ↓</a></div>}{g.topic==='orders'&&g.slug==='when-to-automate-order-entry'&&<a class="link" href="/tools/order-check">Check a sample order <Arrow/></a>}{g.topic==='ai'&&<a class="link" href="/services/ai-solutions">See a document review <Arrow/></a>}
     {g.topic==='ai'&&<a class="link" href="/tools/order-reader">Compare a PDF order and email <Arrow/></a>}
     {g.topic==='data'&&<div class="actions"><a class="link" href="/services/data-analytics">Trace figures to their source <Arrow/></a><a class="link" href="/services/erp-api-integration#replay">Try a duplicate update <Arrow/></a></div>}
-    {g.topic==='web'&&<a class="link" href="/services/custom-web-applications">See a sample request on both screens <Arrow/></a>}
-    {g.topic==='cloud'&&<a class="link" href="/services/cloud-it-support">See a release and rollback <Arrow/></a>}
+    {g.topic==='integrations'&&<div class="actions"><a class="link" href="/services/erp-api-integration">Connect your systems <Arrow/></a><a class="link" href="/services/custom-web-applications">Build a customer portal <Arrow/></a></div>}
+    {g.topic==='web'&&<a class="link" href="/services/custom-web-applications">Explore customer portals <Arrow/></a>}
+    {g.topic==='cloud'&&<a class="link" href="/services/cloud-it-support">Explore cloud support and recovery <Arrow/></a>}
     {g.slug==='custom-software-vs-saas'&&<a class="link" href="/services/erp-api-integration">See the repeated update <Arrow/></a>}
-    {g.slug==='how-to-write-a-software-project-brief'&&<a class="link" href="/services/mobile-app-development">See the offline receipt <Arrow/></a>}
+    {g.slug==='how-to-write-a-software-project-brief'&&<a class="link" href="/services/mobile-app-development">Plan an offline mobile app <Arrow/></a>}
     <h2>Sources and further reading</h2><ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul><a href="/guides" class="link">All field guides <Arrow/></a></article>
  </div>
  <Cta topic={g.topic} {...prompts[g.topic]}/>

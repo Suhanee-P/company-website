@@ -4,6 +4,21 @@ import {wits} from './markets';
 export type Guide={slug:string;category:string;title:string;meta:string;intro:string;sections:string[][];checklist:string[];sources:string[][];next:string[];topic:string;screen?:string};
 export const guides:Guide[]=[
  {
+ slug:'website-enquiries-to-crm',category:'CRM integration',topic:'integrations',screen:'integrations',
+ title:'How to test website enquiries in your CRM',
+ meta:'Website form to CRM integration test | Aresyn',
+ intro:'One person asks two questions. One submission arrives twice. Try five sample form deliveries and see which enquiries reach your team.',
+ sections:[
+ ['Follow one question from the form to the team','Start in a test environment with fictional details. Give each submission a reference and record which form sent it. Find the matching activity in the customer relationship management system (CRM). Check who can see it, who owns the next action and whether any notification arrived.','Now send the same submission again with the same reference. Then send a different question from the same contact with a new reference. The person should have one contact history and two open requests. Try changing the two rules below.'],
+ ['Tell a repeat delivery from a new request','A customer can ask about a portal in the morning and an integration in the afternoon. If the system drops everything after the first matching email address, the second question disappears. Keep the submission history separate from the contact details.','Use the reference your source actually provides. For example, Google Ads lead forms provide a lead_id to identify repeats and can send a test marked is_test. A website form you control may need its own reference. Keep that reference stable when retrying the same submission. If a reference is missing or the question changes under the same reference, ask someone to check.'],
+ ['Look for the missing record before changing the form','In Zoho CRM a webform submission that matches a unique field can move into Approve Leads. Look in Duplicate Leads and Invalid Entries before asking the customer to submit again. If the record exists but the email alert is missing, check the notification settings separately.','Try a subject that matches no routing rule. Give those questions to a named person or a monitored queue. Ask who checks it when the usual owner is away or the enquiry arrives after hours.'],
+ ['Check the first reply','Open the assigned task as the person who will answer it. Use a test inbox you control to verify a reply from start to finish. Record the first human response separately from the automatic receipt. Keep sales follow-up about the original request separate from any marketing preferences.']
+ ],
+ checklist:['Every submission has a source and reference','A repeated delivery creates one task','Two questions from one contact both survive','Tests and conflicts stay out of the sales queue','A person receives an uncategorised question and can reply'],
+ sources:[['Google Ads · Handling lead form submissions','https://developers.google.com/google-ads/webhook/docs/implementation'],['Google Ads · Send a test lead','https://developers.google.com/google-ads/webhook/docs/testing'],['Zoho CRM · Troubleshoot webforms','https://help.zoho.com/portal/en/kb/crm/troubleshooting/articles/troubleshooting-webforms'],['HubSpot · Form submission notifications','https://knowledge.hubspot.com/forms/set-up-your-form-submission-notifications']],
+ next:['Describe your form and CRM','/tools/software-brief?topic=integrations']
+ },
+ {
  slug:'test-ai-document-extraction',category:'AI automation',topic:'ai',screen:'ai',
  title:'How to test AI document extraction',
  meta:'Test AI document extraction on real tasks | Aresyn',

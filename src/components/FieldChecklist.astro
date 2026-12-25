@@ -1,9 +1,9 @@
 ---
 import Arrow from './Arrow.astro';
 import {site} from '../data/site';
-const {items,heading,path,next}=Astro.props as {items:string[],heading:string,path:string,next:string[]};
+const {brand,items,heading,path,next}=Astro.props as {brand:'Aresyn Technologies'|'Aresyn Trade',items:string[],heading:string,path:string,next:string[]};
 ---
-<aside class="panel sage field-check" id="field-list" data-source={site.url+path} data-title={heading}>
+<aside class="panel sage field-check" id="field-list" data-brand={brand} data-source={site.url+path} data-title={heading}>
   <div class="top">
     <div><div class="eyebrow">Use this guide</div><h2>Working checklist</h2></div>
     <div class="progress" hidden><svg viewBox="0 0 80 80" width="74" height="74" aria-hidden="true">
@@ -36,7 +36,7 @@ items.forEach(c=>c.addEventListener('change',show));
 reset.addEventListener('click',()=>{items.forEach(c=>c.checked=false);show();items[0].focus()});
 root.querySelector('#save-field')!.addEventListener('click',()=>{
  const list=items.map(c=>(c.checked?'[x] ':'[ ] ')+c.parentElement!.textContent!.trim());
- const body=['Aresyn Trade',root.dataset.title,root.dataset.source,'',...list,'','For discussion. Confirm outstanding items with the responsible person.'].join('\n');
+ const body=[root.dataset.brand,root.dataset.title,root.dataset.source,'',...list,'','For discussion. Confirm outstanding items with the responsible person.'].join('\n');
  download('aresyn-'+location.pathname.split('/').filter(Boolean).pop()+'.txt',body);
 });
 root.querySelector('.progress')!.removeAttribute('hidden');

@@ -112,6 +112,15 @@ const changes: [string, string[]][] = [
     '/privacy',
     '/contact',
   ]],
+  ['2026-12-25T23:28:07+05:30', [
+    '/guides/website-enquiries-to-crm',
+    '/guides',
+    '/guides/customer-portal-requirements',
+    '/guides/how-to-write-a-software-project-brief',
+    '/guides/test-a-backup-restore',
+    '/services/erp-api-integration',
+    '/services/custom-web-applications',
+  ]],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {

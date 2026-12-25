@@ -2,6 +2,18 @@
 const {type}=Astro.props as {type:string};
 ---
 <svg data-illustration={type} width="180" height="116" viewBox="0 0 180 116" fill="none" stroke="#224f40" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ {type==='enquiries' && <>
+   <path d="M69 55h17q7 0 7-7V32q0-6 7-6h16M93 39v43q0 7 7 7h16"/>
+   <path d="m109 20 7 6-7 6m0 51 7 6-7 6"/>
+   <g class="detail">
+     <rect x="10" y="35" width="60" height="43" rx="7" fill="#f7ae84" stroke="#9d441a"/>
+     <path d="m12 39 24 19q4 3 8 0l24-19M13 75l19-19m35 19L48 56" stroke="#9d441a"/>
+   </g>
+   {[7,70].map(y=><g transform={'translate(123 '+y+')'}>
+    <rect width="46" height="38" rx="8" fill={y===7?'#cde2cb':'#fffdf4'}/>
+    <circle cx="14" cy="13" r="4.5"/><path d="M6 28q1-8 8-8t8 8M28 14h10m-10 7h7"/>
+   </g>)}
+ </>}
  {type==='paper' && <>
   <path d="M22 51 74 25 149 49 93 79Z" fill="#fffaf0"/>
   <path d="M22 51v23l71 25V79Z" fill="#cddfcb"/>
