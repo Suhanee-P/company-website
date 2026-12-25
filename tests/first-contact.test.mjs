@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {site} from '../src/data/site.ts';
+import {technology} from '../src/data/technology.ts';
+import {services} from '../src/data/services.ts';
 import {artKeys} from '../src/lib/serviceArt.ts';
 import {firstContact,whatsappRoute} from '../src/lib/firstContact.ts';
 import worker from '../worker/index.js';
@@ -49,6 +51,21 @@ test('counts use only fixed labels and distinguish page opens from WhatsApp hand
   {event:'aresyn_navigation',step:'open_whatsapp',topic:'buyers'},
   {event:'aresyn_navigation',step:'page',topic:'integrations'}
  ]);
+});
+test('one selectable email address and copy option appear in the page content before the footer',()=>{
+ for(const path of ['index','contact','services','trade','resources','tools/case-packs',...[...technology,...services].map(s=>'services/'+s.slug)]){
+  const page=read(path).split('<footer')[0];
+  for(const id of ['address','copy-email','email-result']){
+   assert.equal(page.split('id="'+id+'"').length,2,path+' · '+id);
+  }
+  const start=page.indexOf('data-quick');
+  const address=page.indexOf('id="address"');
+  assert.ok(start>0&&address>start,path);
+  assert.equal(page.slice(address).split('>')[1].split('<')[0],site.email,path);
+  assert.match(page,/<button[^>]*id="copy-email"[^>]*aria-label="Copy email address"[^>]*hidden/,path);
+  assert.match(page,/role="status" id="email-result"/,path);
+  if(path==='contact')assert.ok(page.indexOf('id="copy-email"')<page.indexOf('id="composer"'));
+ }
 });
 test('contact choices precede an optional draft and work on home, services, trade and contact',()=>{
  for(const [name,topic] of [['index','home'],['services','software'],['trade','trade'],['contact','other'],['tools/case-packs','packs']]){

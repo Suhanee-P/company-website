@@ -1,4 +1,5 @@
 ---
+import EmailAddress from '../components/EmailAddress.astro';
 import QuickContact from '../components/QuickContact.astro';
 import HomeLanguages from '../components/HomeLanguages.astro';
 import DraftChannels from '../components/DraftChannels.astro';
@@ -14,10 +15,10 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 <section class="wrap split section">
   <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to Hardik Prajapati</h1>
     <p class="lead">Send one question about software or India–EU trade. You can write in English, Hindi or Gujarati.</p>
-    <QuickContact topic="other" caption="Open a chat or email, then review and send in your app."/>
+    <QuickContact topic="other" showAddress={false} caption="Open a chat or email, then review and send in your app."/>
     <HomeLanguages contact/>
     <div class="stack indent contact-list">
-      <div><div class="tag">Email</div><a id="address" href={'mailto:'+site.email}>{site.email}</a> <button class="link" type="button" id="copy-email" hidden>Copy email</button><span class="small" role="status" id="email-result"></span></div>
+      <div><div class="tag">Email</div><EmailAddress/></div>
       <div><div class="tag">WhatsApp</div><a href={site.whatsapp}>{site.phoneDisplay}</a></div>
       <div><div class="tag">Based in</div><p>Gujarat, India · IST (UTC+5:30)</p></div>
     </div>
@@ -48,15 +49,6 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 import {firstContact} from '../lib/firstContact';
 import {mountDraftLinks} from '../lib/draftLinks';
 import {assess,briefs,requestText} from '../data/requests';
-const copyAddress=document.querySelector<HTMLButtonElement>('#copy-email')!;
-copyAddress.hidden=false;
-copyAddress.addEventListener('click',async()=>{
- const hint=document.querySelector<HTMLElement>('#email-result')!;
- try{
-   await navigator.clipboard.writeText(document.getElementById('address')!.textContent!.trim());
-   hint.textContent='Copied';
- }catch{hint.textContent='Select the email address above and copy it.'}
-});
 const topic=document.querySelector<HTMLSelectElement>('#topic')!;
 const val=(id:string)=>document.querySelector<HTMLInputElement>('#'+id)!.value.trim();
 const selected=new URLSearchParams(location.search).get('topic');
@@ -104,7 +96,7 @@ document.querySelector('#copy')!.addEventListener('click',async()=>{try{await na
 <style>
 .split{grid-template-columns:1fr 1.25fr;gap:7%}
 h1{font-size:clamp(2.5rem,5vw,4.6rem)}
-#copy-email{font-size:.9rem;min-height:36px;margin-right:7px}.call-link{margin:16px 18px 0 0}.contact-list{font-size:1.1rem}.contact-list .tag{margin-bottom:4px}
+.call-link{margin:16px 18px 0 0}.contact-list{font-size:1.1rem}.contact-list .tag{margin-bottom:4px}
 .contact-list p{margin-top:0}.contact-list a,.small a{overflow-wrap:anywhere}
 .tool>p{margin-top:10px}.tool h2{font-size:clamp(1.8rem,2.75vw,2.5rem)}details .formgrid{margin-top:12px}pre{margin-top:14px}
 @media(max-width:860px){.split{grid-template-columns:1fr;gap:40px}.contact-list{font-size:1rem;display:flex;flex-wrap:wrap;gap:18px}.contact-list>*{margin:0}}
