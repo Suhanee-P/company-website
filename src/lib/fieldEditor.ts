@@ -285,7 +285,7 @@ export function startFieldNotes(){
  });
  // Optional keyboard review only. Never start playback on file selection or while typing.
  window.addEventListener('keydown',event=>{
-   if(sample||clipLimit===undefined||!input('enable').checked||edit.open||
+   if(sample||clipLimit===undefined||!input('enable').checked||edit.open||document.querySelector('dialog[open]')||
       event.repeat||event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||
       (event.target instanceof Element&&event.target.closest('input:not([type="checkbox"]),textarea,select,[contenteditable],video')))return;
    const key=event.key.toLowerCase();

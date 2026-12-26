@@ -74,6 +74,16 @@ The resources page offers HTML equivalents and context for downloadable document
 
 [Browser Run signals](https://developers.cloudflare.com/browser-run/reference/automatic-request-headers/) and known search agents can appear to be normal navigation. Where present, the application uses the headers only to skip a log entry. Results still reach the requester. Count a received enquiry only in the business inbox. A successful search job, click or app opening cannot confirm it.
 
+## Search on the site
+
+The magnifying glass opens an accessible dialog. The browser ranks a bundled list of public destinations from `src/lib/siteSearch.ts`. There is no search API call, history log, query in a URL or lead record. Close clears the field. Keep the guide, service, tool and home language entries aligned with the public sitemap. Validate every fragment and check the keyboard path through both navigation and search. Check small screens in English, Gujarati and Hindi.
+
+Cloudflare’s [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) is separate. It indexes public content for compatible clients. Do not send visitor queries, files or contact drafts to that endpoint. A search request is not evidence of a message or commercial interest.
+
+## Corrugated board planner
+
+At `/tools/trim-planner`, the planner groups up to three exact orders with one board grade, one flute direction, one fixed width and a common cut length. Check the counts for every pattern before changing the solver. A 100-repeat block with 740 + 505 + 505 mm across a 1,800 mm reel leaves 5 m² unused at a one-metre cut length. Fractional order blocks are refused. The objective is fewest blocks, then fewest mixed blocks. The tool does not optimise for setup time, run feasibility on a particular machine or money. Keep comparison inputs out of public URLs, analytics and contact links. Tests use an independent partition enumeration to check small cases.
+
 ## Inventory guide
 
 The [stock comparison](https://aresyntechnologies.com/guides/inventory-stock-sync#stock-check) uses one unit, location and snapshot time. Inputs stay in the browser. Committed stock and other holds must be disjoint. Receiving the fictional delivery releases all incoming pieces immediately. Backorders and split releases need different rules. Use the 120, 24, 6 and 36 example to verify availability goes from 90 to 126 once and that the shop stays at 96 until the user changes it. Test an impossible count and check phone layouts and the text export. A contact shortcut must never include quantities.

@@ -1,6 +1,7 @@
 ---
 import {nav} from '../data/site';
 import {services} from '../data/services';
+import SiteSearch from './SiteSearch.astro';
 import Brand from './Brand.astro';
 import Arrow from './Arrow.astro';
 import {anchors,label,type Language} from '../data/homeLanguages';
@@ -15,7 +16,10 @@ const activePath=tradeSection?'/trade':currentPath;
   <nav id="menu" aria-label={t?.menu??'Main navigation'}>
     {menu.map(([href,label])=><a href={href} aria-current={currentPath===href?'page':activePath===href||activePath.startsWith(href+'/')?'location':undefined}>{label}</a>)}
   </nav>
-  <a class="btn sm" href={t?'#contact':'/contact'}>{t?.contact??'Get in touch'} <Arrow diagonal/></a>
+  <div class="head-actions">
+   <SiteSearch lang={lang}/>
+   <a class="btn sm" href={t?'#contact':'/contact'}>{t?.contact??'Get in touch'} <Arrow diagonal/></a>
+  </div>
   <button aria-label={t?.open??"Open navigation"} data-open={t?.open} data-close={t?.close} aria-expanded="false" aria-controls="menu" class="menu-toggle"><span></span><span></span></button>
 </header>
 <script>
