@@ -8,7 +8,7 @@ export const directory:readonly Entry[]=[
  ['Read a purchase order PDF and email','/tools/order-reader','AI extraction compare copy retyping manual data entry sales orders attachment invoice document reader difference revision dates messages पीडीएफ ऑर्डर आर्डर ઓર્ડર પીડીએફ bestellung'],
  ['Find European buyers','/services/eu-buyer-research','buyer importers distributors customers export companies EU Netherlands Germany market research target product textiles towels europe खरीदार ग्राहक ગ્રાહક ખરીદદાર નિકાસ europa'],
  ['Find and compare Indian suppliers','/services/india-sourcing','factory manufacturers sourcing vendor India Gujarat factories import quotations supplier ખરીદી સપ્લાયર પુરવઠો आपूर्तिकर्ता भारत lieferanten'],
- ['Contact Hardik','/contact','phone number call meeting email whatsapp callback message address speak team quote enquiry request discuss talk consultation book cost estimate charge charges sales फ़ोन नंबर जुड़ें बात बातचीत નંબર જોડાવું વાત सम्पर्क संपर्क फोन हार्दिक ईमेल હાર્દિક ઈમેલ સંપર્ક ફોન व्हाट्सऐप વોટ્સએપ kontakt'],
+ ['Contact Hardik','/contact','phone number call meeting email whatsapp callback message address ask question online reply form without app speak team quote enquiry request discuss talk consultation book cost estimate charge charges sales फ़ोन नंबर जुड़ें बात बातचीत નંબર જોડાવું વાત सम्पर्क संपर्क फोन हार्दिक ईमेल હાર્દિક ઈમેલ સંપર્ક ફોન व्हाट्सऐप વોટ્સએપ kontakt'],
  ['ERP and API integration','/services/erp-api-integration#replay','replay implementation partner connect systems order sync erpnext sap odoo tally webhook repeated duplicate event import ecommerce integrations crm orders automation two systems एपीआई જોડાણ'],
  ['AI and workflow automation','/services/ai-solutions','artificial intelligence automate manual tasks document extraction invoice order reading repetitive work chatbot machine learning एआई ऑटोमेशन એઆઈ ઓટોમેશન'],
  ['Websites, web apps and customer portals','/services/custom-web-applications','build company developer agency website websites web application development custom dashboard login B2B ecommerce booking business site SaaS frontend backend वेबसाइट वेबसाइट्स बनवानी बनानी બનાવવી બનાવડાવવી વેબસાઇટ વેબસાઈટ'],
@@ -73,6 +73,9 @@ const broad=new Map<string,string>([
  ['get estimate','/contact'],['સંપર્ક','/contact'],['संपर्क','/contact'],['કાપડ','/research'],
  ['software','/services'],['it','/services'],['it services','/services'],['software development','/services'],
  ['website','/services/custom-web-applications'],['websites','/services/custom-web-applications'],
+ ['contact form','/contact'],['online form','/contact'],['ask online','/contact'],['send a question','/contact'],
+ ['ask a question','/contact'],['zoho form','/contact'],['zoho forms','/contact'],['enquiry form','/contact'],
+ ['सवाल पूछें','/contact'],['संपर्क फ़ॉर्म','/contact'],['પ્રશ્ન પૂછો','/contact'],['સંપર્ક ફોર્મ','/contact'],
  ['email','/contact'],['phone','/contact'],['quote','/contact'],['request quote','/contact'],['get in touch','/contact'],['meeting','/contact']
 ]);
 const records=directory.map(entry=>{

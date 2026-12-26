@@ -2,6 +2,8 @@ export const site = {
   name: 'Aresyn Technologies', shortName: 'Aresyn', url: 'https://aresyntechnologies.com',
   tagline: 'In-house software and IT services for India and the EU',
   description: 'Aresyn Technologies builds software in-house for businesses in India and the European Union. We deliver AI automation, integrations, web and mobile apps, reporting and cloud support. Aresyn Trade provides buyer and supplier research between India and the EU.',
+  // Public respondent link only. Drafts, search terms and referral parameters stay out of it.
+  questionForm: 'https://forms.zohopublic.in/hardikaresyntec1/form/AskAresynTechnologies/formperma/yCCDmOpIiE31LyvGZkYilRO-FE2LnUVqC8nQh0E3fJk',
   email: 'hardik@aresyntechnologies.com', general: 'contact@aresyntechnologies.com',
   phoneDisplay: '+91 816 077 2870', phoneE164: '+918160772870', whatsapp: 'https://wa.me/918160772870',
   location: {city:'',region:'Gujarat',country:'India',countryCode:'IN'}

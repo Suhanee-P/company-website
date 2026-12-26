@@ -1,5 +1,6 @@
 ---
 import EmailAddress from '../components/EmailAddress.astro';
+import OnlineQuestion from '../components/OnlineQuestion.astro';
 import PhoneContact from '../components/PhoneContact.astro';
 import QuickContact from '../components/QuickContact.astro';
 import HomeLanguages from '../components/HomeLanguages.astro';
@@ -12,11 +13,16 @@ import {services} from '../data/services';
 import {technology} from '../data/technology';
 const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 ---
-<Base path="/contact" title="Contact Aresyn Technologies | Software, IT and trade" description="Discuss software development, integration, cloud support or India–EU trade services with Hardik Prajapati in Gujarat. Contact us by email or WhatsApp." pageType="ContactPage">
+<Base path="/contact" title="Contact Aresyn Technologies | Software, IT and trade" description="Discuss software development, integration, cloud support or India–EU trade services with Hardik Prajapati in Gujarat. Ask online, by email or on WhatsApp." pageType="ContactPage">
 <section class="wrap split section">
   <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to <span>Hardik Prajapati</span></h1>
-    <p class="lead">Send one question about software or India–EU trade. You can write in English, Hindi or Gujarati.</p>
-    <QuickContact topic="other" showAddress={false} caption="Open a chat or email, then review and send in your app."/>
+    <p class="lead">Ask about software or India–EU trade in English, Hindi or Gujarati. Hardik will reply with a practical next step.</p>
+    <QuickContact topic="other" showAddress={false} caption=""/>
+    <OnlineQuestion/>
+    <div class="draft-help" id="draft-help" hidden>
+      <button class="link" type="button" id="copy-online">Copy draft for the form</button>
+      <span id="online-state" role="status"></span>
+    </div>
     <HomeLanguages contact/>
     <div class="stack indent contact-list">
       <PhoneContact/>
@@ -29,7 +35,7 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
   </div>
   <div class="tool">
     <div class="eyebrow">Optional</div><h2>Draft a message or suggest a call</h2>
-    <p class="small">Choose a topic to see a starting question. Edit your message here or in your app.</p>
+    <p class="small">Choose a topic, then edit the draft. Review and send it in WhatsApp or email. The online form opens blank.</p>
     <div id="composer" class="formgrid indent">
       <label class="wide">I’m interested in<select id="topic"><option value="software">Software or IT enquiry</option><optgroup label="Software and IT">{technology.map(s=><option value={s.topic} data-hint={s.prompt}>{s.short}</option>)}</optgroup><optgroup label="India–EU trade services">{services.map(s=><option value={s.topic==='software'?'orders':s.topic}>{s.short}</option>)}</optgroup><option value="other">Something else</option></select></label>
       <label class="wide">What would help?<textarea id="question" rows="3" maxlength="650" placeholder="Our team switches between spreadsheets and email. Can you help us make it easier to track changes?"></textarea></label>
@@ -41,14 +47,14 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
       <p class="small wide">Leave out sensitive files and customer information. Only the message you send reaches us. <a href="/privacy">Privacy details</a></p>
     </div>
     <DraftChannels subject="Software or IT enquiry" body={greeting}/>
-    <details class="indent"><summary>Preview or copy message</summary><pre id="draft">{greeting}</pre><button class="link" id="copy">Copy message</button><div class="status" id="preview-status" role="status"></div></details>
+    <details class="indent"><summary>Preview or copy message</summary><pre id="draft" tabindex="-1">{greeting}</pre><button class="link" id="copy">Copy message</button><div class="status" id="preview-status" role="status"></div></details>
     <noscript><p>JavaScript is off. Please type your details directly into your email or WhatsApp app.</p></noscript>
   </div>
 </section>
 </Base>
 <script>
 import {firstContact} from '../lib/firstContact';
-import {mountDraftLinks} from '../lib/draftLinks';
+import {copyPreview,mountDraftLinks} from '../lib/draftLinks';
 import {assess,briefs,requestText} from '../data/requests';
 const topic=document.querySelector<HTMLSelectElement>('#topic')!;
 const val=(id:string)=>document.querySelector<HTMLInputElement>('#'+id)!.value.trim();
@@ -71,6 +77,11 @@ const examples:Record<string,string>={
 };
 const preview=document.querySelector('pre')!;
 const status=document.querySelector<HTMLElement>('#preview-status')!;
+const onlineHint=document.querySelector<HTMLElement>('#online-hint')!;
+const blankHint=onlineHint.textContent!;
+const draftHelp=document.querySelector<HTMLElement>('#draft-help')!;
+const onlineState=document.querySelector<HTMLElement>('#online-state')!;
+const copyOnline=document.querySelector<HTMLButtonElement>('#copy-online')!;
 const setDraft=mountDraftLinks();
 function update(){
  const item=topic.selectedOptions[0].text;
@@ -84,6 +95,11 @@ function update(){
  const quick=document.querySelector<HTMLElement>('[data-quick]')!;
  const intro=firstContact(topic.value==='software'&&!selected?'other':topic.value)!;
  const hasDraft=Boolean(val('name')||val('org')||val('question')||val('times'));
+ // No draft ever becomes a query parameter on the external form.
+ const oversize=preview.textContent.length>1500;
+ onlineHint.textContent=!hasDraft?blankHint:oversize?'Zoho Forms opens blank. Use a shorter question of up to 1,500 characters.':'Zoho Forms opens blank. Copy your draft first if you want to use it.';
+ draftHelp.hidden=!hasDraft||oversize;
+ onlineState.textContent='';
  const ready=!document.getElementById('prefill')!.hidden;
  quick.hidden=hasDraft&&!ready;
  const shortcut=(selector:string)=>quick.querySelector<HTMLAnchorElement>(selector)!;
@@ -92,12 +108,27 @@ function update(){
 }
 update();
 document.querySelector('#composer')!.addEventListener('input',update);
-document.querySelector('#copy')!.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(preview.textContent||'');status.textContent='Message copied.'}catch{status.textContent='Select the preview above to copy it manually.'}});
+function copyDraft(online:boolean){
+ const feedback=online?onlineState:status;
+ const success=online?'Copied. Open the form and paste your draft into the question box.':'Message copied.';
+ copyPreview(preview,feedback,success,()=>{
+   preview.closest('details')!.open=true;
+   preview.focus({preventScroll:true});
+   preview.scrollIntoView({block:'center'});
+   window.getSelection()?.selectAllChildren(preview);
+   status.textContent='Use Copy on your device to copy the selected draft.';
+ });
+}
+copyOnline.addEventListener('click',()=>copyDraft(true));
+document.querySelector('#copy')!.addEventListener('click',()=>copyDraft(false));
 </script>
 <style>
 .split{grid-template-columns:1fr 1.25fr;gap:7%;padding-top:clamp(32px,3.5vw,59px)}
 h1{font-size:clamp(2.42rem,4.15vw,3.75rem)}h1 span{display:block}
 .lead{margin-top:11px}
+.draft-help{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;font-size:.9rem}
+#online-state{color:var(--green);line-height:1.45}
+#copy-online{color:var(--green);font-size:.94rem}
 .call-link{margin:16px 18px 0 0}.contact-list{font-size:1.1rem;margin-top:17px}.contact-list .tag{margin-bottom:4px}
 .contact-list p{margin-top:0}.contact-list a,.small a{overflow-wrap:anywhere}
 .tool>p{margin-top:10px}.tool h2{font-size:clamp(1.8rem,2.75vw,2.5rem)}details .formgrid{margin-top:12px}pre{margin-top:14px}

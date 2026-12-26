@@ -1,5 +1,21 @@
 import {channelDraft} from '../data/site.ts';
 
+// An edited or cleared draft must never get a stale success message or selection.
+export async function copyPreview(
+ preview:Pick<HTMLElement,'textContent'>,
+ feedback:Pick<HTMLElement,'textContent'>,success:string,
+ fallback:()=>void,write=(message:string)=>navigator.clipboard.writeText(message)
+){
+ const current=preview.textContent;
+ if(!current)return;
+ try{
+  await write(current);
+  if(current===preview.textContent)feedback.textContent=success;
+ }catch{
+  if(current===preview.textContent)fallback();
+ }
+}
+
 // Mount one set of channel controls per page. A long message is only passed
 // to the clipboard on request. The plain recipient links contain no draft.
 export function mountDraftLinks(root:Pick<Document,'getElementById'>=document,

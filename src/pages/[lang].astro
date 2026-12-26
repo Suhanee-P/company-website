@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import OnlineQuestion from '../components/OnlineQuestion.astro';
 import HomeLanguages from '../components/HomeLanguages.astro';
 import ServicePad from '../components/ServicePad.astro';
 import Arrow from '../components/Arrow.astro';
@@ -101,6 +102,7 @@ const schema=[faqPage(faq),...topics.map(s=>service({name:s.words[1],description
    <h2>{t.first}</h2>
    <p class="lead">{t.language}</p>
    <p>{t.tell}</p>
+   <OnlineQuestion lang={lang}/>
    <div class="ind-address">
     <a data-contact-action="email" href={'mailto:'+site.email}>{site.email}</a>
     <a data-contact-action="whatsapp" href={site.whatsapp}>WhatsApp {site.phoneDisplay}</a>

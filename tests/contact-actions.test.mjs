@@ -15,7 +15,7 @@ const read=p=>readFileSync(p,'utf8');
 
 test('only the fixed controls are counted once per action and the request has no body, identity, query or referrer',async()=>{
  const sent=[];
- const count=contactCounter('integrations',async(...args)=>{sent.push(args);return new Response()});
+ const count=contactCounter('contact',async(...args)=>{sent.push(args);return new Response()});
  for(const step of choices){
   count(step,false,true,false);
   count(step,true,false,false);
@@ -26,11 +26,12 @@ test('only the fixed controls are counted once per action and the request has no
   count(step,true,true,false);
   count(step,true,true,false);
  }
- assert.equal(sent.length,4);
+ assert.equal(sent.length,5);
  for(const [i,[path,options]] of sent.entries()){
-  assert.equal(path,'/talk/choice/'+choices[i]+'/integrations');
+  assert.equal(path,'/talk/choice/'+choices[i]+'/contact');
   assert.deepEqual(options,{method:'POST',mode:'same-origin',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',keepalive:true,cache:'no-store'});
  }
+ assert.deepEqual(contactAction('email','integrations'),{step:'email',topic:'integrations'});
  for(const arg of [null,undefined,'Email','__proto__','../contact','?user=private','email#test',{},['email']]){
   assert.equal(contactAction(arg,'contact'),null);
   assert.equal(contactAction('email',arg),null);

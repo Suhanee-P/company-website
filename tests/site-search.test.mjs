@@ -76,6 +76,9 @@ test('local trade, software and contact questions lead to relevant examples',()=
    ['app development company near Anand Gujarat','/services/mobile-app-development'],
    ['What does it cost?','/contact'],['How much do you charge?','/contact'],
    ['Who is an ERP implementation partner?','/services/erp-api-integration#replay'],
+   ['contact form','/contact'],['ask a question','/contact'],['online form','/contact'],['send a question','/contact'],
+   ['સંપર્ક ફોર્મ','/contact'],['सवाल पूछें','/contact'],
+   ['Zoho Forms','/contact'],['ask without an app','/contact'],['website forms CRM','/guides/website-enquiries-to-crm#route-test'],
    ['sample work','/resources'],['sample tracker','/tools/tracker'],['work samples','/resources'],
    ['website fix','/services/cloud-it-support']
  ])assert.equal(searchPages(q)[0]?.[1],expected,q);

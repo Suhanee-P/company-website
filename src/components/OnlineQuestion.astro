@@ -1,0 +1,36 @@
+---
+import Arrow from './Arrow.astro';
+import {site} from '../data/site';
+import type {Language} from '../data/homeLanguages';
+
+const {lang='en'}=Astro.props as {lang?:Language};
+const labels={
+ en:['Send a question online','Zoho Forms asks for your email and one question.','Opens in a new tab'],
+ hi:['ऑनलाइन सवाल पूछें','Zoho Forms में अपना ईमेल और सवाल लिखें। फ़ॉर्म अंग्रेज़ी में है।','नए टैब में खुलेगा'],
+ gu:['ઑનલાઇન પ્રશ્ન પૂછો','Zoho Formsમાં તમારું ઈમેઇલ સરનામું અને પ્રશ્ન લખો. ફોર્મ અંગ્રેજીમાં છે.','નવી ટૅબમાં ખુલશે']
+};
+const [title,hint,tab]=labels[lang];
+---
+<a class="online" id="online-question" href={site.questionForm} target="_blank"
+   rel="noopener noreferrer nofollow" referrerpolicy="no-referrer" data-contact-action="online_form">
+  <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 7V5H5v26h19v-7M10 12h8M10 17h5M10 26h3"/>
+    <path fill="#ffdcac" d="m16 25 1-5L29 8a1.6 1.6 0 0 1 2 0l2 2a1.6 1.6 0 0 1 0 2L21 24z"/>
+    <path d="m26 11 4 4M17 20l4 4"/>
+  </svg>
+  <span><strong>{title}</strong><small id="online-hint">{hint}</small><span class="sr-only">{tab}</span></span>
+  <Arrow diagonal/>
+</a>
+<style>
+.online{display:flex;align-items:center;gap:14px;max-width:31rem;padding:13px 16px;margin-top:14px;background:#fff;border-radius:16px;border:1px solid var(--line);text-decoration:none;color:var(--green)}
+.online strong,.online small{display:block}
+.online strong{font-size:1.02rem;line-height:1.42;letter-spacing:-.012em;font-weight:650}
+.online small{font-size:.88rem;margin-top:2px;line-height:1.5}
+.online>svg,.online :global(.arrow){flex:none}
+.online :global(.arrow){margin-left:auto}
+.online:hover,.online:focus-visible{border-color:var(--green)}
+.online:hover strong,.online:focus-visible strong{text-decoration:underline;text-underline-offset:3px}
+.sr-only{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+@media(max-width:470px){.online{padding:12px;gap:10px}.online>svg{width:29px}.online strong{font-size:.98rem}}
+@media print{.online{display:none}}
+</style>
