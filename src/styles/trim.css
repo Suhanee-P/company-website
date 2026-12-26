@@ -1,0 +1,73 @@
+.intro-trim,.next-trim,.wrap.method,.planner{display:grid;gap:clamp(23px,4vw,65px);grid-template-columns:minmax(0,.92fr) minmax(0,1.12fr)}
+.intro-trim{align-items:center;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);padding-block:clamp(32px,5vw,67px)}
+.intro-trim h1{font-size:clamp(2.55rem,5vw,4.7rem);line-height:1}
+.intro-trim p{margin-top:20px;max-width:57ch}
+.intro-trim figure{background:#e9efdf;border-radius:var(--r);padding:clamp(15px,2.2vw,37px) 5%;display:grid;place-items:center}
+.planner{align-items:start;gap:clamp(15px,2vw,29px);font-variant-numeric:tabular-nums}
+.planner .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(21px,2.7vw,38px)}
+.planner .modes{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#f0f0e9;gap:4px;border-radius:13px}
+.planner .modes button{min-height:44px;font-weight:600;border-radius:9px;font-size:.97rem;line-height:1.15;padding:7px}
+.planner .modes button[aria-pressed=true]{background:#fff;box-shadow:0 2px 5px #112c1314;color:var(--green)}
+.planner .modes button:hover{color:#94420b}
+.planner .small{margin-top:10px;line-height:1.5}
+.planner .inputs h2{font-size:1.39rem;margin:25px 0 15px}
+.planner .specs,.planner .orders{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px;font-weight:550;font-size:.94rem;line-height:1.25;align-items:end}
+.planner .specs label{display:grid;gap:6px}
+.planner :is(input,select){border:1px solid #a0afa6;min-width:0;width:100%;color:var(--ink);background:white;border-radius:9px;padding:10px;min-height:46px;line-height:1.25;font-size:1rem;font-weight:500}
+.planner input[aria-invalid=true]{border:2px solid #b43f0b;background:#fff6f1}
+.planner input:focus,.planner select:focus{border-color:#245a43}
+.planner .orders{grid-template-columns:auto 1fr 1fr;align-items:center;gap:10px 15px}
+.planner .chip{display:grid;place-items:center;font-size:1rem;font-weight:700;width:35px;aspect-ratio:1;border-radius:50%}
+.planner .commands{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:24px}
+.planner .commands .btn{padding:14px 19px;font-size:1rem;gap:12px}
+.planner #problem{grid-column:1/-1;line-height:1.45;color:#9e3a0c;font-size:1rem;font-weight:600;margin:0}
+.planner .result{background:#edf2e7;scroll-margin-top:20px;outline-offset:5px}
+.planner .eyebrow{margin-bottom:10px}
+.planner .result h2{font-size:clamp(1.95rem,3vw,3rem);overflow-wrap:anywhere}
+.planner #message{margin-top:9px;color:#33463f}
+.planner .ledger{margin:23px 0 29px;border-radius:14px;background:#fff;padding:8px 18px}
+.planner table{width:100%;text-align:right;font-size:1rem;border-collapse:collapse;line-height:1.45;table-layout:fixed}
+.planner th,.planner td{padding:9px 0 9px 6px;font-weight:500;overflow-wrap:anywhere;vertical-align:top;color:var(--ink)}
+.planner th:first-child{text-align:left;padding-left:0;width:29%}
+.planner th{font-weight:600}
+.planner tbody tr{border-top:1px solid var(--line)}
+.planner table :is(td,th):last-child{color:#1e593e;font-weight:650}
+.planner .patterns-label,.planner .row-title{display:flex;align-items:baseline;gap:5px 12px;justify-content:space-between;flex-wrap:wrap}
+.planner .patterns-label h3{font-size:1.45rem}
+.planner .key,.planner .row-title span{color:#364c40;font-size:.9rem}
+.planner .key i{display:inline-block;width:19px;height:12px;border-radius:2px;vertical-align:-1px}
+.planner .result .modes{background:#dce5d3;margin:15px 0 20px}
+.planner .one-layout{margin-top:18px;break-inside:avoid}
+.planner .one-layout p{margin-top:5px;color:#32473c;font-size:.9rem}
+.planner .strip,.method .strip{display:flex;border-radius:5px;line-height:1.1;overflow:hidden;height:44px;margin:7px 0 0;outline:1px solid #122c233d;outline-offset:-1px}
+.planner .strip span,.method .strip span{display:grid;place-content:center;font-size:.94rem;min-width:0;overflow:hidden;white-space:nowrap;font-weight:650;box-shadow:inset -1px 0 #19392f66}
+:is(.planner,.method) .offcut{background:repeating-linear-gradient(116deg,#fce1ce,#fce1ce 3px,#bd6339 3px,#bd6339 5px)}
+:is(.planner,.method) .lane-A{background:#acd8be;color:#173f31}
+:is(.planner,.method) .lane-B{background:#ffdb93;color:#603e14}
+:is(.planner,.method) .lane-C{background:#adcfe1;color:#173e51}
+.planner #totals{border-top:1px solid #b4c6b8;padding-top:14px;margin-top:23px;color:var(--ink);font-weight:600}
+.planner #save{margin-top:17px}
+.wrap.method{padding-block:var(--space);align-items:start;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,92px)}
+.method .example-strip{display:grid;grid-template-columns:25fr 740fr 505fr 505fr 25fr;height:65px;margin:21px 0}
+.method h2,.next-trim h2{font-size:clamp(2rem,3vw,3.25rem)}
+.method h3,.method h2,.next-trim h2{margin-bottom:17px}
+.next-trim{align-items:center;background:var(--sage);padding:clamp(22px,3.8vw,50px);border-radius:var(--r);grid-template-columns:1fr 1fr}
+.next-trim .quick{margin:0}
+.next-trim .link{margin-top:8px}
+@media(max-width:950px){.planner{grid-template-columns:1fr 1.1fr}.planner .panel{padding:20px}.planner .ledger{padding:6px 11px}.planner table{font-size:.91rem}.planner .specs,.planner .orders{font-size:.85rem;gap:10px}.planner .modes button{font-size:.9rem}}
+@media(max-width:810px){
+ .planner,.wrap.method,.next-trim,.intro-trim{grid-template-columns:minmax(0,1fr)}
+ .intro-trim{gap:18px}.intro-trim figure{padding-block:7px}.intro-trim figure svg{max-height:151px}
+ .intro-trim .eyebrow{margin-bottom:12px}.intro-trim .lead{margin-top:15px}
+ .planner .ledger{padding:6px 12px}.planner th,.planner td{font-size:.94rem}
+ .planner .commands{margin-top:18px;gap:10px 15px}
+}
+@media(max-width:460px){
+ .planner .panel{padding:17px}.planner .commands .btn{width:100%}.planner .commands .link{margin:auto}
+ .planner .ledger{padding:6px 8px}
+ .planner th,.planner td,.method .strip span{font-size:clamp(.76rem,3.55vw,.9rem)}
+ .planner .row-title strong,.planner .row-title span{font-size:.86rem}
+ .planner .modes button{font-size:.86rem}
+ .planner .inputs h2{margin-top:20px}.planner .specs label{font-size:.86rem}
+}
+@media print{.planner,.wrap.method,.next-trim,.intro-trim{display:block}.planner .modes,.planner .commands,.planner #save,.intro-trim figure,.next-trim{display:none}.planner .strip,.method .strip{print-color-adjust:exact}.planner .panel{break-inside:avoid}}

@@ -147,6 +147,12 @@ const changes: [string, string[]][] = [
     '/privacy',
     '/research',
   ]],
+  ['2026-12-26T08:42:52+05:30', [
+    '/tools/trim-planner',
+    '/tools',
+    '/services/custom-web-applications',
+    '/privacy',
+  ]],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {

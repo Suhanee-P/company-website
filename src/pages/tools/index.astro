@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import TrimReel from '../../components/TrimReel.astro';
 import ToolArt from '../../components/ToolArt.astro';
 import Intro from '../../components/Intro.astro';
 import Cta from '../../components/Cta.astro';
@@ -9,6 +10,7 @@ const tools=[
  ['brief','Build a product brief','Turn your specifications and minimum order into a shareable brief. See what buyers may ask before you send a sample.'],
  ['sheet-size','Check sheet dimensions','Compare width and length before and after washing. Test whether a single panel fits the roll and save a sample record.'],
  ['tracker','Track samples','Keep a next action and date against each enquiry, from a first conversation to a sample or a decision. Export your records.'],
+ ['trim-planner','Plan corrugated board cuts','Fit box orders on one reel. Check the lane widths, see which layouts leave less board unused and compare the number of setups.'],
  ['case-packs','Compare case packs','Change the number in each pack or carton. Check for shortages, extra units and the number of pallets needed to cover the order.'],
  ['order-check','Check purchase orders','Match item codes, dates and carton sizes, flag exceptions and export only after a human review.'],
  ['lot-trace','Trace a production lot','Follow one lot between facilities, compare handover quantities and export a list of missing records for a reviewer.']
@@ -53,8 +55,8 @@ const tools=[
    <a class="link" lang="de" href="/tools/field-notes?lang=de">Auf Deutsch öffnen <Arrow/></a></div>
   </div>
  </section>
- <section class="wrap tools-intro"><div class="eyebrow">Aresyn Trade</div><h2>Trade and export tools</h2></section>
- <div class="cards wrap three library">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><div class="shelf"><span class="tag">0{i+1}</span><ToolArt type={slug}/></div><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
+ <section class="wrap tools-intro"><div class="eyebrow">Aresyn Trade</div><h2>Production and trade tools</h2></section>
+ <div class="cards wrap three library">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><div class="shelf"><span class="tag">0{i+1}</span>{slug==='trim-planner'?<TrimReel small/>:<ToolArt type={slug}/>} </div><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
  <aside class="wrap revision"><div><div class="eyebrow">When a buyer revises an order</div><h2>Same order number, different instructions?</h2><p>A buyer requests 16 more towels two days earlier. Find the changed lines and draft the questions your team needs to ask.</p><a class="link" href="/tools/order-changes">Compare revisions <Arrow/></a></div>
   <div class="delta"><span>Earlier order</span><strong>96 pieces <small>3 March</small></strong><span>New request</span><strong>112 pieces <small>1 March</small></strong></div></aside>
  <aside class="wrap path"><img width="640" height="427" src="/sample-box-640.webp" alt="Cotton sample packed in an open box" loading="lazy"/><div><div class="eyebrow">Try a worked example</div><h2>Would you ship this sample?</h2><p>Follow a cotton sheet through a market comparison, a wash test and a dispatch decision.</p><a class="link" href="/trade#sample-journey">Follow the sample <Arrow/></a></div></aside>

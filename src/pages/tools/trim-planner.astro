@@ -1,0 +1,109 @@
+---
+import '../../styles/trim.css';
+import Base from '../../layouts/Base.astro';
+import QuickContact from '../../components/QuickContact.astro';
+import TrimReel from '../../components/TrimReel.astro';
+import Arrow from '../../components/Arrow.astro';
+import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
+import {exampleTrim, jobNames, trimCaution} from '../../lib/trim';
+const path='/tools/trim-planner';
+const app={
+ '@type':'WebApplication',name:'Corrugated board trim planner',url:abs(path),
+ applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript for custom layouts',
+ provider:{'@id':ORG_ID},featureList:['Compare separate and combined orders','Visualise unused board across one reel','Save a layout comparison as text']
+};
+const controls=[
+ ['reel','Reel width (mm)'],['edge','Minimum per edge (mm)'],['cutoff','Cut length (mm)'],['block','Repeats per block']
+] as const;
+---
+<Base path={path} title="Corrugated board trim planner | Compare cutting layouts | Aresyn" description="Fit two or three corrugated box orders across one reel. Compare individual and mixed layouts, repeats and unused board area at a common cut length." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Trim planner',href:path}])]}>
+ <section class="wrap intro-trim">
+   <div>
+    <div class="eyebrow">Packaging · Planning tool</div>
+    <h1>Corrugated board <em>trim planner</em></h1>
+    <p class="lead">Could two box orders share a reel? Compare layouts, count the repeats and see how much board is left over. Use blanks with the same grade, flute direction and cut length.</p>
+   </div>
+   <figure><TrimReel/></figure>
+ </section>
+ <section id="planner" class="wrap planner" aria-label="Compare cutting layouts" hidden>
+   <div class="panel inputs">
+    <div class="modes" role="group" aria-label="Starting figures">
+      <button type="button" id="example" aria-pressed="true">Worked example</button>
+      <button type="button" id="own" aria-pressed="false">My figures</button>
+    </div>
+    <p class="small" id="source">Edit a fictional order. Your own figures stay separate in this tab.</p>
+    <h2>Reel and cut</h2>
+    <div class="specs">
+     {controls.map(([key,label])=><label>{label}
+       <input id={key} type="text" inputmode="numeric" required autocomplete="off" value={exampleTrim[key]} aria-describedby={key==='block'?'blocks':'terms'}/>
+     </label>)}
+     <label>Max lanes across<select autocomplete="off" id="lanes">
+       {[1,2,3,4,5,6].map(n=><option selected={n===4}>{n}</option>)}
+     </select></label>
+     <label>Max jobs per layout<select autocomplete="off" id="mix">
+       {[1,2,3].map(n=><option selected={n===2}>{n}</option>)}
+     </select></label>
+    </div>
+    <p class="small" id="terms">Each repeat cuts one blank per lane. Reserve the same minimum width at both edges.</p>
+    <h2>Blanks to make</h2>
+    <div class="orders">
+      <span aria-hidden="true">Job</span><span aria-hidden="true">Width (mm)</span><span aria-hidden="true">Blanks</span>
+      {jobNames.map(name=><>
+       <span class={'chip lane-'+name} aria-hidden="true">{name}</span>
+       <input id={'width'+name} aria-label={'Job '+name+' width in mm'} type="text" autocomplete="off" inputmode="numeric" value={exampleTrim[('width'+name) as keyof typeof exampleTrim]} required={name!=='C'}/>
+       <input id={'qty'+name} aria-label={'Job '+name+' blanks'} type="text" autocomplete="off" inputmode="numeric" value={exampleTrim[('qty'+name) as keyof typeof exampleTrim]} required={name!=='C'}/>
+      </>)}
+    </div>
+    <p class="small" id="blocks">Leave both C fields empty for two jobs. Use whole numbers. Each quantity must be 1–60 times the block size. For 1,800 and 2,400 blanks, try 100 repeats per block.</p>
+    <div class="commands"><button class="btn green" type="button" id="compare">Compare layouts <Arrow/></button>
+      <button class="link" id="reset" type="button">Reset example</button>
+    </div>
+    <p id="problem" role="alert" hidden></p>
+   </div>
+   <section class="panel result" id="outcome" aria-labelledby="headline" tabindex="-1">
+    <div class="eyebrow" id="state">Fictional example</div>
+    <h2 id="headline">Compare your orders</h2>
+    <p id="message" role="status"></p>
+    <div id="comparison" hidden>
+     <div class="ledger" id="ledger"></div>
+     <div class="patterns-label"><h3>Across the reel</h3><span class="key"><i class="offcut"></i> Unused board</span></div>
+     <div class="modes" role="group" aria-label="Layout to inspect">
+      <button type="button" id="combined" aria-pressed="true">Best fit</button>
+      <button type="button" id="separate" aria-pressed="false">Separate jobs</button>
+     </div>
+     <div id="patterns"></div>
+     <p id="totals" class="small"></p>
+     <p class="small">Widths are to scale. Hatching includes both edges and any spare width. Each strip represents a layout, regardless of how often it repeats.</p>
+     <button id="save" type="button" class="btn light sm">Save comparison (.txt) ↓</button>
+    </div>
+   </section>
+ </section>
+ <noscript><div class="wrap"><p>Turn on JavaScript to try your own widths. You can still check the example below.</p></div></noscript>
+ <section class="wrap method">
+  <div><div class="eyebrow">How to read the result</div>
+   <h2>One layout, three lanes</h2>
+   <p>On a fictional 1,800 mm reel, one 740 mm blank fits beside two 505 mm blanks. Together they use 1,750 mm. That leaves 50 mm across the reel, enough for a 15 mm margin on each side.</p>
+   <div class="strip example-strip" role="img" aria-label="25 mm margin, job A at 740 mm, two B lanes at 505 mm each, then a 25 mm margin.">
+    <i class="offcut"></i><span class="lane-A">A · 740</span><span class="lane-B">B · 505</span><span class="lane-B">B · 505</span><i class="offcut"></i>
+   </div>
+   <p>At a 1,000 mm cut length, 100 repeats make 100 A blanks and 200 B blanks. The unused area for that block is 50 × 1,000 × 100 ÷ 1,000,000 = <strong>5 m²</strong>.</p>
+  </div>
+  <div class="notes">
+   <h3>What the comparison covers</h3>
+   <p>The planner meets the exact quantities. It finds the fewest blocks, then favours fewer mixed blocks in a tie. Running each job separately uses the same limits. Gross area minus the area of the requested blanks gives unused board.</p>
+   <p>A block repeats one layout 1–1,000 times. Larger blocks can rule out shorter runs. The model allows up to six lanes, with no gaps between blanks, rotation or allowance for start-up waste.</p>
+   <p>Check how many layouts you would have to set up. Less unused board can mean more changes. {trimCaution}</p>
+  </div>
+ </section>
+ <aside class="wrap next-trim">
+  <div><div class="eyebrow">Software built in-house</div><h2>Planning from a spreadsheet?</h2>
+   <p>Tell us which rule takes the most time to check. We can build a planner around your reel stock, order file and machine limits, with a review step before release.</p>
+   <a class="link" href="/services/erp-api-integration">Explore ERP and API integration <Arrow/></a>
+  </div>
+  <QuickContact topic="trim" caption="Ask Hardik about a packaging workflow. Your figures stay out of these links."/>
+ </aside>
+</Base>
+<script>
+ import {initTrim} from '../../lib/trim-view';
+ initTrim();
+</script>

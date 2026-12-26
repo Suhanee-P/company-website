@@ -14,6 +14,7 @@ export function summary(full=false){
    '## India–EU trade services',line('Aresyn Trade','/trade','A specialist service of Aresyn Technologies. Researching trade opportunities does not mean Aresyn represents the buyers, confirms orders or certifies origin.'), ...services.map(s=>line(s.short,'/services/'+s.slug,s.summary)+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
    '## Evidence and tools',
    line('Company profile and worked examples','/resources','Read the in-house software profile, ERP pilot, European cotton buyer research and lot handover on the web. One-page PDFs are available.'),
+   line('Corrugated board trim planner','/tools/trim-planner','Compare separate and mixed layouts for up to three compatible box orders on one reel. Check repeat counts, unused area and number of layouts locally. Planning example only.'),
    line('Case pack comparison','/tools/case-packs','Compare packs, cartons and pallet counts for the same unit target. Check overages and shortages with whole cartons before agreeing a quantity.'),
    line('Purchase order reader','/tools/order-reader','Compare one purchase order line with an email on your device. Text rules flag differences in four fields. A small local classifier suggests a queue. Review a template reply before copying it. No mail is sent.'),
    line('Software brief builder','/tools/software-brief','Describe a task, your current systems and a way to test the result. Explore six fictional examples. Save a text copy or choose whether to contact Aresyn.'),
