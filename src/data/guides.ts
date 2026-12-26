@@ -19,6 +19,23 @@ export const guides:Guide[]=[
  next:['Describe a stock integration','/tools/software-brief?topic=integrations']
  },
  {
+ slug:'physical-stock-count',category:'Stock counting',topic:'data',screen:'data',
+ title:'Why does my physical stock count differ from the ERP?',
+ meta:'Physical stock count and ERP reconciliation | Aresyn',
+ intro:'The ERP shows 120 pieces. You count 108. Before changing the balance, check when a dispatch of 12 left the shelf and when the system recorded it.',
+ sections:[
+ ['Compare the same shelf at the same time','At 09:10 a storekeeper counts 108 pieces in bin B4. A signed pick slip shows that 12 pieces left at 09:06. The dispatch reached the ERP at 09:18. The snapshot at count time still showed 120. Those 12 could explain the entire difference.'],
+ ['What if the goods left after the count?','Move the departure to 09:14 and keep the posting at 09:18. Both events now fall after the 09:10 count. The expected shelf quantity stays at 120. The 12 missing pieces still need a recount. Comparing the shelf with the later ERP balance of 108 would hide the problem.'],
+ ['Check the evidence before correcting stock','Use the item code, warehouse, bin, unit and effective time on the stock ledger. Compare physical movements with the dispatch reference. Check whether a scan means picked, packed or handed to a carrier in your process. A reservation can affect availability while the goods are still on the shelf.',
+ 'Use the same time zone for both records. If the count took ten minutes and stock moved during that window, check the order of events with the counter. If you cannot establish that order, recount during a quiet period.'],
+ ['What should inventory management software do?','First check what your current system supports. Zoho Inventory lets an approver review transactions during a count. ERPNext lets you reconcile a warehouse at a specific date and time. Test those features with a fictional item before planning custom software.',
+ 'If the pick list and ERP live in different systems, Aresyn can connect the two histories in a read-only view. Ask for a test where the same dispatch arrives twice, a time is missing and one shelf is still short. A reviewer should see which record explains each quantity and which cases need a second count.']
+ ],
+ checklist:['The item, bin, unit and time zone match','The ERP figure is on-hand stock at count time','We know when the pieces physically left','We checked whether the ERP had already deducted them','An independent recount covers any unexplained gap'],
+ sources:[['Zoho Inventory · Count and approve stock','https://www.zoho.com/inventory/help/items/stock-counting.html'],['ERPNext · Stock reconciliation','https://docs.frappe.io/erpnext/stock-reconciliation'],['Microsoft Dynamics 365 Business Central · Physical inventory and bin counts','https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-count-adjust-reclassify']],
+ next:['Plan an inventory report','/tools/software-brief?topic=data']
+ },
+ {
  slug:'website-enquiries-to-crm',category:'CRM integration',topic:'integrations',screen:'integrations',
  title:'How to test website enquiries in your CRM',
  meta:'Website form to CRM integration test | Aresyn',

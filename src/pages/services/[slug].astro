@@ -56,6 +56,7 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     {s.topic==='data'&&<a class="link indent" href="/tools/match-records">Match two CSV files and review conflicts <Arrow/></a>}
     {(s.topic==='ai'||s.topic==='mobile')&&<a class="link indent" href="/tools/field-notes">Try a shift handover in English or German <Arrow/></a>}
     {tech&&<div class="actions"><a class="link" href={'/guides/'+guide[s.topic][0]}>{guide[s.topic][1]} <Arrow/></a>
+    {s.topic==='mobile'&&<a class="link" href="/guides/physical-stock-count#count-check">Check when a stock scan reaches the ERP <Arrow/></a>}
     {s.topic==='data'&&<a class="link" href="/tools/material-stock">Check raw material receipts and issues <Arrow/></a>}
     {s.topic==='web'&&<a class="link" href="/tools/trim-planner">Try a cutting planner for corrugated board <Arrow/></a>}
     {(s.topic==='data'||s.topic==='integrations')&&<a class="link" href="/guides/inventory-stock-sync#stock-check">Compare shop and warehouse stock <Arrow/></a>}

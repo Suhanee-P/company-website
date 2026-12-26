@@ -18,7 +18,7 @@ const art:Record<string,string>={Manufacturing:'sleeve','Trade fairs':'tracker',
  <h2>{group.label}</h2>
  <div class="cards">{group.items.map(g=><a class="card" href={'/guides/'+g.slug} aria-labelledby={'guide-'+g.slug}>
   <div class="guide-top"><span class="tag">{g.category}</span>
-   {g.slug==='inventory-stock-sync'?<ToolArt type="stock"/>:g.slug==='website-enquiries-to-crm'?<ToolArt type="enquiries"/>:g.screen?<img data-illustration={g.screen} width="640" height="340" loading="lazy" src={'/illustrations/'+g.screen+'.svg'} alt={artAlt(g.screen)}/>:<ToolArt type={art[g.category]}/>}
+   {g.slug==='physical-stock-count'?<ToolArt type="count"/>:g.slug==='inventory-stock-sync'?<ToolArt type="stock"/>:g.slug==='website-enquiries-to-crm'?<ToolArt type="enquiries"/>:g.screen?<img data-illustration={g.screen} width="640" height="340" loading="lazy" src={'/illustrations/'+g.screen+'.svg'} alt={artAlt(g.screen)}/>:<ToolArt type={art[g.category]}/>}
   </div>
   <h3 id={'guide-'+g.slug}>{g.title}</h3><p>{g.intro}</p><span class="link">Open guide and checklist <Arrow/></span>
  </a>)}</div></section>)}

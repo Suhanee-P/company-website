@@ -32,12 +32,12 @@ test('shared guides and tools point to static, descriptive diagrams in every for
   assert.ok(!page.includes('<img src="'+ogImage+'"'),'Do not request a share preview as a page image');
   files.add(ogImage.split('/').at(-1));
  }
- assert.equal(files.size,7);
+ assert.equal(files.size,9);
  assert.deepEqual(new Set(readdirSync('dist/previews/examples')),files);
  for(const path of ['/','__proto__','/tools/case-packs?units=12','/tools/case-packs#pack','/services','/guides/unknown'])assert.equal(examplePreview(path),undefined);
 });
 
-test('seven static examples remain distinct and visible at messaging sizes',async()=>{
+test('nine static examples remain distinct and visible at messaging sizes',async()=>{
  const rendered=new Set();
  for(const path of paths){
   const {ogImage}=examplePreview(path);

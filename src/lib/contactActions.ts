@@ -1,7 +1,7 @@
 // Keep the choices and topics closed on both sides. No arbitrary strings,
 // contact URLs or input fields can become part of an application message.
 export const choices=['email','whatsapp','copy_address','save_contact','online_form'] as const;
-export const topics=['home','software','trade','contact','stock','brief','packs','trim','materials',
+export const topics=['home','software','trade','contact','stock','count','crm','matching','brief','packs','trim','materials',
  'resources','product','hi','gu','ai','integrations','web','mobile','data','cloud','orders',
  'buyers','suppliers','documents'] as const;
 export function contactAction(step:unknown,topic:unknown){

@@ -162,6 +162,10 @@ const changes: [string, string[]][] = [
   ['2026-12-26T11:43:10+05:30', ['/guides/inventory-stock-sync','/guides','/services','/tools/match-records']],
   ['2026-12-26T11:47:10+05:30', ['/privacy']],
   ['2026-12-26T12:33:10+05:30', ['/contact','/privacy','/gu','/hi']],
+  ['2026-12-26T13:07:49+05:30', [
+    '/guides/physical-stock-count','/guides/inventory-stock-sync','/guides/website-enquiries-to-crm',
+    '/guides','/tools/match-records','/tools/material-stock','/services/mobile-app-development','/privacy',
+  ]],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {

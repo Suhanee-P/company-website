@@ -34,7 +34,7 @@ test('business language leads to an exact example or service',()=>{
   ['ऑर्डर','/tools/order-reader'],['ઓર્ડર','/tools/order-reader']
  ])assert.equal(searchPages(q)[0]?.[1],p,q);
 });
-test('each supported language finds the same 52 pages with its own names and verified destinations',()=>{
+test('each supported language finds all pages with its own names and verified destinations',()=>{
  assert.deepEqual(Object.keys(names).sort(),Object.keys(revisions).sort());
  for(const lang of ['hi','gu']){
   const current=page('/'+lang);

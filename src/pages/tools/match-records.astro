@@ -1,14 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
+import QuickContact from '../../components/QuickContact.astro';
 import Cta from '../../components/Cta.astro';
 import Arrow from '../../components/Arrow.astro';
 import {abs,ORG_ID,breadcrumb} from '../../lib/seo';
 import {examples,matchConfig} from '../../lib/matching';
+import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/match-records';
-const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(path),applicationCategory:'BusinessApplication',operatingSystem:'Any',
+const preview=examplePreview(path)!;
+const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(path),image:abs(preview.ogImage),applicationCategory:'BusinessApplication',operatingSystem:'Any',
  browserRequirements:'Requires JavaScript',provider:{'@id':ORG_ID},featureList:['Compare two CSV or tab-separated lists','Match proof of delivery by carrier, consignment and stop','Hold duplicate and unmatched records','Approve individual corrections','Download approved rows or a separate review log']};
 ---
-<Base path={path} title="Match two CSV files and review duplicates | Aresyn" description="Match stock receipts, proof of delivery or media cue sheets in two CSV files. Hold duplicates, check conflicts and download reviewed rows locally." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Match records',href:path}])]}>
+<Base {...preview} path={path} title="Match two CSV files and review duplicates | Aresyn" description="Match stock receipts, proof of delivery or media cue sheets in two CSV files. Hold duplicates, check conflicts and download reviewed rows locally." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Match records',href:path}])]}>
 <section class="wrap mt-intro">
  <div class="eyebrow">Data and reporting · CSV record matcher</div>
  <h1>Which rows belong together?</h1>
@@ -70,6 +73,7 @@ const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(pat
   <p id="mt-explain-cues" hidden>In the example, cue C-02 names a different work from the reference. Compare the publisher and original record. Enter the reference code only if the link is correct. A matching ID cannot establish ownership, clear rights or confirm a full share.</p>
   <p>When two references fit, both remain visible for review. The tool leaves that row out of the approved CSV. Verify the source, update your lists and compare again.</p>
   <a class="link" href="/services/data-analytics">Data and reporting services <Arrow/></a>
+  <QuickContact topic="matching" caption="Need this check in your own system? Tell us what the two lists have in common. Your rows stay out of the message."/>
  </div>
  <div>
   <details><summary>How does stock matching work?</summary>

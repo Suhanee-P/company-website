@@ -32,6 +32,33 @@ function inventory(){
   text(56,418,'120 on the shelf',40,cream,500)+text(56,473,'24 committed. 6 on hold.',40,cream,500)+pieces);
 }
 
+function timing(){
+ const ink='#2e283d',plum='#623d7e',peach='#ffcc99',paper='#fff5e8';
+ const stop=(y:number,time:string,event:string,accent:boolean)=>{
+  const c=accent?plum:ink;
+  return circle(766,y,15,c)+circle(766,y,7,accent?peach:paper)+
+   text(718,y+10,time,37,c,700,'end')+text(818,y+10,event,36,c,accent?700:500);
+ };
+ return sheet(paper,ink,'PHYSICAL STOCK COUNT',
+  text(54,223,'ERP 120',86,ink)+text(54,323,'Shelf 108',86,plum)+
+  text(56,422,'Did the dispatch',39,ink,500)+text(56,472,'explain the gap?',39,ink,500)+
+  box(584,283,564,101,peach,23)+draw('M766 198v274',ink,4)+
+  stop(198,'09:06','12 dispatched',false)+stop(333,'09:10','Shelf count',true)+stop(472,'09:18','ERP updated',false));
+}
+
+function dispatch(){
+ const paper='#112f45',yellow='#ffce77',mint='#b2ebdb';
+ const docket=(y:number,ref:string)=>box(922,y,208,98,cream,14)+
+   draw('M941 '+(y+22)+'h36m12 0h12',paper,4)+text(940,y+75,ref,45,paper);
+ return sheet(paper,cream,'CSV RECORD MATCHING',
+  text(52,219,'Two proofs.',79,cream)+text(52,314,'One stop.',79,yellow)+
+  text(56,408,'Hold both records',39,cream,500)+text(56,457,'for review.',39,cream,500)+
+  draw('M737 338H805Q831 338 831 311V232Q831 204 857 204H918M805 338Q831 338 831 364V440Q831 467 857 467H918',mint,6)+
+  box(557,279,202,119,mint,18)+center(658,354,'D-704',49,paper)+
+  docket(155,'P-907')+docket(418,'P-909')+circle(831,338,31,yellow)+
+  draw('M823 326v24m16-24v24',paper,9));
+}
+
 function enquiries(){
  const blue='#164b9b', muted='#656467', red='#ab3b21', white='#ffffff';
  const arrival=(x:number,y:number,ref:string,paper:string,ink:string)=>
@@ -113,6 +140,8 @@ function dates(){
 }
 const graphics:Record<ExamplePath,()=>string>={
  '/guides/inventory-stock-sync':inventory,
+ '/guides/physical-stock-count':timing,
+ '/tools/match-records':dispatch,
  '/guides/website-enquiries-to-crm':enquiries,
  '/tools/case-packs':cartons,
  '/tools/trim-planner':trim,

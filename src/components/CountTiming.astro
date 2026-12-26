@@ -1,0 +1,143 @@
+---
+import {checkCount,countClocks,countFields,shelfExample,timings} from '../lib/countTiming';
+import QuickContact from './QuickContact.astro';
+import ToolArt from './ToolArt.astro';
+const demo=checkCount(shelfExample);
+if(demo.status==='invalid')throw Error(demo.message);
+---
+<section id="count-check" tabindex="-1" aria-labelledby="count-title">
+ <div class="top">
+  <div>
+   <div class="eyebrow">Stock check</div>
+   <h3 id="count-title">Can one dispatch explain the gap?</h3>
+  </div>
+  <div class="art"><ToolArt type="count"/></div>
+ </div>
+ <p>Did the goods move before or after your count? Try this fictional example or enter whole pieces for one item in one bin.</p>
+ <div class="interactive" hidden>
+  <div class="qty">
+   {countFields.map(([key,label])=><label>{label}
+    <input id={'ct-'+key} type="text" inputmode="numeric" value={String(shelfExample[key])} spellcheck="false" autocomplete="off" aria-describedby="ct-error"/>
+   </label>)}
+  </div>
+  <div class="clock">
+   {countClocks.map(([name,question])=><fieldset>
+    <legend>{question}</legend>
+    <div class="options">
+     {timings.map((option,i)=><label>
+      <input type="radio" value={option} name={'ct-'+name} checked={shelfExample[name]===option} autocomplete="off"/>
+      <span>{['Before the count','After the count','Unsure'][i]}</span>
+     </label>)}
+    </div>
+   </fieldset>)}
+  </div>
+ </div>
+ <noscript><p>At the count the ERP showed 120 pieces, but the 12 had already left the shelf. The ERP recorded the dispatch later. Enable JavaScript to try a different sequence.</p></noscript>
+ <div role="status" aria-atomic="true">
+  <p id="ct-error" hidden></p>
+  <div id="ct-result" data-kind={demo.status}>
+   <div class="expected">
+    <div><span>Expected on shelf</span><strong id="ct-maths">{demo.equation}</strong></div>
+    <div><span>Counted</span><strong id="ct-counted">{shelfExample.shelf}</strong></div>
+   </div>
+   <h4 id="ct-label">{demo.label}</h4>
+   <p id="ct-detail">{demo.detail}</p>
+   <p id="ct-next">{demo.next}</p>
+  </div>
+ </div>
+ <div class="save" hidden>
+  <button type="button" id="ct-note" class="link">Save check (.txt) ↓</button>
+  <button type="button" id="ct-reset" class="link">Reset example</button>
+ </div>
+ <p class="scope">This checks one movement around a count. If other stock moved, review the full history first. Nothing is posted or uploaded.</p>
+ <div class="ask">
+  <QuickContact topic="count" caption="Do you count while dispatches are still going out? Ask about linking your scans to the ERP. Your figures stay here."/>
+ </div>
+</section>
+<script>
+ import {checkCount,countClocks,countFields,countNote,shelfExample,type CountInput} from '../lib/countTiming';
+ import {readStock,showStock} from '../lib/stock';
+ import {download} from '../lib/files';
+ const root=document.querySelector<HTMLElement>('#count-check')!;
+ const get=<T extends HTMLElement=HTMLElement>(key:string)=>root.querySelector<T>('#ct-'+key)!;
+ const input=(key:string)=>get<HTMLInputElement>(key);
+ const radio=(key:string)=>root.querySelector<HTMLInputElement>('input[name="ct-'+key+'"]:checked')?.value as CountInput['movement'];
+ const values=():CountInput=>({
+  book:readStock(input('book').value),shelf:readStock(input('shelf').value),sent:readStock(input('sent').value),
+  movement:radio('movement'),posting:radio('posting')
+ });
+ const result=get('result'),error=get('error'),save=get<HTMLButtonElement>('note');
+ const art=root.querySelector<HTMLElement>('.art')!;
+ const display=()=>{
+  const d=values(),r=checkCount(d);
+  for(const [key] of countFields)input(key).setAttribute('aria-invalid',String(r.fields.includes(key)));
+  art.dataset.movement=d.movement;
+  art.dataset.posting=d.posting;
+  error.hidden=r.status!=='invalid';
+  result.hidden=save.disabled=!error.hidden;
+  error.textContent=r.status==='invalid'?r.message:'';
+  if(r.status==='invalid')return;
+  result.dataset.kind=r.status;
+  result.querySelector<HTMLElement>('.expected')!.hidden=r.expected===null;
+  get('maths').textContent=r.equation;
+  get('counted').textContent=showStock(d.shelf);
+  get('label').textContent=r.label;
+  get('detail').textContent=r.detail;
+  get('next').textContent=r.next;
+ };
+ root.querySelectorAll('input').forEach(control=>control.addEventListener('input',display));
+ save.onclick=()=>{
+  const note=countNote(values());
+  if(note)download('aresyn-stock-count.txt',note);
+ };
+ get('reset').onclick=()=>{
+  for(const [key] of countFields)input(key).value=String(shelfExample[key]);
+  for(const [key] of countClocks)root.querySelector<HTMLInputElement>('input[name="ct-'+key+'"][value="'+shelfExample[key]+'"]')!.checked=true;
+  display();input('book').focus();
+ };
+ root.querySelectorAll<HTMLElement>('.interactive,.save').forEach(section=>section.hidden=false);
+ display();
+</script>
+<style>
+#count-check{background:white;border:1px solid var(--line);border-radius:20px;margin:25px 0 38px;padding:clamp(16px,2.3vw,30px);color:var(--ink);font-size:1rem;line-height:1.48;scroll-margin-top:100px;container-type:inline-size}
+.top,.save,.expected{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.top{flex-wrap:nowrap;gap:9px}
+.top h3{font-size:clamp(1.55rem,2.4vw,2rem);letter-spacing:-.032em;line-height:1.08;margin-top:9px}
+.top .eyebrow{margin:0;font-size:.72rem}
+.art{width:21%;max-width:126px;flex:none}
+.art :global(svg){display:block}
+.art[data-movement="after"] :global(.load){transform:translateX(-25px)}
+.art[data-posting="before"] :global(.hand){transform:rotate(-90deg)}
+.art[data-posting="unsure"] :global(.hand),.art[data-movement="unsure"] :global(.load){opacity:.32}
+@media(prefers-reduced-motion:no-preference){.art :global(.load),.art :global(.hand){transition:transform .26s ease,opacity .15s}}
+#count-check p{font-size:1rem;line-height:1.55;margin-top:12px}
+.qty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.qty label{display:flex;flex-direction:column;justify-content:space-between;line-height:1.3;font-size:.88rem;font-weight:580;gap:8px}
+.qty input{margin-top:0;font-size:1.15rem;padding:10px;font-weight:570;font-variant-numeric:tabular-nums}
+.qty input[aria-invalid=true]{border-color:var(--orange)}
+.clock{margin-top:22px;display:grid;gap:17px}
+fieldset{min-width:0;padding:0;border:0;margin:0}
+legend{padding:0;font-weight:610;font-size:1rem;line-height:1.38}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
+.options label{position:relative;cursor:pointer}
+.options input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0;padding:0;overflow:hidden;border:0}
+.options input+span{display:flex;align-items:center;justify-content:center;min-height:46px;height:100%;line-height:1.25;text-align:center;padding:7px 4px;font-weight:590;font-size:.95rem;border:1px solid #aeb5ab;border-radius:11px;color:var(--green)}
+.options input:checked+span{background:var(--green);border-color:var(--green);color:white}
+.options input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+.options label:hover span{text-decoration:underline;text-underline-offset:3px}
+#ct-result{margin-top:21px;padding:16px;border-radius:15px;background:#fef0da}
+#ct-result[data-kind=explained]{background:var(--sage)}
+#ct-error{color:var(--orange);font-weight:600}
+.expected{padding-bottom:13px;margin-bottom:15px;border-bottom:1px solid #25462d40}
+.expected span,.expected strong{display:block}
+.expected span{font-size:.88rem;color:var(--muted)}
+.expected strong{font-size:clamp(1.14rem,1.8vw,1.43rem);line-height:1.36;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#ct-label{font-size:1.2rem;line-height:1.25;letter-spacing:-.028em}
+#ct-result p{margin:8px 0 0}
+.save{gap:4px 16px;margin-top:10px}.save .link{font-size:.91rem}.save button:disabled{opacity:.58;cursor:default}
+#count-check .scope{font-size:.9rem;color:var(--muted)}
+.ask{border-top:1px solid var(--line);margin-top:18px}
+@container(max-width:420px){.qty{grid-template-columns:1fr;gap:8px}.qty label{display:grid;grid-template-columns:1fr minmax(0,47%);align-items:center}.qty input{font-size:1rem;padding:9px}.top .art{width:26%}.options input+span{font-size:.87rem}}
+@media(forced-colors:active){.options input:checked+span{border:3px double Highlight;text-decoration:underline}}
+@media print{.ask,.save{display:none!important}#count-check{break-inside:avoid}.options input:checked+span{border:3px solid}}
+</style>

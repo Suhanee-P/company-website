@@ -1,6 +1,8 @@
 // Public worked examples only. Never build a preview from visitor input.
 export const exampleLinks = {
  '/guides/inventory-stock-sync':'Of 120 pieces in stock, 24 are committed and 6 are on hold. The shop lists 96 for sale but only 90 can ship.',
+ '/guides/physical-stock-count':'The team dispatched 12 pieces at 09:06. At the 09:10 count, the ERP still showed 120 and the shelf held 108. The ERP changed at 09:18.',
+ '/tools/match-records':'The delivery proof example has two claims for stop D-704. Check P-907 and P-909 before accepting either record.',
  '/guides/website-enquiries-to-crm':'Two enquiries from one person. The CRM should keep F-31 and F-32 and ignore a repeat delivery of F-31.',
  '/tools/case-packs':'A 1,000-piece order fits ten cartons of 100. Changing to 96 per carton leaves a shortage of 40 pieces.',
  '/tools/trim-planner':'A 1,800 mm reel fits one 740 mm blank and two 505 mm blanks with 50 mm remaining across both edges.',

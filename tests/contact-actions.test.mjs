@@ -104,7 +104,7 @@ test('page labels match the worker, unmarked pages stay out and no form fields o
     assert.match(tag,/^<(?:a|button) /);
   }
  }
- for(const route of ['privacy','tools/match-records','tools/field-notes','tools/order-reader'])assert.ok(!read('dist/'+route+'.html').includes('data-contact-surface='),route);
+ for(const route of ['privacy','tools/lot-trace','tools/field-notes','tools/order-reader'])assert.ok(!read('dist/'+route+'.html').includes('data-contact-surface='),route);
  const src=read('src/components/ContactActions.astro').split('<script>')[1]+read('src/lib/contactActions.ts');
  assert.doesNotMatch(src,/\.href|\.value|\.location|\.referrer\b|\.cookie|clipboard|localStorage|sessionStorage|FormData|\.preventDefault|\.textContent|\.innerHTML|\.innerText|navigator\.userAgent|sendBeacon|console\./);
  assert.match(src,/isTrusted/);

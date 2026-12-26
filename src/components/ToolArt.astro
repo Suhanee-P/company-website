@@ -20,6 +20,26 @@ const {type}=Astro.props as {type:string};
     <path d="m117 34-10 9 10 9" stroke="#b44014" stroke-width="4"/>
    </g>
  </>}
+ {type==='count'&&<>
+   <path d="M13 97h154M13 91V25h58v66M10 55h64" stroke-width="3"/>
+   <g fill="#c4debf">
+    <rect x="21" y="32" width="42" height="23" rx="2"/>
+    <rect x="21" y="66" width="42" height="25" rx="2"/>
+   </g>
+   <path d="M30 44h8m-8 34h8M50 32v9m0 25v9" stroke-width="3"/>
+   <path d="M81 40h17m-7-7 7 7-7 7" stroke="#ab4010" stroke-width="3"/>
+   <g class="load">
+    <path d="M101 58h38v27h-38z" fill="#ffbc7c"/>
+    <path d="M115 58v11l5-3 5 3V58" fill="#fff8e6"/>
+    <path d="M95 85h49V63h9" stroke-width="3"/>
+    <circle cx="105" cy="91" r="5" fill="#fff7dd"/><circle cx="137" cy="91" r="5" fill="#fff7dd"/>
+   </g>
+   <g class="detail">
+    <circle cx="134" cy="31" r="23" fill="#fffdf6" stroke-width="3"/>
+    <path d="M134 13v3m18 15h-3m-15 18v-3m-18-15h3"/>
+    <path class="hand" style="transform-origin:134px 31px" d="M134 20v11l10 6" stroke="#ab4010" stroke-width="3.3"/>
+   </g>
+ </>}
  {type==='stock'&&<>
    <path d="M16 100V14h116v86M10 101h127M16 56h116" stroke-width="4"/>
    {[[24,22],[76,22],[24,66],[76,66]].map(([x,y],i)=><g transform={'translate('+x+' '+y+')'}>

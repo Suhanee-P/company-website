@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/gu", "/hi", "/services", "/services/*", "/trade", "/contact", "/guides/inventory-stock-sync", "/tools/software-brief", "/tools/brief", "/tools/case-packs", "/tools/trim-planner", "/tools/material-stock", "/resources", "/talk/*", "/api/*"],
+    "run_worker_first": ["/", "/gu", "/hi", "/services", "/services/*", "/trade", "/contact", "/guides/inventory-stock-sync", "/guides/physical-stock-count", "/guides/website-enquiries-to-crm", "/tools/match-records", "/tools/software-brief", "/tools/brief", "/tools/case-packs", "/tools/trim-planner", "/tools/material-stock", "/resources", "/talk/*", "/api/*"],
     "not_found_handling": "404-page"
   },
   // Preserve existing dashboard variables across deploys.

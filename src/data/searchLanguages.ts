@@ -4,6 +4,7 @@ import type {Language} from './homeLanguages.ts';
 // Each pair is Hindi followed by Gujarati. The example pages themselves are English.
 export const names:Readonly<Record<string,readonly [string,string]>>={
  '/guides/inventory-stock-sync':['दुकान और गोदाम के स्टॉक का मिलान करें','દુકાન અને ગોડાઉનનો સ્ટૉક સરખાવો'],
+ '/guides/physical-stock-count':['गिने हुए स्टॉक का ERP से मिलान करें','ગણેલા સ્ટૉકને ERP સાથે સરખાવો'],
  '/guides/website-enquiries-to-crm':['वेबसाइट से आई पूछताछ CRM में भेजें','વેબસાઇટની પૂછપરછ CRMમાં મોકલો'],
  '/tools/order-reader':['खरीद ऑर्डर की PDF और ईमेल मिलाएँ','ખરીદ ઑર્ડરની PDF અને ઈમેઇલ સરખાવો'],
  '/services/eu-buyer-research':['यूरोप में खरीदार खोजें','યુરોપમાં ખરીદદારો શોધો'],
