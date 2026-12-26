@@ -2,6 +2,24 @@
 const {type}=Astro.props as {type:string};
 ---
 <svg data-illustration={type} width="180" height="116" viewBox="0 0 180 116" fill="none" stroke="#224f40" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ {type==='material-stock'&&<>
+   <path d="M11 98h156M22 74v17M125 74v17" stroke-width="4"/>
+   <path d="M12 74h122v10H12z" fill="#93b59a"/>
+   <g stroke="#315246" stroke-width="2.2">
+   {[[53,16],[28,47],[81,47]].map(([x,y])=><g transform={'translate('+x+' '+y+')'}>
+    <path d="M11 0H43c18 0 18 26 0 26H11Z" fill="#afccc0"/>
+    <path d="M12 5h30m-30 6h32" stroke="#f7f5e6"/>
+    <ellipse cx="11" cy="13" rx="11" ry="13" fill="#f7e4ad"/>
+    <ellipse cx="11" cy="13" rx="4.4" ry="5.8" fill="#8d784f"/>
+   </g>)}
+   </g>
+   <g class="detail">
+    <path d="M135 61L158 87" stroke-width="11"/>
+    <circle cx="119" cy="42" r="26" fill="#fff9e8" stroke-width="4"/>
+    <path d="M107 43h24" stroke="#b44014" stroke-width="5"/>
+    <path d="m117 34-10 9 10 9" stroke="#b44014" stroke-width="4"/>
+   </g>
+ </>}
  {type==='stock'&&<>
    <path d="M16 100V14h116v86M10 101h127M16 56h116" stroke-width="4"/>
    {[[24,22],[76,22],[24,66],[76,66]].map(([x,y],i)=><g transform={'translate('+x+' '+y+')'}>

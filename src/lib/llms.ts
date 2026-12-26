@@ -15,6 +15,7 @@ export function summary(full=false){
    '## Evidence and tools',
    line('Company profile and worked examples','/resources','Read the in-house software profile, ERP pilot, European cotton buyer research and lot handover on the web. One-page PDFs are available.'),
    line('Corrugated board trim planner','/tools/trim-planner','Compare separate and mixed layouts for up to three compatible box orders on one reel. Check repeat counts, unused area and number of layouts locally. Planning example only.'),
+   line('Raw material stock check','/tools/material-stock','Compare spreadsheet receipts and issues with ERP records and a physical count. Find missing references even when the closing quantities agree. No records are posted.'),
    line('Case pack comparison','/tools/case-packs','Compare packs, cartons and pallet counts for the same unit target. Check overages and shortages with whole cartons before agreeing a quantity.'),
    line('Purchase order reader','/tools/order-reader','Compare one purchase order line with an email on your device. Text rules flag differences in four fields. A small local classifier suggests a queue. Review a template reply before copying it. No mail is sent.'),
    line('Software brief builder','/tools/software-brief','Describe a task, your current systems and a way to test the result. Explore six fictional examples. Save a text copy or choose whether to contact Aresyn.'),

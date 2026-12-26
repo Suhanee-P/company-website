@@ -16,6 +16,7 @@ export const directory:readonly Entry[]=[
  ['Compare two versions of an order','/tools/order-changes','purchase order changes revised revision delivery dates quantity item code differences earlier replacement'],
  ['Check quantities per carton and pallet','/tools/case-packs','case pack pieces packs pallets carton box shortage sheets units towels tissue refill packaging order'],
  ['Plan corrugated board cuts','/tools/trim-planner','cutting trim optimisation optimization layout boxes waste paper roll reel width strip cardboard deckle slitter packaging corrugator'],
+ ['Compare raw material stock','/tools/material-stock','factory check excel spreadsheet erp records movement inventory receipts goods incoming outgoing issues inward outward count physical reconciliation counting production warehouse closing balance register ledger weight quantity difference kg materials steel stores કાચો માલ કાચા સરવાળો કાચોમાલ કાચામાલના ગણતરી कच्चा कच्चे माल मिलान गिनती वजन materialbestand'],
  ['Match two CSV lists','/tools/match-records','sku spreadsheets reconcile files duplicates reviews merge mismatch supplier codes receipts catalogue music cues matching records excel'],
  ['Check an order before import','/tools/order-check','purchase orders carton item code csv validate exceptions human review worksheet'],
  ['Hand over shift notes offline','/tools/field-notes','german english maintenance captions subtitles transcript recording audio training search knowledge shift notes srt vtt deutsch schichtübergabe'],

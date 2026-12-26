@@ -92,6 +92,12 @@ For a local check, start the Worker and open `/tools/case-packs`. A search for �
 
 At `/tools/trim-planner`, the planner groups up to three exact orders with one board grade, one flute direction, one fixed width and a common cut length. Check the counts for every pattern before changing the solver. A 100-repeat block with 740 + 505 + 505 mm across a 1,800 mm reel leaves 5 m² unused at a one-metre cut length. Fractional order blocks are refused. The objective is fewest blocks, then fewest mixed blocks. The tool does not optimise for setup time, run feasibility on a particular machine or money. Keep comparison inputs out of public URLs, analytics and contact links. Tests use an independent partition enumeration to check small cases.
 
+## Raw material stock check
+
+At `/tools/material-stock`, compare the spreadsheet and ERP movements for one item in one store, with the same stock unit, cut-off and opening count. The two lists use the header `ref,item,store,unit,move,qty` with commas or tabs. References are case-sensitive and a repeated reference in either source stops the calculation. Positive IN and OUT quantities are represented in thousandths, with pieces restricted to whole units. Each list is limited to 250 rows and 24,000 characters.
+
+The first fixture reconciles 400 + 120 − 165 − 35 with a ledger missing the final issue. The second shows why equal totals can hide two missing rows. The third requires a physical recount. The tool saves a local review only. It does not post, value, time-order or approve movements. A matching quantity cannot detect the same omission in both inputs.
+
 ## Inventory guide
 
 The [stock comparison](https://aresyntechnologies.com/guides/inventory-stock-sync#stock-check) uses one unit, location and snapshot time. Inputs stay in the browser. Committed stock and other holds must be disjoint. Receiving the fictional delivery releases all incoming pieces immediately. Backorders and split releases need different rules. Use the 120, 24, 6 and 36 example to verify availability goes from 90 to 126 once and that the shop stays at 96 until the user changes it. Test an impossible count and check phone layouts and the text export. A contact shortcut must never include quantities.

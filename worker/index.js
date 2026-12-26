@@ -6,7 +6,7 @@ import {services} from '../src/data/services.ts';
 // messages, queries, referrers, header values or visitor identifiers here.
 const known=new Map([
  ['/', 'home'],['/services','software'],['/trade','trade'],['/contact','contact'],
- ['/guides/inventory-stock-sync','stock'],['/tools/software-brief','brief'],['/tools/case-packs','packs'],['/tools/trim-planner','trim'],['/resources','resources'],
+ ['/guides/inventory-stock-sync','stock'],['/tools/software-brief','brief'],['/tools/case-packs','packs'],['/tools/trim-planner','trim'],['/tools/material-stock','materials'],['/resources','resources'],
  ...[...technology,...services].map(s=>['/services/'+s.slug,s.topic==='software'?'orders':s.topic])
 ]);
 

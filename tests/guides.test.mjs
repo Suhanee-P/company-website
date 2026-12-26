@@ -38,7 +38,7 @@ test('guides expose their complete checklist, reset, save and dedicated project 
   assert.ok(page(slug).includes('href="/tools/brief?goal=suppliers"'));
 });
 test('the tools and guide cards have illustrations and all sample decisions work without JavaScript',()=>{
- const types=['lot-trace','brief','markets','order-check','tracker','sheet-size','case-packs','trim-planner'];
+ const types=['lot-trace','brief','markets','order-check','tracker','sheet-size','case-packs','trim-planner','material-stock'];
  for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);

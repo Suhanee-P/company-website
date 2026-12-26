@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolArt from '../../components/ToolArt.astro';
+import QuickContact from '../../components/QuickContact.astro';
+import Arrow from '../../components/Arrow.astro';
+import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
+import {columns} from '../../lib/materials';
+import '../../styles/materials.css';
+const path='/tools/material-stock';
+const choices=[['missing','Missing issue'],['offset','Equal totals'],['counted','Recount'],['own','Your lists']];
+const balances=[['sheet','Spreadsheet'],['erp','ERP'],['count','Physical count']];
+const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path),provider:{'@id':ORG_ID},
+ applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
+ featureList:['Compare receipt and issue references','Check two closing balances against a physical count','Save exceptions in a text file']};
+---
+<Base title="Raw material stock check | Compare a spreadsheet with ERP | Aresyn" description="Reconcile material receipts and issues. Find missing entries, different quantities and unexplained stock differences at one store. Run a local check without uploading files." path={path} schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Raw material stock',href:path}])]}>
+ <div id="material-example" class="wrap material" aria-label="Raw material stock comparison">
+  <section class="mat-heading">
+   <div><div class="eyebrow">Inventory · One item in one store</div>
+    <h1>Raw material <em>stock check</em></h1>
+    <p class="lead">Compare receipts and issues in a spreadsheet with the same movements in your ERP. See which references differ and how both balances compare with a physical count.</p>
+   </div>
+   <div class="mat-icon"><ToolArt type="material-stock"/></div>
+  </section>
+  <section id="mat-work" aria-label="Check two lists" hidden>
+   <div class="mat-tabs" role="group" aria-label="Choose stock records">
+    {choices.map(([key,name])=><button type="button" data-material={key} aria-pressed={key==='missing'}>{name}</button>)}
+   </div>
+   <p class="small" id="mat-story"></p>
+   <details id="mat-edit">
+    <summary id="mat-summary">View or edit the two lists</summary>
+    <p class="small" id="mat-help">Use one agreed opening balance and the same cut-off for the lists and physical count. Paste anonymised rows only. The check runs in this tab. Reload to discard your changes.</p>
+    <div class="mat-numbers">
+     <label>Opening balance<input id="mat-opening" autocomplete="off" inputmode="decimal" aria-describedby="mat-help" placeholder="400" maxlength="18"/></label>
+     <label>Physical count<input id="mat-count" autocomplete="off" inputmode="decimal" aria-describedby="mat-help" placeholder="320" maxlength="18"/></label>
+    </div>
+    <div class="mat-paste">
+     {['sheet','erp'].map(key=><label>{key==='sheet'?'Spreadsheet movements':'ERP movements'}<textarea id={'mat-'+key} rows="6" placeholder={columns} spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="mat-format"></textarea></label>)}
+    </div>
+    <p id="mat-format" class="small">Paste comma-separated or tab-separated rows, including the header. Use <b>IN</b> for receipts and <b>OUT</b> for issues. Enter positive quantities in kg, m or whole pcs.</p>
+    <details class="mat-rules"><summary>Column order and limits</summary>
+     <p>Use these six columns in order. Each list can have up to 250 movements and 24,000 characters. A header on its own means no movements.</p>
+     <pre>{columns+'\nR-101,CR-008,BAY-2,kg,IN,120\nI-204,CR-008,BAY-2,kg,OUT,16.5'}</pre>
+     <p>Use a unique line reference for each movement. Keep the same reference in both lists, including any leading zeroes. Codes are case-sensitive. Start with a letter or digit. Use up to 32 English letters or digits with full stops, underscores, colons, slashes or hyphens. Surrounding spaces are trimmed.</p>
+     <p>Enter up to nine digits before the decimal point. Kilograms and metres allow up to three decimal places. Leave out commas in numbers. Enter 0 for an empty opening balance or count.</p>
+    </details>
+    <div class="mat-act">
+     <button class="btn green" id="mat-run" type="button">Compare movements <span aria-hidden="true">↓</span></button>
+     <button class="link" id="mat-template" type="button">Save sample CSV</button>
+     <button class="link" id="mat-reset" type="button">Reset example</button>
+    </div>
+    <div class="mat-act" id="mat-confirm" hidden><span id="mat-warning"></span><button class="link" id="mat-discard" type="button">Discard</button><button class="link" id="mat-keep" type="button">Keep editing</button></div>
+   </details>
+   <p id="mat-status" role="status" aria-atomic="true"></p>
+   <div id="mat-output" hidden>
+    <div class="mat-panel">
+     <div class="mat-reason">
+      <div class="tag" id="mat-tag"></div><h2 id="mat-title" tabindex="-1"></h2>
+      <p id="mat-next"></p>
+     </div>
+     <div class="mat-chart" aria-label="Balances in the same unit">
+      {balances.map(([key,label])=><div class="mat-line">
+       <div><strong>{label}</strong><b id={'mat-'+key+'-value'}></b></div>
+       <div class="mat-track" aria-hidden="true"><i id={'mat-'+key+'-bar'}></i></div>
+       <p class="small" id={'mat-'+key+'-math'}></p>
+      </div>)}
+     </div>
+    </div>
+    <div class="mat-total"><h3 id="mat-issues"></h3><button id="mat-save" class="link" type="button" disabled>Save review as text <span aria-hidden="true">↓</span></button></div>
+    <p class="small" id="mat-compared"></p>
+    <ol id="mat-list"></ol>
+    <p class="small mat-foot">This checks quantities and line references only. It cannot confirm timing, valuation, product quality or a missing entry in both lists. It makes no stock adjustment.</p>
+   </div>
+  </section>
+  <noscript>Enable JavaScript for the comparison. You can still read the worked example below.</noscript>
+  <section class="mat-why">
+   <div>
+    <div class="eyebrow">Worked example · Fictional</div><h2>One issue changes the closing balance</h2>
+    <p>The store opens with 400 kg, receives 120 kg and issues 165 kg and 35 kg to production. The sheet closes at 320 kg. Without issue I-205 the ERP shows 355 kg. The physical count is 320 kg.</p>
+    <p>Find the original issue slip. Check the item, store, quantity and posting time before deciding which record to correct. If a 15 kg receipt and a 15 kg issue are both missing, the totals will still agree.</p>
+    <p class="small">For background, see ERPNext’s <a class="source" href="https://docs.frappe.io/erpnext/stock-ledger">stock ledger</a> and <a class="source" href="https://docs.frappe.io/erpnext/stock-reconciliation">physical reconciliation</a> guides. This example works without an ERP connection.</p>
+   </div>
+   <div><h3>Where does the first mismatch appear?</h3>
+    <p>We can build a check around the columns your store and accounts team already use. Start with the names of the two systems. Leave out private stock records.</p>
+    <QuickContact topic="materials" caption="Ask Hardik about a stock check for your team."/>
+    <a class="link" href="/guides/inventory-stock-sync#stock-check">Compare shop and warehouse stock <Arrow/></a>
+   </div>
+  </section>
+ </div>
+</Base>
+<script>
+import {startMaterials} from '../../lib/materials-view';
+startMaterials();
+</script>
