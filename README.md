@@ -72,6 +72,8 @@ The Worker logs the event `aresyn_navigation` only for a user-activated document
 
 The resources page offers HTML equivalents and context for downloadable documents. Keep its example numbers and claims aligned with the PDFs. The case pack tool counts only equal units and offers local plain-text exports.
 
+[Browser Run signals](https://developers.cloudflare.com/browser-run/reference/automatic-request-headers/) and known search agents can appear to be normal navigation. Where present, the application uses the headers only to skip a log entry. Results still reach the requester. Count a received enquiry only in the business inbox. A successful search job, click or app opening cannot confirm it.
+
 ## Inventory guide
 
 The [stock comparison](https://aresyntechnologies.com/guides/inventory-stock-sync#stock-check) uses one unit, location and snapshot time. Inputs stay in the browser. Committed stock and other holds must be disjoint. Receiving the fictional delivery releases all incoming pieces immediately. Backorders and split releases need different rules. Use the 120, 24, 6 and 36 example to verify availability goes from 90 to 126 once and that the shop stays at 96 until the user changes it. Test an impossible count and check phone layouts and the text export. A contact shortcut must never include quantities.

@@ -12,9 +12,12 @@ const known=new Map([
 
 function record(request,step,topic){
  const h=request.headers;
+ // Search for Agents and Browser Run can perform document navigations too.
+ // Check presence only. Never log headers, and keep every resource accessible.
+ if(h.has('cf-brapi-request-id')||h.has('cf-brapi-devtools')||h.has('cf-biso-devtools')||h.has('signature-agent'))return;
  if(request.method!=='GET'||h.get('sec-fetch-mode')!=='navigate'||h.get('sec-fetch-dest')!=='document'||
     h.get('sec-fetch-user')!=='?1'||h.has('sec-purpose')||h.has('purpose')||
-    /bot|crawler|spider|preview|headless|verification/i.test(h.get('user-agent')||''))return;
+    /bot|crawler|spider|preview|headless|verification|Cloudflare-AI-Search|ChatGPT-User|Claude-User|Epochal-Search/i.test(h.get('user-agent')||''))return;
  // A navigation is neither proof of a unique visitor nor confirmation of a sent message.
  console.log({event:'aresyn_navigation',step,topic});
 }

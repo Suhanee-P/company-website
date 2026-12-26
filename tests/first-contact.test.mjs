@@ -56,6 +56,21 @@ test('counts use only fixed labels and distinguish page opens from WhatsApp hand
   {event:'aresyn_navigation',step:'open_whatsapp',topic:'stock'}
  ]);
 });
+test('automated navigations keep full search and contact access without adding enquiry signals',async t=>{
+ const records=[];t.mock.method(console,'log',message=>records.push(message));
+ for(const metadata of [
+  {'user-agent':'Cloudflare-AI-Search'},{'user-agent':'CloudflareBrowserRenderingCrawler/1.0 (owned-zone)'},
+  {'user-agent':'ChatGPT-User/1.0'},{'user-agent':'Claude-User'},{'user-agent':'Epochal-Search'},
+  {'cf-brapi-request-id':'test'},{'cf-brapi-devtools':'test'},{'cf-biso-devtools':'1'},{'signature-agent':'test'}
+ ]){
+   const h={...nav,'user-agent':'Ordinary Browser',...metadata};
+   assert.equal((await go('/contact',h)).status,200);
+   assert.equal((await go('/talk/whatsapp/stock',h)).headers.get('location'),firstContact('stock').chat);
+ }
+ assert.deepEqual(records,[]);
+ await go('/contact',nav);
+ assert.deepEqual(records,[{event:'aresyn_navigation',step:'page',topic:'contact'}]);
+});
 test('one selectable email address and copy option appear in the page content before the footer',()=>{
  for(const path of ['index','contact','services','trade','resources','tools/case-packs','guides/inventory-stock-sync',...[...technology,...services].map(s=>'services/'+s.slug)]){
   const page=read(path).split('<footer')[0];
