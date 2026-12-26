@@ -1,25 +1,36 @@
 import {firstContact,whatsappRoute} from '../src/lib/firstContact.ts';
-import {technology} from '../src/data/technology.ts';
-import {services} from '../src/data/services.ts';
+import {surfaces as known} from '../src/lib/contactSurfaces.ts';
+import {contactAction} from '../src/lib/contactActions.ts';
 
-// Only fixed route names may reach the application log. We never record
-// messages, queries, referrers, header values or visitor identifiers here.
-const known=new Map([
- ['/', 'home'],['/services','software'],['/trade','trade'],['/contact','contact'],
- ['/guides/inventory-stock-sync','stock'],['/tools/software-brief','brief'],['/tools/case-packs','packs'],['/tools/trim-planner','trim'],['/tools/material-stock','materials'],['/resources','resources'],
- ...[...technology,...services].map(s=>['/services/'+s.slug,s.topic==='software'?'orders':s.topic])
-]);
-
-function record(request,step,topic){
+function excluded(request){
  const h=request.headers;
  // Search for Agents and Browser Run can perform document navigations too.
  // Check presence only. Never log headers, and keep every resource accessible.
- if(h.has('cf-brapi-request-id')||h.has('cf-brapi-devtools')||h.has('cf-biso-devtools')||h.has('signature-agent'))return;
+ return h.get('sec-gpc')==='1'||h.get('dnt')==='1'||
+    h.has('cf-brapi-request-id')||h.has('cf-brapi-devtools')||h.has('cf-biso-devtools')||h.has('signature-agent')||
+    h.has('sec-purpose')||h.has('purpose')||
+    /bot|crawler|spider|preview|headless|verification|Cloudflare-AI-Search|ChatGPT-User|Claude-User|Epochal-Search/i.test(h.get('user-agent')||'');
+}
+function record(request,step,topic){
+ const h=request.headers;
  if(request.method!=='GET'||h.get('sec-fetch-mode')!=='navigate'||h.get('sec-fetch-dest')!=='document'||
-    h.get('sec-fetch-user')!=='?1'||h.has('sec-purpose')||h.has('purpose')||
-    /bot|crawler|spider|preview|headless|verification|Cloudflare-AI-Search|ChatGPT-User|Claude-User|Epochal-Search/i.test(h.get('user-agent')||''))return;
+    h.get('sec-fetch-user')!=='?1'||excluded(request))return;
  // A navigation is neither proof of a unique visitor nor confirmation of a sent message.
  console.log({event:'aresyn_navigation',step,topic});
+}
+
+async function isEmpty(request){
+ // Workers may present an empty POST as a readable stream of length zero.
+ // Reject declared payloads without opening them. In the zero-length case,
+ // require the stream to be at EOF, just as a null body would be.
+ const length=request.headers.get('content-length');
+ if(length!==null&&length!=='0')return false;
+ if(!request.body)return true;
+ if(length!=='0')return false;
+ const reader=request.body.getReader();
+ try{return (await reader.read()).done}
+ catch{return false}
+ finally{reader.releaseLock()}
 }
 
 const headers={
@@ -27,7 +38,23 @@ const headers={
  'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"
 };
 export default {async fetch(request,env){
- const {pathname}=new URL(request.url);
+ const {pathname,origin,search}=new URL(request.url);
+ if(pathname.startsWith('/talk/choice/')){
+   // These bodyless POSTs never redirect. Log just the two validated labels,
+   // independently from navigation logs. A click need not lead to a message.
+   const parts=pathname.match(/^\/talk\/choice\/([a-z_]+)\/([a-z]+)$/);
+   const choice=parts&&contactAction(parts[1],parts[2]);
+   if(!choice||search)return new Response(null,{status:404,headers});
+   if(request.method!=='POST')return new Response(null,{status:405,headers:{...headers,Allow:'POST'}});
+   const h=request.headers;
+   if(!excluded(request)&&h.get('sec-fetch-site')==='same-origin'&&h.get('sec-fetch-mode')==='same-origin'&&
+      h.get('sec-fetch-dest')==='empty'&&[null,'null',origin].includes(h.get('origin'))&&
+      !h.has('cookie')&&!h.has('referer')&&!h.has('authorization')&&!h.has('content-type')&&
+      !h.has('transfer-encoding')&&await isEmpty(request)){
+     console.log({event:'aresyn_contact',...choice});
+   }
+   return new Response(null,{status:204,headers});
+ }
  if(pathname.startsWith('/api/'))return new Response('Use the contact page.',{status:410,headers});
  if(pathname.startsWith('/talk/')){
    const topic=whatsappRoute(pathname);

@@ -69,12 +69,12 @@ const first=technology[0];
      <details><summary>Preview the message</summary><pre id="message"></pre></details>
      <p class="small" id="app-note">The selected app will receive your draft. Check the text before you send it.</p>
      <div class="actions" id="send">
-      <a class="btn green sm" id="email">Open email <Arrow diagonal/></a>
-      <a class="btn light sm" id="chat" target="_blank" rel="noopener noreferrer">WhatsApp <Arrow diagonal/></a>
+      <a class="btn green sm" data-contact-action="email" id="email">Open email <Arrow diagonal/></a>
+      <a class="btn light sm" data-contact-action="whatsapp" id="chat" target="_blank" rel="noopener noreferrer">WhatsApp <Arrow diagonal/></a>
      </div>
      <div id="long" hidden>
       <button class="link" type="button" id="copy-message">Copy full message</button>
-      <p class="small">Paste it into an email to <a href={'mailto:'+site.email}>{site.email}</a> or a <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp chat</a>.</p>
+      <p class="small">Paste it into an email to <a data-contact-action="email" href={'mailto:'+site.email}>{site.email}</a> or a <a data-contact-action="whatsapp" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp chat</a>.</p>
      </div>
     </section>
     <a class="link" href={'/services/'+first.slug} id="details-link">Explore {first.short} <Arrow/></a>

@@ -1,0 +1,20 @@
+---
+import {surfaces} from '../lib/contactSurfaces';
+const {path}=Astro.props as {path:string};
+const topic=surfaces.get(path);
+---
+{topic&&<span hidden data-contact-surface={topic}></span>}
+<script>
+ import {contactCounter} from '../lib/contactActions';
+ const source=document.querySelector<HTMLElement>('[data-contact-surface]')?.dataset.contactSurface;
+ if(source&&typeof fetch==='function'){
+   const count=contactCounter(source,window.fetch.bind(window));
+   const privacy=()=>navigator.doNotTrack==='1'||(navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl===true;
+   for(const control of document.querySelectorAll<HTMLElement>('[data-contact-action]')){
+     const step=control.dataset.contactAction!;
+     control.addEventListener('click',e=>{
+       if(!e.defaultPrevented)count(step,e.isTrusted,document.visibilityState==='visible',privacy());
+     },{passive:true});
+   }
+ }
+</script>

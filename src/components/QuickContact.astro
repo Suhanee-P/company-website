@@ -8,11 +8,11 @@ if(!contact)throw Error('Check enquiry topic '+topic);
 <div class="quick" data-quick={topic}>
   {caption&&<p>{caption}</p>}
   <div class="channels">
-    <a class="btn green" href={import.meta.env.DEV?contact.chat:contact.route} data-chat rel="noopener noreferrer nofollow" target="_blank">
+    <a class="btn green" href={import.meta.env.DEV?contact.chat:contact.route} data-chat data-contact-action="whatsapp" rel="noopener noreferrer nofollow" target="_blank">
       <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.3 16.5A10 10 0 1 1 7.4 21L2 22.3Z"/><path fill="currentColor" d="M8.4 6.5c.5 0 .7.1.9.5l1 2.4c.2.4-.1.7-.9 1.6-.2.3 0 .5.4 1a9 9 0 0 0 3.4 2.6c.4.1.6-.2 1.4-1.2.2-.3.5-.3.9-.1l2 1c.4.2.5.3.4.9-.1 1.6-1.5 2.4-3 2.3-2.7-.4-5.2-2.3-6.9-4.6-1.7-2.3-2.2-4.6-.3-6.2.2-.2.5-.2.7-.2Z"/></svg>
       WhatsApp Hardik
     </a>
-    <a class="btn light" data-mail href={contact.mail}>
+    <a class="btn light" data-mail data-contact-action="email" href={contact.mail}>
       <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke-width="1.75" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
       Email Hardik
     </a>

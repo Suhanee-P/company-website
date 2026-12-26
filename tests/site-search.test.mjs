@@ -20,7 +20,7 @@ test('every public page is reachable by its search title, with a valid fragment 
 });
 test('business language leads to an exact example or service',()=>{
  for(const [q,p]of [
-  ['stock doesn’t match','/guides/inventory-stock-sync#stock-check'],['shop stock mismatch','/guides/inventory-stock-sync#stock-check'],
+  ['compare online shop warehouse stock to stop overselling inventory','/guides/inventory-stock-sync#stock-check'],['stock doesn’t match','/guides/inventory-stock-sync#stock-check'],['shop stock mismatch','/guides/inventory-stock-sync#stock-check'],
   ['proof of delivery','/tools/match-records'],['consignment POD','/tools/match-records'],['ડિલિવરીનો પુરાવો','/tools/match-records'],['डिलीवरी रसीद','/tools/match-records'],
   ['CRM lost leads','/guides/website-enquiries-to-crm#route-test'],['PDF orders','/tools/order-reader'],
   ['find a supplier','/services/india-sourcing'],['EU buyers','/services/eu-buyer-research'],

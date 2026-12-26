@@ -102,8 +102,8 @@ const schema=[faqPage(faq),...topics.map(s=>service({name:s.words[1],description
    <p class="lead">{t.language}</p>
    <p>{t.tell}</p>
    <div class="ind-address">
-    <a href={'mailto:'+site.email}>{site.email}</a>
-    <a href={site.whatsapp}>WhatsApp {site.phoneDisplay}</a>
+    <a data-contact-action="email" href={'mailto:'+site.email}>{site.email}</a>
+    <a data-contact-action="whatsapp" href={site.whatsapp}>WhatsApp {site.phoneDisplay}</a>
     <a href="/privacy" hreflang="en">{t.privacy} ({t.en})</a>
    </div>
   </div>
@@ -117,8 +117,8 @@ const schema=[faqPage(faq),...topics.map(s=>service({name:s.words[1],description
    <p id="ind-draft" aria-live="polite">{initial.body}</p>
    <p class="small">{t.add}</p>
    <div class="actions">
-    <a id="ind-email" class="btn" href={initial.email}>{t.email} <Arrow diagonal/></a>
-    <a id="ind-chat" class="btn green" href={initial.wa}>{t.wa} <Arrow diagonal/></a>
+    <a data-contact-action="email" id="ind-email" class="btn" href={initial.email}>{t.email} <Arrow diagonal/></a>
+    <a data-contact-action="whatsapp" id="ind-chat" class="btn green" href={initial.wa}>{t.wa} <Arrow diagonal/></a>
    </div>
   </div>
  </section>

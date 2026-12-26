@@ -3,7 +3,7 @@ import {names} from '../data/searchLanguages.ts';
 // A closed directory of public destinations. Visitor terms never become URLs.
 export type Entry = readonly [name:string, path:string, keywords:string];
 export const directory:readonly Entry[]=[
- ['Compare shop and warehouse stock','/guides/inventory-stock-sync#stock-check','inventory mismatch stock count wrong out of sync oversell overselling available stores quantities reserved shopify ecommerce woocommerce warehouse erp holds sku sell સ્ટોક સ્ટોકનો માલ દુકાન જથ્થો ગોડાઉન माल गोदाम दुकान स्टॉक भंडार lagerbestand'],
+ ['Compare shop and warehouse stock','/guides/inventory-stock-sync#stock-check','inventory mismatch stock count wrong out of sync oversell overselling online available stores quantities reserved shopify ecommerce woocommerce warehouse erp holds sku sell સ્ટોક સ્ટોકનો માલ દુકાન જથ્થો ગોડાઉન माल गोदाम दुकान स्टॉक भंडार lagerbestand'],
  ['Route website enquiries into a CRM','/guides/website-enquiries-to-crm#route-test','enquiry inquiry inquiries missing lost lead leads contact forms repeated duplicate follow up sales assign crm zoho webhook requests website questions પૂછપરછ સંપર્કપત્ર પૂછતાછ ફોર્મ લીડ पूछताछ फॉर्म लीड लीड्स'],
  ['Read a purchase order PDF and email','/tools/order-reader','AI extraction compare copy retyping manual data entry sales orders attachment invoice document reader difference revision dates messages पीडीएफ ऑर्डर आर्डर ઓર્ડર પીડીએફ bestellung'],
  ['Find European buyers','/services/eu-buyer-research','buyer importers distributors customers export companies EU Netherlands Germany market research target product textiles towels europe खरीदार ग्राहक ગ્રાહક ખરીદદાર નિકાસ europa'],

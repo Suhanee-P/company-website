@@ -9,9 +9,9 @@ const path=code.data.map((row,y)=>row.map((on,x)=>on?'M'+x+' '+y+'h1v1h-1z':'').
 <div class="phone">
   <div class="contact">
     <div class="tag">WhatsApp</div>
-    <a class="number" href={site.whatsapp} rel="nofollow noopener noreferrer" target="_blank">{site.phoneDisplay}</a>
+    <a class="number" data-contact-action="whatsapp" href={site.whatsapp} rel="nofollow noopener noreferrer" target="_blank">{site.phoneDisplay}</a>
     <p class="scan">Scan to open a chat on your phone. Your draft stays here.</p>
-    <a class="save" href="/downloads/hardik-prajapati.vcf" download="Hardik-Prajapati.vcf" type="text/vcard" rel="nofollow">
+    <a class="save" data-contact-action="save_contact" href="/downloads/hardik-prajapati.vcf" download="Hardik-Prajapati.vcf" type="text/vcard" rel="nofollow">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="9" cy="7" r="3.5"/><path d="M2.5 20v-1a6.5 6.5 0 0 1 13 0v1M19 7v6m-3-3h6"/>
       </svg>

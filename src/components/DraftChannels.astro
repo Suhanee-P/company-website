@@ -6,15 +6,15 @@ const {subject='',body=''}=Astro.props;
 ---
 <div class="channels no-print">
   <div class="actions" id="prefill">
-    <a class="btn green" id="wa" href={body?chatLink(body):site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp <Arrow diagonal/></a>
-    <a class="btn light" id="em" href={body?emailLink(subject,body):'mailto:'+site.email}>Open email <Arrow diagonal/></a>
+    <a class="btn green" id="wa" data-contact-action="whatsapp" href={body?chatLink(body):site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp <Arrow diagonal/></a>
+    <a class="btn light" id="em" data-contact-action="email" href={body?emailLink(subject,body):'mailto:'+site.email}>Open email <Arrow diagonal/></a>
   </div>
   <div id="copy-route" hidden>
     <p class="small" role="status">This message may be too long for a prefilled link. Copy it to keep every line.</p>
     <button class="btn green" type="button" id="copy-full">Copy full message</button>
     <p class="status" id="copy-state" role="status"></p>
     <label id="pick-message" hidden>Full message<textarea id="copy-source" readonly rows="6" spellcheck="false" autocomplete="off"></textarea></label>
-    <p class="small">Paste it into <a href={'mailto:'+site.email}>{site.email}</a> or a <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp chat</a>. Review it before sending.</p>
+    <p class="small">Paste it into <a data-contact-action="email" href={'mailto:'+site.email}>{site.email}</a> or a <a data-contact-action="whatsapp" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp chat</a>. Review it before sending.</p>
   </div>
 </div>
 <style>
