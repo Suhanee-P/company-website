@@ -1,5 +1,6 @@
 ---
 import EmailAddress from '../components/EmailAddress.astro';
+import PhoneContact from '../components/PhoneContact.astro';
 import QuickContact from '../components/QuickContact.astro';
 import HomeLanguages from '../components/HomeLanguages.astro';
 import DraftChannels from '../components/DraftChannels.astro';
@@ -13,13 +14,13 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 ---
 <Base path="/contact" title="Contact Aresyn Technologies | Software, IT and trade" description="Discuss software development, integration, cloud support or India–EU trade services with Hardik Prajapati in Gujarat. Contact us by email or WhatsApp." pageType="ContactPage">
 <section class="wrap split section">
-  <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to Hardik Prajapati</h1>
+  <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to <span>Hardik Prajapati</span></h1>
     <p class="lead">Send one question about software or India–EU trade. You can write in English, Hindi or Gujarati.</p>
     <QuickContact topic="other" showAddress={false} caption="Open a chat or email, then review and send in your app."/>
     <HomeLanguages contact/>
     <div class="stack indent contact-list">
+      <PhoneContact/>
       <div><div class="tag">Email</div><EmailAddress/></div>
-      <div><div class="tag">WhatsApp</div><a href={site.whatsapp}>{site.phoneDisplay}</a></div>
       <div><div class="tag">Based in</div><p>Gujarat, India · IST (UTC+5:30)</p></div>
     </div>
     <a href="#call-options" class="link call-link">Suggest a call <span aria-hidden="true">↓</span></a>
@@ -94,10 +95,11 @@ document.querySelector('#composer')!.addEventListener('input',update);
 document.querySelector('#copy')!.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(preview.textContent||'');status.textContent='Message copied.'}catch{status.textContent='Select the preview above to copy it manually.'}});
 </script>
 <style>
-.split{grid-template-columns:1fr 1.25fr;gap:7%}
-h1{font-size:clamp(2.5rem,5vw,4.6rem)}
-.call-link{margin:16px 18px 0 0}.contact-list{font-size:1.1rem}.contact-list .tag{margin-bottom:4px}
+.split{grid-template-columns:1fr 1.25fr;gap:7%;padding-top:clamp(32px,3.5vw,59px)}
+h1{font-size:clamp(2.42rem,4.15vw,3.75rem)}h1 span{display:block}
+.lead{margin-top:11px}
+.call-link{margin:16px 18px 0 0}.contact-list{font-size:1.1rem;margin-top:17px}.contact-list .tag{margin-bottom:4px}
 .contact-list p{margin-top:0}.contact-list a,.small a{overflow-wrap:anywhere}
 .tool>p{margin-top:10px}.tool h2{font-size:clamp(1.8rem,2.75vw,2.5rem)}details .formgrid{margin-top:12px}pre{margin-top:14px}
-@media(max-width:860px){.split{grid-template-columns:1fr;gap:40px}.contact-list{font-size:1rem;display:flex;flex-wrap:wrap;gap:18px}.contact-list>*{margin:0}}
+@media(max-width:860px){h1 span{display:inline}.split{grid-template-columns:1fr;gap:40px}.contact-list{font-size:1rem;display:flex;flex-wrap:wrap;gap:18px}.contact-list>*{margin:0}}
 </style>

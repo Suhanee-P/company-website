@@ -1,0 +1,47 @@
+---
+import {encode} from 'uqr';
+import {site} from '../data/site';
+// Render once at build time. The QR target is intentionally fixed, even when
+// someone types a private question or meeting suggestion into the composer.
+const code=encode(site.whatsapp,{ecc:'Q',border:4});
+const path=code.data.map((row,y)=>row.map((on,x)=>on?'M'+x+' '+y+'h1v1h-1z':'').join('')).join('');
+---
+<div class="phone">
+  <div class="contact">
+    <div class="tag">WhatsApp</div>
+    <a class="number" href={site.whatsapp} rel="nofollow noopener noreferrer" target="_blank">{site.phoneDisplay}</a>
+    <p class="scan">Scan to open a chat on your phone. Your draft stays here.</p>
+    <a class="save" href="/downloads/hardik-prajapati.vcf" download="Hardik-Prajapati.vcf" type="text/vcard" rel="nofollow">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="7" r="3.5"/><path d="M2.5 20v-1a6.5 6.5 0 0 1 13 0v1M19 7v6m-3-3h6"/>
+      </svg>
+      <span>Save contact <small>(.vcf)</small></span>
+    </a>
+  </div>
+  <svg class="scan code" data-chat-code viewBox={'0 0 '+code.size+' '+code.size} width={code.size*4} height={code.size*4}
+    role="img" aria-label="Scan this code to open a WhatsApp chat with Hardik Prajapati" shape-rendering="crispEdges">
+    <rect width={code.size} height={code.size} fill="#fff"/>
+    <path d={path} fill="#102b20"/>
+  </svg>
+</div>
+<style>
+.phone{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;padding:18px 20px;border-radius:18px;background:var(--sage)}
+.contact{min-width:0;flex:1 1 160px}
+.tag{color:var(--green);margin-bottom:3px}
+.number{font-size:clamp(.99rem,1.39vw,1.19rem);font-variant-numeric:tabular-nums;font-weight:560;letter-spacing:-.018em;text-decoration-color:#8b9f90}
+p.scan{font-size:.9rem;line-height:1.42;margin:10px 0 0;max-width:27ch}
+.code{background:white;border-radius:12px;flex-shrink:0}
+.save{display:inline-flex;align-items:center;min-height:44px;gap:7px;color:var(--green);font-size:.95rem;font-weight:640;text-decoration:none;margin:5px 0 -7px}
+.save small{font:inherit;font-size:.83rem;font-weight:500}
+.save:hover{text-decoration:underline;color:var(--orange)}
+.save svg{flex:none}
+@media(min-width:861px) and (max-width:1090px){.phone{padding:15px;gap:12px}.code{width:111px}.contact{flex-basis:146px}.save{font-size:.89rem}}
+@media(max-width:860px){.phone{flex-basis:100%}}
+@media(max-width:570px){
+ .phone{padding:13px 16px;gap:6px 14px}
+ .contact{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px 14px}
+ .tag{flex:1 0 100%;margin-bottom:0}.save{margin:0;font-size:.9rem}.number{display:inline-flex;align-items:center;min-height:40px}
+ .scan{display:none}
+}
+@media print{.phone{break-inside:avoid}.save{display:none}.scan{display:block}}
+</style>
