@@ -142,13 +142,15 @@ function showCapability(){
  const target=document.getElementById(id);
  if(target instanceof HTMLDetailsElement){
   target.open=true;
+  target.querySelector('summary')?.focus({preventScroll:true});
   target.scrollIntoView({block:'start'});
  }
 }
 window.addEventListener('hashchange',showCapability);
-document.querySelectorAll<HTMLAnchorElement>('.machine a[href^="#svc-"]').forEach(a=>a.addEventListener('click',()=>{
- if(location.hash===a.hash)showCapability();
-}));
+document.addEventListener('click',e=>{
+ const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[href^="#svc-"]'):null;
+ if(a&&location.hash===a.hash)showCapability();
+});
 const contact=document.getElementById('ind-choose')!;
 contact.hidden=false;refresh();showCapability();
 </script>

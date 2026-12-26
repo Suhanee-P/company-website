@@ -1,4 +1,5 @@
 import {searchPages} from './siteSearch';
+import {searchLink} from '../data/searchLanguages';
 export function startSearch(){
  const open=document.querySelector<HTMLButtonElement>('.find-page')!;
  const dialog=document.querySelector<HTMLDialogElement>('#directory')!;
@@ -7,6 +8,8 @@ export function startSearch(){
  const list=dialog.querySelector<HTMLElement>('#search-links')!;
  const state=dialog.querySelector<HTMLElement>('#search-state')!;
  const close=dialog.querySelector<HTMLButtonElement>('.close')!;
+ const lang=document.documentElement.lang;
+ const language=lang==='hi'||lang==='gu'?lang:'en';
  const render=()=>{
   const rows=searchPages(field.value);
   const label=!field.value.trim()?state.dataset.start:rows.length?state.dataset.match+' · '+rows.length:state.dataset.empty;
@@ -14,10 +17,12 @@ export function startSearch(){
   list.replaceChildren();
   for(const [name,url] of rows){
     const a=document.createElement('a');
-    a.href=url;
-    a.append(name);
+    const target=searchLink(name,url,language);
+    a.href=target.href;
+    a.hreflang=target.hreflang;
+    a.append(target.name);
     const type=document.createElement('small');
-    type.textContent=url.startsWith('/tools/')?'Tool':url.startsWith('/guides/')?'Guide':url.startsWith('/services/')?'Service':url.startsWith('/research')?'Research':'Page';
+    type.textContent=target.type;
     const arrow=document.createElement('span');
     arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';
     a.append(type,arrow);list.append(a);

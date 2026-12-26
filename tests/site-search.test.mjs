@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {directory,searchPages} from '../src/lib/siteSearch.ts';
+import {names,searchLink} from '../src/data/searchLanguages.ts';
 import {revisions} from '../src/data/revisions.ts';
 const page=path=>readFileSync('dist'+(path==='/'?'/index':path)+'.html','utf8');
 test('every public page is reachable by its search title, with a valid fragment where useful',()=>{
@@ -31,6 +32,52 @@ test('business language leads to an exact example or service',()=>{
   ['મોબાઇલ ઍપ','/services/mobile-app-development'],['સંપર્ક','/contact'],['ગુજરાતી','/gu'],['કાપડ','/research'],
   ['ऑर्डर','/tools/order-reader'],['ઓર્ડર','/tools/order-reader']
  ])assert.equal(searchPages(q)[0]?.[1],p,q);
+});
+test('each supported language finds the same 52 pages with its own names and verified destinations',()=>{
+ assert.deepEqual(Object.keys(names).sort(),Object.keys(revisions).sort());
+ for(const lang of ['hi','gu']){
+  const current=page('/'+lang);
+  assert.match(current,new RegExp('id="search-links" lang="'+lang+'"'));
+  assert.doesNotMatch(current,/स्क्रीन|સ્ક્રીન/);
+  assert.ok(current.includes(lang==='hi'?'उदाहरण और विवरण देखें':'ઉદાહરણ અને વિગતો જુઓ'));
+  const labels=new Set();
+  let sections=0;
+  for(const [title,url] of directory){
+   const native=searchLink(title,url,lang);
+   const expected=lang==='hi'?/[\u0900-\u097F]/u:/[\u0a80-\u0aff]/u;
+   assert.match(native.name,expected);
+   assert.match(native.type,expected);
+   assert.equal(searchPages(native.name)[0]?.[1],url,native.name);
+   labels.add(native.name);
+   if(native.href.startsWith('#')){
+    sections++;
+    assert.equal(native.hreflang,lang);
+    assert.ok(current.includes('id="'+native.href.slice(1)+'"'),native.href);
+   }else{
+    assert.equal(native.href,url);
+    assert.equal(native.hreflang,url==='/hi'?'hi':url==='/gu'?'gu':'en');
+   }
+   const english=searchLink(title,url,'en');
+   assert.deepEqual([english.name,english.href],[title,url]);
+  }
+  assert.equal(labels.size,directory.length);
+  assert.equal(sections,9);
+ }
+});
+test('local trade, software and contact questions lead to relevant examples',()=>{
+ for(const [q,expected]of [
+   ['माल का हिसाब','/tools/material-stock'],['માલનો હિસાબ','/tools/material-stock'],
+   ['गत्ते की कटाई','/tools/trim-planner'],['કાર્ટન દીઠ નંગ','/tools/case-packs'],
+   ['फ़ोन नंबर','/contact'],['ઈમેઇલ','/contact'],['ईमेल','/contact'],['जुड़ें','/contact'],
+   ['લીડ','/guides/website-enquiries-to-crm#route-test'],['जर्मन','/tools/field-notes'],
+   ['वेबसाइट बनवानी है','/services/custom-web-applications'],['મારે વેબસાઇટ બનાવવી છે','/services/custom-web-applications'],
+   ['सॉफ़्टवेयर','/services'],['સૉફ્ટવેર','/services'],['સૅમ્પલ','/tools/tracker'],
+   ['app development company near Anand Gujarat','/services/mobile-app-development'],
+   ['What does it cost?','/contact'],['How much do you charge?','/contact'],
+   ['Who is an ERP implementation partner?','/services/erp-api-integration#replay'],
+   ['sample work','/resources'],['sample tracker','/tools/tracker'],['work samples','/resources'],
+   ['website fix','/services/cloud-it-support']
+ ])assert.equal(searchPages(q)[0]?.[1],expected,q);
 });
 test('unknown terms, long strings and punctuation cannot turn into links or transmitted text',()=>{
  assert.equal(searchPages('    ').length,6);
