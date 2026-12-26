@@ -16,6 +16,7 @@ const introductions:Record<string,[string,string]>={
  suppliers:['Indian supplier research','Can you help us compare suppliers in India?'],
  orders:['Export sales software','Could we discuss how we track enquiries, samples and orders?'],
  documents:['Export document review','Could you help us check our records before we talk to a customs adviser?'],
+ stock:['Inventory sync','Our shop and warehouse show different stock counts. Could you help us check how the two systems handle orders and holds?'],
  packs:['Carton quantities','Can you help us check pack sizes and quantities before order entry?'],
  other:['General enquiry','I have a question about Aresyn’s services.']
 };

@@ -34,10 +34,10 @@ export const serviceViews:Record<string,ServiceView>={
  web:{
    heading:'What can people do in the browser?',
    includes:[
-    ['Customer and supplier portals','Let people sign in, submit requests, check progress and see the records they are allowed to access.'],
-    ['Business websites and online stores','Build fast pages, searchable catalogues and checkout flows that your team can update.'],
+    ['Customer and supplier portals','Let people sign in, upload files, check progress and see records based on their role.'],
+    ['Business websites and online stores','Build editable pages, searchable catalogues, filters and checkout flows. Your team can manage the content in a CMS.'],
     ['Product configuration','Help visitors choose sizes, materials and options. Check which combinations are available before a request is sent.'],
-    ['Internal tools and approvals','Give staff a shared queue, assign responsibilities and keep a history of approvals and changes.']
+    ['Internal tools and approvals','Give staff an admin dashboard with a shared queue, assignments and a history of approvals and changes.']
    ]
  },
  cloud:{

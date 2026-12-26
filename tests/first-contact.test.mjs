@@ -13,7 +13,7 @@ const read=path=>readFileSync('dist/'+path+'.html','utf8');
 const nav={'Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'};
 const go=(url,headers={},method='GET',status=200)=>worker.fetch(new Request(root+url,{headers,method}),{ASSETS:{fetch:async()=>new Response(null,{status})}});
 test('quick contact links address only approved channels and pass fixed introductions',async()=>{
- for(const key of [...artKeys,'home','software','trade','packs','other']){
+ for(const key of [...artKeys,'home','software','trade','packs','stock','other']){
   const contact=firstContact(key);
   assert.ok(contact);
   assert.ok(contact.mail.startsWith('mailto:'+site.email+'?'));
@@ -42,6 +42,8 @@ test('counts use only fixed labels and distinguish page opens from WhatsApp hand
  await go('/contact?topic=buyers&question=example',headers);
  await go('/talk/whatsapp/buyers?text=example',headers);
  await go('/services/erp-api-integration',headers);
+ await go('/guides/inventory-stock-sync?hand=123',headers);
+ await go('/talk/whatsapp/stock?incoming=9',headers);
  for(const silent of [{},{...nav,'Sec-Fetch-User':'?0'},{...nav,'Sec-Fetch-Dest':'image'},
    {...nav,'sec-purpose':'prefetch'},{...nav,'user-agent':'ExampleBot'}])await go('/talk/whatsapp/buyers',silent);
  await go('/services',headers,'HEAD');await go('/trade',headers,'GET',404);
@@ -49,11 +51,13 @@ test('counts use only fixed labels and distinguish page opens from WhatsApp hand
  assert.deepEqual(records,[
   {event:'aresyn_navigation',step:'page',topic:'contact'},
   {event:'aresyn_navigation',step:'open_whatsapp',topic:'buyers'},
-  {event:'aresyn_navigation',step:'page',topic:'integrations'}
+  {event:'aresyn_navigation',step:'page',topic:'integrations'},
+  {event:'aresyn_navigation',step:'page',topic:'stock'},
+  {event:'aresyn_navigation',step:'open_whatsapp',topic:'stock'}
  ]);
 });
 test('one selectable email address and copy option appear in the page content before the footer',()=>{
- for(const path of ['index','contact','services','trade','resources','tools/case-packs',...[...technology,...services].map(s=>'services/'+s.slug)]){
+ for(const path of ['index','contact','services','trade','resources','tools/case-packs','guides/inventory-stock-sync',...[...technology,...services].map(s=>'services/'+s.slug)]){
   const page=read(path).split('<footer')[0];
   for(const id of ['address','copy-email','email-result']){
    assert.equal(page.split('id="'+id+'"').length,2,path+' · '+id);

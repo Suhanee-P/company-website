@@ -118,7 +118,7 @@ footer .brand span{color:#ff793c}
 .prose h2:first-child{margin-top:0}
 .prose li{margin:.6em 0}
 .prose ul,.prose ol{margin:1.1em 0;padding-left:1.3em}
-.prose a,.source{color:var(--green);font-weight:600}
+.prose a:where(:not(.btn)),.source{color:var(--green);font-weight:600}
 .prose img,.frame{border-radius:18px;margin:24px auto;width:100%;height:auto}
 input,textarea,select{width:100%;min-width:0;border:1px solid #aeb5ab;border-radius:11px;background:white;padding:12px 14px;line-height:1.4;font-weight:430;font-size:1rem}
 textarea{resize:vertical;min-height:108px}

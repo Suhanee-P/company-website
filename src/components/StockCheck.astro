@@ -1,0 +1,124 @@
+---
+import {stockFields,sampleStock,reconcile} from '../lib/stock';
+import QuickContact from './QuickContact.astro';
+const result=reconcile(sampleStock);
+if(!result.ok)throw Error(result.message);
+---
+<section id="stock-check" aria-labelledby="stock-head">
+ <div class="stock-top">
+  <div><div class="eyebrow">Inventory check</div><h3 id="stock-head">How many can you sell?</h3></div>
+  <svg width="80" height="51" viewBox="0 0 92 57" stroke="#184c3d" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+   <path d="M7 8h49v35H7z" fill="#d9e7cc"/><path d="M56 19h16l11 12v12H56z" fill="#fff8eb"/>
+   <path d="M63 20v12h19M15 14h32M15 21h32M15 28h32M3 37h4" stroke-width="1.6"/>
+   <circle cx="20" cy="44" r="7.5" fill="#f4bb81"/><circle cx="70" cy="44" r="7.5" fill="#f4bb81"/><path d="M19 44h2m48 0h2" stroke-width="3"/>
+  </svg>
+ </div>
+ <p>One variant at one warehouse. All quantities are whole pieces. This fictional example runs in your browser and never updates a store.</p>
+ <div class="entry" hidden>
+  {stockFields.map(([key,name,hint])=><div>
+   <label for={'stock-'+key}>{name}</label>
+   <input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" id={'stock-'+key} aria-describedby={'stock-hint-'+key+' stock-error'} value={String(sampleStock[key])}/>
+   <small id={'stock-hint-'+key}>{hint}</small>
+  </div>)}
+ </div>
+ <div aria-live="polite" aria-atomic="true">
+  <p id="stock-error" hidden></p>
+  <div id="stock-result" class="answer">
+   <span class="kicker">Available from this warehouse</span>
+   <div class="sum"><strong id="stock-available">{result.available}</strong><span id="stock-formula">{result.formula}</span></div>
+   <div class="bar" aria-hidden="true">
+    <span class="free" id="stock-freeBar" style={'width:'+100*result.available/sampleStock.hand+'%'}></span>
+    <span class="taken" id="stock-reservedBar" style={'width:'+100*sampleStock.reserved/sampleStock.hand+'%'}></span>
+    <span class="stop" id="stock-heldBar" style={'width:'+100*sampleStock.held/sampleStock.hand+'%'}></span>
+   </div>
+   <div class="key">
+    <span><i class="free"></i>Available <b id="stock-freeCount">{result.available}</b></span>
+    <span><i class="taken"></i>Committed <b id="stock-reservedCount">{sampleStock.reserved}</b></span>
+    <span><i class="stop"></i>Held <b id="stock-heldCount">{sampleStock.held}</b></span>
+   </div>
+   <div class="diagnosis"><strong id="stock-label">{result.label}</strong>
+   <p id="stock-clues">{result.clues.join(' ')}</p></div>
+  </div>
+ </div>
+ <div class="lab" hidden>
+  <p id="stock-tip">Try a delivery. Move incoming pieces into available stock, then bring the example shop up to date.</p>
+  <div class="controls">
+   <button type="button" id="stock-receive">Receive delivery</button>
+   <button type="button" id="stock-match">Match shop count</button>
+  </div>
+  <div class="exports">
+   <button class="link" type="button" id="stock-save">Save comparison (.txt) ↓</button>
+   <button class="link" type="button" id="stock-reset">Reset example</button>
+  </div>
+ </div>
+ <noscript><p>For this example, the shop lists 96 pieces. The 36 on their way stay separate. Once received and released for sale, they raise availability to 126. Enable JavaScript to try your own figures.</p></noscript>
+ <div class="direct">
+  <QuickContact topic="stock" caption="Where do your stock counts differ? Name the two systems. Your figures stay out of the message."/>
+ </div>
+</section>
+<script>
+ import {sampleStock,stockFields,readStock,receive,reconcile,stockNote,showStock,pieces,type Stock,type StockKey} from '../lib/stock';
+ import {download} from '../lib/files';
+ const root=document.querySelector<HTMLElement>('#stock-check')!;
+ const get=<T extends HTMLElement=HTMLElement>(id:string)=>root.querySelector<T>('#stock-'+id)!;
+ const input=(id:StockKey)=>get<HTMLInputElement>(id);
+ const btn=(id:string)=>get<HTMLButtonElement>(id);
+ const values=():Stock=>Object.fromEntries(stockFields.map(([key])=>[key,readStock(input(key).value)])) as Stock;
+ function render(){
+  const data=values(),r=reconcile(data);
+  get('result').hidden=!r.ok;
+  get('error').hidden=r.ok;
+  get('error').textContent=r.ok?'':r.message;
+  for(const [key] of stockFields){
+   const invalid=!r.ok&&r.fields.some(name=>name===key);
+   if(invalid)input(key).setAttribute('aria-invalid','true');
+   else input(key).removeAttribute('aria-invalid');
+  }
+  btn('save').disabled=!r.ok;
+  btn('receive').disabled=!r.ok||!r.canReceive;
+  btn('match').disabled=!r.ok||r.gap===0;
+  get('tip').textContent=!r.ok?'Correct the quantities to try the delivery.':data.incoming&&!r.canReceive?'This delivery would take the on-hand count over 999,999,999. Try a smaller quantity.':data.incoming?'Try a delivery. Move incoming pieces into available stock, then bring the example shop up to date.':r.gap?'The delivery queue is empty. Try matching the shop to the available count.':'Both systems agree. Change a quantity to try another example.';
+  btn('receive').textContent=r.ok&&data.incoming?'Receive '+pieces(data.incoming):'Receive delivery';
+  btn('match').textContent=r.ok?(r.gap?'Set shop to '+showStock(r.available):'Shop count matches'):'Match shop count';
+  if(!r.ok)return;
+  get('available').textContent=showStock(r.available);
+  get('formula').textContent=r.formula;
+  for(const [key,count] of [['free',r.available],['reserved',data.reserved],['held',data.held]] as const){
+   get(key+'Count').textContent=showStock(count);
+   get(key+'Bar').style.width=(data.hand?100*count/data.hand:0)+'%';
+  }
+  get('label').textContent=r.label;
+  get('clues').textContent=r.clues.join(' ');
+ }
+ function apply(data:Stock){
+  for(const [key] of stockFields)input(key).value=String(data[key]);
+  render();
+ }
+ for(const [key] of stockFields)input(key).addEventListener('input',render);
+ btn('receive').onclick=()=>{const next=receive(values());if(next)apply(next)};
+ btn('match').onclick=()=>{const data=values(),r=reconcile(data);if(r.ok)apply({...data,shop:r.available})};
+ btn('reset').onclick=()=>{apply(sampleStock);input('hand').focus()};
+ btn('save').onclick=()=>{const v=values();if(reconcile(v).ok)download('stock-comparison.txt',stockNote(v))};
+ root.querySelectorAll<HTMLElement>('.entry,.lab').forEach(e=>e.hidden=false);
+ render();
+</script>
+<style>
+#stock-check{margin:28px 0 42px;scroll-margin-top:96px;padding:clamp(15px,2.2vw,30px);background:#fff;border:1px solid var(--line);border-radius:18px;font-size:1rem;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#stock-check [hidden]{display:none}.stock-top,.sum,.key,.exports,.controls{display:flex;align-items:center;justify-content:space-between;gap:9px 15px;flex-wrap:wrap}.stock-top{flex-wrap:nowrap}.stock-top svg{flex:none;width:min(22%,80px)}h3{font-size:clamp(1.48rem,2.2vw,1.92rem);line-height:1.12}.eyebrow{margin-bottom:8px}
+#stock-check p{margin-top:11px;font-size:.97rem;line-height:1.5}
+.entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin:20px 0}
+.entry>div:first-child{grid-column:1/-1}
+label{font-size:.94rem;font-weight:590;display:block}small{display:block;margin-top:4px;color:var(--muted);line-height:1.35}
+input{border-radius:8px;width:100%;min-width:0;padding:8px 11px;border:1px solid #98afa0;background:#fffdfa;font-size:1.07rem;min-height:44px;font-variant-numeric:inherit;margin:4px 0 0}
+input[aria-invalid=true]{border-color:var(--orange)}#stock-error{padding:14px;background:#fff2e9;color:#8d3413;border-radius:9px}
+.answer{padding:clamp(14px,2vw,22px);border-radius:12px;background:var(--sage)}.kicker{font-weight:540;font-size:.93rem}.sum strong{font-size:clamp(1.75rem,4vw,2.5rem);letter-spacing:-.04em;line-height:1.3}.sum span{font-weight:530;font-size:.99rem}
+.bar{height:17px;border-radius:5px;display:flex;overflow:hidden;background:white;margin:10px 0}
+.key{justify-content:flex-start;font-size:.86rem}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}.key b{font-weight:650}
+.free{background:#14684f}.taken{background:repeating-linear-gradient(115deg,#df9f48 0 4px,#fbcf8d 4px 6px)}.stop{background:#953c2b}
+.diagnosis{border-top:1px solid #bdcdbd;margin-top:17px;padding-top:15px}.diagnosis strong{font-size:1.14rem;line-height:1.32}#stock-check .diagnosis p{margin-top:5px}
+.controls{justify-content:flex-start;margin-top:12px}.controls button{border:1px solid var(--green);border-radius:22px;min-height:44px;padding:8px 15px;color:var(--green);font-size:.92rem;font-weight:560;overflow-wrap:anywhere}.controls button:enabled:hover{background:var(--sage)}
+.exports{gap:0 11px;margin-top:6px}.exports .link{font-size:.93rem;min-height:44px}button:disabled{opacity:.55;cursor:default}.direct{border-top:1px solid var(--line);margin-top:11px}
+@media(prefers-reduced-motion:no-preference){.bar span{transition:width .25s ease}}
+@media(max-width:370px){.entry{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:510px){.entry{column-gap:12px}label{font-size:.88rem}input{padding:8px}.stock-top svg{width:19%}.sum{gap:0 12px}.controls{gap:8px}.controls button{width:100%}}
+</style>

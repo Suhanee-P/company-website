@@ -138,6 +138,15 @@ const changes: [string, string[]][] = [
     '/services/eu-buyer-research',
     '/services/india-sourcing',
   ]],
+  ['2026-12-26T08:02:51+05:30', [
+    '/guides/inventory-stock-sync',
+    '/guides',
+    '/services/erp-api-integration',
+    '/services/custom-web-applications',
+    '/services/data-analytics',
+    '/privacy',
+    '/research',
+  ]],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {
