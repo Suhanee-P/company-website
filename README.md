@@ -102,9 +102,17 @@ At `/tools/trim-planner`, the planner groups up to three exact orders with one b
 
 ## Raw material stock check
 
-At `/tools/material-stock`, compare the spreadsheet and ERP movements for one item in one store, with the same stock unit, cut-off and opening count. The two lists use the header `ref,item,store,unit,move,qty` with commas or tabs. References are case-sensitive and a repeated reference in either source stops the calculation. Positive IN and OUT quantities are represented in thousandths, with pieces restricted to whole units. Each list is limited to 250 rows and 24,000 characters.
+At `/tools/material-stock`, compare the spreadsheet and ERP movements for one item in one store, with the same stock unit, cut-off and opening count. The standard format for either list uses the header `ref,item,store,unit,move,qty` with commas or tabs. References are case-sensitive and a repeated reference in either source stops the calculation. Positive IN and OUT quantities are represented in thousandths, with pieces restricted to whole units. Each list is limited to 250 rows and 24,000 characters.
 
-The first fixture reconciles 400 + 120 − 165 − 35 with a ledger missing the final issue. The second shows why equal totals can hide two missing rows. The third requires a physical recount. The tool saves a local review only. It does not post, value, time-order or approve movements. A matching quantity cannot detect the same omission in both inputs.
+The first fixture reconciles 400 + 120 − 165 − 35 with a ledger missing the final issue. The second shows why equal totals can hide two missing rows. The third requires a physical recount. The fourth catches an unexplained running balance even when the two movement lists and count agree. The tool saves a local review only. It does not post, value, time-order or approve movements. A matching quantity cannot detect the same omission in both inputs.
+
+### Selected columns from a stock ledger
+
+The ERP input also accepts exactly seven columns in any column order. Use `Item,Stock UOM,In Qty,Out Qty,Balance Qty,Warehouse,Voucher #`. These names and negative issues follow the English [ERPNext stock ledger report source](https://github.com/frappe/erpnext/blob/develop/erpnext/stock/report/stock_ledger/stock_ledger.py). Confirm the fields for your installation. This is a local arithmetic check on a prepared, anonymised extract. It has no ERP or network connection. Keep valuation, contact and other report fields out.
+
+Use one stock unit (`kg`, `m` or `pcs`) and one reference per movement. Keep the original posting sequence and include every change. In each row, one side must be active, with a positive receipt or a negative issue. The other side must be blank or zero. Check opening, total, multi-line and stock reconciliation entries separately. A missing, repeated or ambiguous reference stops the comparison. Do not arbitrarily rename or drop duplicate rows to make the check pass.
+
+The running check uses the previous reported quantity, or the opening quantity for the first row, plus the signed movement. The three bars separately compare the totals implied by each list and the physical count. A mismatch in any transition holds the review even when both totals agree. Order, date, unit mapping and completeness remain the user's responsibility. The fixed sample CSV contains no entered data. The text review contains the user's discrepancies.
 
 ## Inventory guide
 

@@ -4,18 +4,18 @@ import ToolArt from '../../components/ToolArt.astro';
 import QuickContact from '../../components/QuickContact.astro';
 import Arrow from '../../components/Arrow.astro';
 import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
-import {columns} from '../../lib/materials';
+import {columns,materialExamples} from '../../lib/materials';
 import '../../styles/materials.css';
 import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/material-stock';
 const preview=examplePreview(path)!;
-const choices=[['missing','Missing issue'],['offset','Equal totals'],['counted','Recount'],['own','Your lists']];
-const balances=[['sheet','Spreadsheet'],['erp','ERP'],['count','Physical count']];
+const choices=[['missing','Missing issue'],['offset','Equal totals'],['counted','Recount'],['ledger','Running balance'],['own','Your lists']];
+const balances=[['sheet','Spreadsheet'],['erp','ERP movements'],['count','Physical count']];
 const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path),image:abs(preview.ogImage),provider:{'@id':ORG_ID},
  applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
- featureList:['Compare receipt and issue references','Check two closing balances against a physical count','Save exceptions in a text file']};
+ featureList:['Compare receipt and issue references','Check two closing balances against a physical count','Check each reported stock ledger balance','Save exceptions in a text file']};
 ---
-<Base {...preview} title="Raw material stock check | Compare a spreadsheet with ERP | Aresyn" description="Reconcile material receipts and issues. Find missing entries, different quantities and unexplained stock differences at one store. Run a local check without uploading files." path={path} schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Raw material stock',href:path}])]}>
+<Base {...preview} title="Raw material stock check | Compare a spreadsheet with ERP | Aresyn" description="Reconcile a spreadsheet and ERP stock ledger. Find missing entries and check each running balance against the quantities received and issued. No file upload." path={path} schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Raw material stock',href:path}])]}>
  <div id="material-example" class="wrap material" aria-label="Raw material stock comparison">
   <section class="mat-heading">
    <div><div class="eyebrow">Inventory · One item in one store</div>
@@ -33,16 +33,26 @@ const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path
     <summary id="mat-summary">View or edit the two lists</summary>
     <p class="small" id="mat-help">Use one agreed opening balance and the same cut-off for the lists and physical count. Paste anonymised rows only. The check runs in this tab. Reload to discard your changes.</p>
     <div class="mat-numbers">
-     <label>Opening balance<input id="mat-opening" autocomplete="off" inputmode="decimal" aria-describedby="mat-help" placeholder="400" maxlength="18"/></label>
-     <label>Physical count<input id="mat-count" autocomplete="off" inputmode="decimal" aria-describedby="mat-help" placeholder="320" maxlength="18"/></label>
+     <div><label>Opening balance<input id="mat-opening" autocomplete="off" inputmode="decimal" aria-describedby="mat-opening-error mat-help" placeholder="400" maxlength="18"/></label><p class="mat-error" id="mat-opening-error"></p></div>
+     <div><label>Physical count<input id="mat-count" autocomplete="off" inputmode="decimal" aria-describedby="mat-count-error mat-help" placeholder="320" maxlength="18"/></label><p class="mat-error" id="mat-count-error"></p></div>
     </div>
     <div class="mat-paste">
-     {['sheet','erp'].map(key=><label>{key==='sheet'?'Spreadsheet movements':'ERP movements'}<textarea id={'mat-'+key} rows="6" placeholder={columns} spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="mat-format"></textarea></label>)}
+     {['sheet','erp'].map(key=><div><label>{key==='sheet'?'Spreadsheet movements':'ERP movements'}<textarea id={'mat-'+key} rows="6" placeholder={columns} spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby={'mat-'+key+'-error mat-format'}></textarea></label><p class="mat-error" id={'mat-'+key+'-error'}></p></div>)}
     </div>
-    <p id="mat-format" class="small">Paste comma-separated or tab-separated rows, including the header. Use <b>IN</b> for receipts and <b>OUT</b> for issues. Enter positive quantities in kg, m or whole pcs.</p>
-    <details class="mat-rules"><summary>Column order and limits</summary>
-     <p>Use these six columns in order. Each list can have up to 250 movements and 24,000 characters. A header on its own means no movements.</p>
+    <p id="mat-format" class="small">Paste rows with their headers, separated by commas or tabs. Use kg, m or whole pcs. The ERP box also accepts a running balance.</p>
+    <details class="mat-rules"><summary>Standard columns for either list</summary>
+     <p>Use these six columns in order. Use <b>IN</b> for receipts, <b>OUT</b> for issues and positive quantities. A header alone means no movements.</p>
      <pre>{columns+'\nR-101,CR-008,BAY-2,kg,IN,120\nI-204,CR-008,BAY-2,kg,OUT,16.5'}</pre>
+    </details>
+    <details class="mat-rules"><summary>ERP ledger with running balances</summary>
+     <p>Copy only these seven columns, in any column order, from a redacted report. These labels follow an English ERPNext stock ledger. Use the ERP box only. Keep every movement in posting order, with its balance after the movement.</p>
+     <pre>{materialExamples.ledger.erp}</pre>
+     <p>Each row needs a positive <b>In Qty</b> or a negative <b>Out Qty</b>. Leave the other blank or zero. Use <b>Voucher #</b> only when it identifies one movement in both lists. Stop if a voucher repeats or a row resets the balance. Check opening, total and adjustment rows separately.</p>
+     <p>The first movement starts from the opening balance. Each later step starts from the preceding <b>Balance Qty</b>. This keeps one jump from causing a warning on every later row.</p>
+     <button class="link" id="mat-ledger-template" type="button">Save ledger example CSV ↓</button>
+    </details>
+    <details class="mat-rules"><summary>Limits for both formats</summary>
+     <p>Use up to 250 movements and 24,000 characters per list. Mask the same item and warehouse with the same codes in both lists. Keep each identifier as text.</p>
      <p>Use a unique line reference for each movement. Keep the same reference in both lists, including any leading zeroes. Codes are case-sensitive. Start with a letter or digit. Use up to 32 English letters or digits with full stops, underscores, colons, slashes or hyphens. Surrounding spaces are trimmed.</p>
      <p>Enter up to nine digits before the decimal point. Kilograms and metres allow up to three decimal places. Leave out commas in numbers. Enter 0 for an empty opening balance or count.</p>
     </details>
@@ -68,6 +78,11 @@ const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path
       </div>)}
      </div>
     </div>
+    <section id="mat-ledger" aria-labelledby="mat-ledger-title" hidden>
+     <h3 id="mat-ledger-title"></h3>
+     <p id="mat-ledger-detail" class="small"></p>
+     <ol id="mat-transitions"></ol>
+    </section>
     <div class="mat-total"><h3 id="mat-issues"></h3><button id="mat-save" class="link" type="button" disabled>Save review as text <span aria-hidden="true">↓</span></button></div>
     <p class="small" id="mat-compared"></p>
     <ol id="mat-list"></ol>
@@ -80,6 +95,8 @@ const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path
     <div class="eyebrow">Worked example · Fictional</div><h2>One issue changes the closing balance</h2>
     <p>The store opens with 400 kg, receives 120 kg and issues 165 kg and 35 kg to production. The sheet closes at 320 kg. Without issue I-205 the ERP shows 355 kg. The physical count is 320 kg.</p>
     <p>Find the original issue slip. Check the item, store, quantity and posting time before deciding which record to correct. If a 15 kg receipt and a 15 kg issue are both missing, the totals will still agree.</p>
+    <h3>Why check a running balance?</h3>
+    <p>Choose <b>Running balance</b>. Both lists close at 320 kg. On line 3 the ledger starts at 520 kg and issues 165 kg. That leaves 355 kg, yet the report shows 370 kg. Comparing each line catches the gap before it disappears at closing.</p>
     <p class="small">For background, see ERPNext’s <a class="source" href="https://docs.frappe.io/erpnext/stock-ledger">stock ledger</a> and <a class="source" href="https://docs.frappe.io/erpnext/stock-reconciliation">physical reconciliation</a> guides. This example works without an ERP connection.</p>
    </div>
    <div><h3>Where does the first mismatch appear?</h3>

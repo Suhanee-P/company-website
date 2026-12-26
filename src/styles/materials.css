@@ -18,13 +18,24 @@
 .mat-paste textarea,.mat-rules pre{font-size:.9rem;font-family:ui-monospace,Consolas,monospace;tab-size:3;line-height:1.6;font-weight:420}
 .mat-paste textarea{resize:vertical;min-height:155px}
 #mat-format{margin:9px 0 12px}
-.mat-rules{padding:0}
+.mat-rules{padding:0}.mat-rules[open]{padding-bottom:15px}
+.mat-rules summary{padding-block:9px}
+#mat-ledger-template{margin-top:12px;min-height:42px;font-size:.96rem}
+.mat-why p+h3{margin-top:24px}
+#mat-ledger{margin:18px 0 24px;padding-block:4px 24px;border-bottom:1px solid var(--line)}
+#mat-ledger-detail{margin:6px 0 0}
+#mat-transitions{list-style:none;padding:0;margin:0;font-variant-numeric:tabular-nums}
+#mat-transitions li{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.36fr) minmax(0,1fr);align-items:center;gap:8px 18px;padding:16px 22px 16px 26px;background:var(--cream);border-radius:12px;margin-top:11px;font-size:.97rem;border-left:4px solid #b65320}
+#mat-transitions strong{font-size:.91rem}
+#mat-transitions b{font-weight:620;color:#8d350b}
+#mat-transitions span{font-weight:510;letter-spacing:-.01em}
 .mat-rules summary,.mat-rules p{font-size:.95rem}
 .mat-rules p,.mat-rules pre{margin-top:12px}
 .mat-rules pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .mat-act{margin-top:17px;gap:6px 25px;font-size:.93rem}
 .mat-act .link,.mat-total .link{min-height:44px}
 .material [aria-invalid=true]{outline:2px solid #b23c14;outline-offset:2px}
+.mat-error:not(:empty){display:block;margin-top:10px;font-size:.95rem;line-height:1.45;color:#922d0a;font-weight:610}
 #mat-status{font-size:.98rem;color:#922d0a;font-weight:600}
 #mat-status:not(:empty){margin-top:12px}
 .mat-hidden-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -56,7 +67,7 @@
 .mat-why{gap:6%;padding-block:clamp(35px,5vw,70px);border-top:1px solid var(--line);margin-top:clamp(30px,5vw,60px)}
 .mat-why p+p,.mat-why h3+p,.mat-why .link{margin-top:14px}
 @media(prefers-reduced-motion:no-preference){.mat-track i{transition:width .3s ease}}
-@media(max-width:900px){#mat-list li{grid-template-columns:repeat(2,minmax(0,1fr))}.mat-chart,.mat-reason{padding:22px}}
+@media(max-width:900px){#mat-transitions li{grid-template-columns:1fr;gap:6px;padding:16px 18px}#mat-list li{grid-template-columns:repeat(2,minmax(0,1fr))}.mat-chart,.mat-reason{padding:22px}}
 @media(max-width:750px){
  .mat-heading{display:block;position:relative}
  .mat-heading .eyebrow{padding-right:82px;font-size:.69rem;line-height:1.5;min-height:45px}
@@ -66,7 +77,7 @@
  .mat-panel,.mat-why,.mat-paste{grid-template-columns:1fr}
  .mat-why{gap:27px}
  .mat-tabs{gap:7px;display:grid;grid-template-columns:1fr 1fr}
- .mat-tabs button{font-size:.9rem;padding:9px 6px}
+ .mat-tabs button:last-child{grid-column:1/-1}.mat-tabs button{font-size:.9rem;padding:9px 6px}
  .mat-total .link{font-size:.91rem}
  .mat-numbers{gap:12px}
  .mat-numbers label{font-size:.84rem}

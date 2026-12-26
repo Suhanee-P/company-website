@@ -1,11 +1,12 @@
 import {asCsv,download} from './files';
-import {materialExamples,emptyMaterial,reviewMaterials,quantity,movementText,materialNote,type MaterialInput,type MaterialKey,type MaterialReview} from './materials';
+import {materialExamples,emptyMaterial,reviewMaterials,quantity,movementText,balanceMath,materialNote,type MaterialInput,type MaterialKey,type MaterialReview} from './materials';
 
 type Mode=keyof typeof materialExamples|'own';
 const explain:Record<Mode,string>={
  missing:'Fictional · One issue is absent from the ERP. Find the reference before correcting the balance.',
  offset:'Fictional · Two missing movements cancel each other out. Compare the references below.',
  counted:'Fictional · The same entries appear in both lists. The physical count is lower.',
+ ledger:'Fictional · Both lists and the shelf show 320 kg. Which ledger entries fail to add up?',
  own:'Use two anonymised lists. Your entries and the examples stay separate in this tab.'
 };
 export function startMaterials(){
@@ -14,13 +15,16 @@ export function startMaterials(){
  const keys:MaterialKey[]=['opening','count','sheet','erp'];
  const buttons=[...document.querySelectorAll<HTMLButtonElement>('[data-material]')];
  const start=(mode:Mode)=>mode==='own'?emptyMaterial():{...materialExamples[mode]};
- const drafts:Record<Mode,MaterialInput>={missing:start('missing'),offset:start('offset'),counted:start('counted'),own:start('own')};
+ const drafts:Record<Mode,MaterialInput>={missing:start('missing'),offset:start('offset'),counted:start('counted'),ledger:start('ledger'),own:start('own')};
  const edit=node<HTMLDetailsElement>('edit'),status=node('status'),result=node('output'),save=node<HTMLButtonElement>('save');
  let mode:Mode='missing';
  let current:MaterialReview|null=null;
  const fill=(k:string,text:string)=>{node(k).textContent=text};
  const refresh=()=>{
-   for(const key of keys)fields(key).removeAttribute('aria-invalid');
+   for(const key of keys){
+     fields(key).removeAttribute('aria-invalid');
+     fill(key+'-error','');
+   }
    current=null;result.hidden=true;save.disabled=true;status.textContent='';
    node('confirm').hidden=true;
  };
@@ -36,10 +40,29 @@ export function startMaterials(){
      node(key+'-bar').style.width=(v*100/scale)+'%';
      if(key==='count'){
        const gap=r.erp.closing-r.count;
-       fill('count-math',gap?'ERP is '+q(Math.abs(gap))+(gap>0?' higher.':' lower.'):'ERP agrees with the count.');
+       fill('count-math',gap?'ERP movements give '+q(Math.abs(gap))+(gap>0?' more.':' less.'):'Agrees with the ERP movements.');
      }else{
        const l=r[key];
        fill(key+'-math',q(r.opening)+' + '+q(l.received)+' in − '+q(l.issued)+' out');
+     }
+   }
+   const last=r.ledger.at(-1);
+   const steps=node('transitions');
+   steps.replaceChildren();
+   node('ledger').hidden=!last;
+   if(last){
+     const errors=r.ledger.filter(s=>s.expected!==s.reported);
+     fill('ledger-title',errors.length===0?'The running balance adds up':errors.length===1?'One balance to check':errors.length+' balances to check');
+     fill('ledger-detail',r.ledger.length+(r.ledger.length===1?' ledger row':' ledger rows')+' checked in order. Last reported balance '+q(last.reported)+'. Each step uses the previous reported balance or the opening figure.');
+     for(const step of errors){
+       const item=document.createElement('li');
+       const issue=document.createElement('strong'),math=document.createElement('span'),reported=document.createElement('b');
+       const delta=step.reported-step.expected;
+       issue.textContent=step.ref+' · line '+step.line;
+       math.textContent=balanceMath(step,r.unit);
+       reported.textContent='Reported '+q(step.reported)+' ('+(delta>0?'+':'')+q(delta)+')';
+       item.append(issue,math,reported);
+       steps.append(item);
      }
    }
    const n=r.differences.length;
@@ -63,9 +86,15 @@ export function startMaterials(){
   const r=reviewMaterials(drafts[mode]);
   if(!r.ok){
     edit.open=true;
-    fill('status',r.error);
+    fill(r.key+'-error',r.error);
     fields(r.key).setAttribute('aria-invalid','true');
-    if(jump)fields(r.key).focus();
+    if(jump){
+      fields(r.key).focus({preventScroll:true});
+      fields(r.key).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    }else{
+      status.classList.add('mat-hidden-label');
+      fill('status',r.error);
+    }
     return;
   }
   current=r;draw(r);
@@ -93,6 +122,11 @@ export function startMaterials(){
  });
  node('run').addEventListener('click',()=>{status.classList.remove('mat-hidden-label');compare(true)});
  node('template').addEventListener('click',()=>download('aresyn-example-movements.csv',asCsv(materialExamples.missing.sheet.split('\n').map(row=>row.split(','))),'text/csv'));
+ node('ledger-template').addEventListener('click',()=>{
+   // Only the fixed example supplies numeric cells. No entered data goes to CSV.
+   const rows=materialExamples.ledger.erp.split('\n').map((row,i)=>row.split(',').map((v,j)=>i&&j>=2&&j<=4?Number(v):v));
+   download('aresyn-example-ledger.csv',asCsv(rows),'text/csv');
+ });
  node('reset').addEventListener('click',()=>{
    fill('warning',mode==='own'?'Discard your entries in this tab?':'Discard changes to this example?');
    node('confirm').hidden=false;

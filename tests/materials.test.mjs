@@ -104,14 +104,104 @@ test('one quantity or direction conflict is distinguished and has a signed effec
  assert.equal(b.differences[0].reason,'Opposite direction');assert.equal(b.gap,-10000);
 });
 
+
+const running=materialExamples.ledger;
+const correctLedger=running.erp.replace(',370,',',355,');
+const corrected={...running,erp:correctLedger};
+
+test('checks each reported balance even when movements and closing figures agree',()=>{
+ const r=good(running);
+ assert.equal(r.matched,3);
+ assert.equal(r.differences.length,0);
+ assert.equal(r.gap,0);
+ assert.equal(r.clear,false);
+ assert.match(r.title,/I-204/);
+ assert.deepEqual(r.ledger.map(({line,before,expected,reported})=>[line,before,expected,reported]),[
+   [2,400000,520000,520000],[3,520000,355000,370000],[4,370000,335000,320000]
+ ]);
+ const saved=materialNote(r,true);
+ for(const t of ['Ledger rows checked · 3','Last balance reported · 320 kg','520 kg − 165 kg = 355 kg','Reported 370 kg','Difference +15 kg','Difference -15 kg','line 4 · I-205'])assert.ok(saved.includes(t),t);
+ assert.doesNotMatch(saved,/Both lists agree/);
+ const fixed=good(corrected);
+ assert.equal(fixed.clear,true);
+ assert.doesNotMatch(materialNote(fixed,false),/Check line/);
+ assert.deepEqual(good(missing).ledger,[]);
+});
+
+test('anchors each step to the previous reported quantity and shows simultaneous source issues',()=>{
+ const shifted=correctLedger.replace(',520,',',521,').replace(',355,',',356,').replace(',320,',',321,');
+ const r=good({...corrected,erp:shifted});
+ assert.deepEqual(r.ledger.filter(s=>s.reported!==s.expected).map(s=>s.ref),['R-101']);
+ assert.equal(r.clear,false);
+ assert.match(materialNote(r,false),/Last balance reported · 321 kg/);
+ const mixed=good({...running,sheet:missing.erp,count:'310'});
+ assert.match(mixed.next,/references/);
+ assert.match(mixed.next,/count also differs/);
+ assert.equal(mixed.differences[0].reason,'Only in ERP');
+ assert.equal(mixed.gap,-35000);
+ const badOpening=good({...corrected,opening:'401'});
+ assert.match(badOpening.title,/R-101/);
+ assert.equal(badOpening.ledger[0].expected,521000);
+});
+
+test('seven redacted ledger columns accept all 5040 permutations and retain the original row order',()=>{
+ function* order(list){
+  if(!list.length){yield [];return}
+  for(const i of list){
+   for(const suffix of order(list.filter(v=>v!==i)))yield [i,...suffix];
+  }
+ }
+ const lines=correctLedger.split('\n').map(l=>l.split(','));
+ let n=0;
+ for(const perm of order([0,1,2,3,4,5,6])){
+   const erp=lines.map(row=>perm.map(i=>row[i]).join(n%2===0?'\t':',')).join('\n');
+   const r=good({...corrected,erp});
+   assert.equal(r.clear,true);
+   assert.deepEqual(r.ledger.map(s=>s.ref),['R-101','I-204','I-205']);
+   n++;
+ }
+ assert.equal(n,5040);
+ const swapped=[lines[0],lines[2],lines[1],lines[3]].map(x=>x.join(',')).join('\n');
+ assert.match(good({...corrected,erp:swapped}).title,/I-204/);
+});
+
+test('blank opposite side, thousandths, explicit zero balances, BOM, tabs and leading zeroes remain exact',()=>{
+ const sheet=testList('003,01,B,kg,OUT,0.001\n03,01,B,kg,IN,0.001');
+ const erp='\uFEFF\r\n"Voucher #",Item,Warehouse,Stock UOM,Balance Qty,Out Qty,In Qty\r\n03,01,B,kg,0.001,,0.001\r\n003,01,B,kg,0,-0.001,';
+ const r=good({sheet,erp:erp.replaceAll(',','\t'),opening:'0',count:'0'});
+ assert.equal(r.clear,true);
+ assert.deepEqual(r.ledger.map(s=>[s.ref,s.change,s.reported,s.line]),[['03',1,1,3],['003',-1,0,4]]);
+});
+
+test('rejects ambiguous ledger signs, totals, units, duplicate references, extra data and incomplete columns',()=>{
+ for(const [from,to,re] of [
+  ['In Qty','Out Qty',/seven ledger/],['Voucher #','Voucher #,Client',/seven ledger/],
+  ['120,0,520','120,0,520,X',/seven columns/],['120,0,520','120,0,',/Balance Qty/],
+  ['120,0,520','120,-2,520',/one receipt/],['120,0,520','-120,0,520',/In Qty/],
+  ['120,0,520',',0,520',/one receipt/],['120,0,520','0,0,0',/one receipt/],
+  ['120,0,520','120,0,-2',/Balance Qty/],['120,0,520','120,0,5.1234',/Balance Qty/],
+  [',-165,',',165,',/negative Out Qty/],[',-165,',',- 165,',/minus sign/],
+  [',-165,',',−165,',/negative Out Qty/],[',-165,',',--165,',/minus sign/],
+  [',-165,',',-165e2,',/Out Qty/],['I-204','R-101',/repeats/],['BAY-2','BAY-3',/differs/],
+  ['R-101','=1+1',/reference/],['CR-008','AB-9',/differs/],['kg','m',/differs/]
+ ])bad({...corrected,erp:correctLedger.replace(from,to)},'erp',re);
+ bad({...corrected,sheet:correctLedger},'sheet',/header/);
+ bad({...corrected,erp:correctLedger.replaceAll(',kg,',',pcs,').replace('-165','-165.3'),sheet:running.sheet.replaceAll(',kg,',',pcs,')},'erp',/whole/);
+});
+
 test('the visible example, local-only data handling and a plain contact link survive release',()=>{
  const at=path=>readFileSync('dist/'+path+'.html','utf8');
  const html=at('tools/material-stock');
  for(const s of ['I-205','320 kg','355 kg','/talk/whatsapp/materials','id="mat-confirm" hidden','id="mat-save"','/guides/inventory-stock-sync#stock-check'])assert.ok(html.includes(s),s);
  assert.doesNotMatch(html,/<textarea[^>]*maxlength/);
- assert.equal(html.split('data-material=').length,5);
+ assert.equal(html.split('data-material=').length,6);
+ for(const field of ['opening','count','sheet','erp']){
+   assert.ok(html.includes('id="mat-'+field+'-error"'));
+   assert.ok(html.includes('aria-describedby="mat-'+field+'-error mat-'));
+ }
+ for(const label of ['Running balance','ERP ledger with running balances','mat-ledger-template','mat-transitions'])assert.ok(html.includes(label),label);
  for(const s of ['tools','services/data-analytics'])assert.ok(at(s).includes('href="/tools/material-stock"'));
- for(const t of ['material stock','Excel and ERP stock','compare raw stock','compare stock in spreadsheet and ERP','compare material receipts','stock ledger','raw material issues','કાચો માલ','कच्चा माल'])assert.equal(searchPages(t)[0][1],'/tools/material-stock',t);
+ for(const t of ['material stock','Excel and ERP stock','compare raw stock','compare stock in spreadsheet and ERP','compare material receipts','stock ledger','ERPNext balance','running balance','voucher ledger','raw material issues','કાચો માલ','कच्चा माल'])assert.equal(searchPages(t)[0][1],'/tools/material-stock',t);
  assert.match(readFileSync('dist/llms.txt','utf8'),/\/tools\/material-stock/);
  for(const name of ['materials','materials-view']){
   const src=readFileSync('src/lib/'+name+'.ts','utf8');
