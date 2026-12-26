@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Work order handover · Aresyn Technologies</title>
+<style>/*APP_STYLES*/</style>
+</head>
+<body>
+<a class="skip" href="#detail">Skip to the selected order</a>
+<header>
+ <div class="wrap bar">
+  <div class="brand">ARESYN<span>.</span> <small>Production</small></div>
+  <div class="actions">
+   <button id="edit" aria-expanded="false" aria-controls="editor" class="flat">Use my lists</button>
+   <button id="switch" hidden>Return to example</button>
+   <button id="download" class="primary">Save handover <span aria-hidden="true">↓</span></button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section class="intro">
+  <div>
+   <div class="kicker"><span class="lamp"></span> <span id="origin">Fictional shift</span> <span aria-hidden="true">/</span> Offline</div>
+   <h1>Where is the order?</h1>
+   <p>Track one day of work from the first piece made to the last one packed.</p>
+  </div>
+  <div class="clock">
+   <label for="cutoff">Review at <small>Local time</small></label>
+   <input type="time" id="cutoff" value="14:00" required>
+   <div class="times" id="times" role="group" aria-label="Review this shift at">
+    <button data-time="10:00">10:00</button><button data-time="12:00">12:00</button><button data-time="14:00">14:00</button><button data-time="16:00">16:00</button>
+   </div>
+  </div>
+ </section>
+ <noscript>Enable JavaScript in your browser to review the example. Nothing is sent from this page.</noscript>
+ <p id="notice" tabindex="-1" role="status" aria-live="polite"></p>
+ <section id="editor" class="panel" hidden>
+  <div class="bar"><h2 tabindex="-1" id="editTitle">Use your own lists</h2><button id="hide-editor">Close editor</button></div>
+  <p>Paste anonymised rows in the column order shown. Use tabs or commas, a header row and one local day. Keep names, customer records and confidential codes out. No file is uploaded or saved automatically.</p>
+  <details>
+   <summary>Column formats and sample files</summary>
+   <p>Plan up to 30 orders. Each job starts with no completed pieces. Enter the total due at each stage as one job quantity, then three target times in 24-hour format. Use the same unit throughout. Enter 1 to 1,000,000 pieces as whole numbers.</p>
+   <p>Enter up to 500 movements. Each row moves a quantity between stages. MAKE adds finished pieces for inspection. PASS accepts inspected pieces. HOLD pauses pieces at inspection. RELEASE moves held pieces to packing after approval. PACK finishes cleared pieces.</p>
+   <p>Use job and reference codes of 1–24 letters A to Z, digits, dots, underscores or dashes. Start with a letter or digit. Preserve capitalisation and leading zeroes. No quotes, grouping commas or line breaks in values. Times run from 00:00 to 23:59. Same-minute entries use row order. Identical repeats with the same job and reference count once. Conflicting entries stop the review.</p>
+   <div class="actions"><button id="save-plan">Sample plan CSV</button><button id="save-sample">Sample movements CSV</button></div>
+  </details>
+  <div class="sheets">
+   <label>Plan<textarea id="plan" rows="6" spellcheck="false" autocomplete="off" wrap="off" autocapitalize="off"></textarea></label>
+   <label>Movements<textarea id="postings" rows="6" spellcheck="false" autocomplete="off" wrap="off" autocapitalize="off"></textarea></label>
+  </div>
+  <p id="editError" tabindex="-1" role="alert" class="error"></p>
+  <div class="actions"><button id="apply" class="primary">Review my lists</button><button id="reset-editor">Revert editor</button></div>
+  <p class="fine">A successful review replaces the previous local lists. Your example stays separate. Export your handover and movements before closing or reloading this page.</p>
+ </section>
+ <section class="totals" aria-label="All jobs at the selected time">
+  <div><span>Planned pieces</span><b id="planned">—</b></div>
+  <div><span>Packed pieces</span><b id="packed">—</b></div>
+  <div><span>Pieces on hold</span><b id="holds">—</b></div>
+  <div><span>Jobs due or late</span><b id="late">—</b></div>
+ </section>
+ <div class="layout">
+  <section class="list"><div class="bar"><h2>Orders</h2><span id="counter"></span></div>
+   <div role="group" aria-label="Choose a job" id="orders"></div>
+   <p class="fine" id="cut-note"></p>
+   <details id="duplicates" hidden><summary id="dup-count"></summary><ul id="dup-list"></ul></details>
+  </section>
+  <article id="detail" class="panel">
+   <div class="bar">
+    <div><div class="kicker" id="detailLabel">Selected order</div><h2 id="job" tabindex="-1"></h2></div>
+    <button id="openRecord" aria-controls="record" aria-expanded="false">Record movement <span aria-hidden="true">+</span></button>
+   </div>
+   <p id="finding"></p>
+   <p id="recordNote" role="status" aria-live="polite"></p>
+   <section id="record" hidden>
+    <h3 id="recordTitle"></h3>
+    <p id="recordInfo"></p>
+    <div class="movement">
+     <label>Step<select id="action"></select></label>
+     <label>Pieces<input id="quantity" inputmode="numeric" autocomplete="off" placeholder="Whole pieces"></label>
+     <label>Reference<input id="reference" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="P-08"></label>
+    </div>
+    <p class="fine" id="available"></p>
+    <label class="agree" id="agree" hidden><input type="checkbox" id="approved"><span id="releaseNote"></span></label>
+    <p id="moveError" tabindex="-1" role="alert" class="error"></p>
+    <div class="actions"><button class="primary" id="add">Record locally</button><button id="fill"></button><button id="cancel">Cancel</button></div>
+   </section>
+   <figure>
+    <div class="bar"><h3>Where the pieces are</h3><span class="tag" id="pieces"></span></div>
+    <div class="spectrum" id="spectrum" aria-hidden="true"></div>
+    <dl id="legend"></dl>
+    <figcaption class="fine" id="legend-note"></figcaption>
+   </figure>
+   <div class="bar targets"><h3>Planned checkpoints</h3><small id="goal"></small></div>
+   <div id="checkpoints"></div>
+   <div class="actions minor">
+    <button id="shortcut" hidden></button>
+    <button id="undo" hidden>Undo last entry</button>
+    <button id="reset" hidden>Reset example</button>
+   </div>
+   <details id="ledger"><summary id="history-title">Movement history</summary><ol id="history"></ol></details>
+  </article>
+ </div>
+ <section class="foot panel">
+  <h2>Before handing over</h2>
+  <p>Check the original records and discuss any holds with the quality team. A target compares the full job quantity with what has been recorded by that time. A late completion stays visible even after a job catches up. Later movements do not count in an earlier view.</p>
+  <p>This is a single-day review for one sequence with no rework, scrap, cancelled pieces or carry-over. It does not predict dispatch, approve an inspection or update a machine or ERP. Each job starts from zero. The example is fictional.</p>
+  <div class="actions">
+   <button id="export">Save all movements CSV</button>
+   <button id="print">Print review</button>
+   <button id="forget" hidden>Clear local lists</button>
+   <button id="confirmClear" hidden>Yes, remove both lists and drafts</button>
+   <button id="keep" hidden>Keep lists</button>
+  </div>
+  <p class="fine">The handover covers all orders at the review time. The CSV includes later movements and repeated rows. Import codes as text to preserve leading zeros. Print shows the selected order and totals for all orders. Save exports privately. Reloading clears the session.</p>
+ </section>
+</main>
+<footer class="wrap bar"><b>Aresyn Technologies</b><span>Gujarat, India · Work order handover</span></footer>
+<script>/*APP_JS*/</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+import {planHeader,movementHeader} from './model.mjs';
+export const demoPlan=[planHeader,
+ 'WO-204,120,11:00,13:00,15:00',
+ 'WO-206,80,12:30,14:30,16:00',
+ 'WO-209,48,10:00,12:00,13:00',
+ 'WO-215,60,13:30,15:30,17:00'
+].join('\n');
+export const demoRows=[movementHeader,
+ '08:40,WO-209,C01,MAKE,48',
+ '09:40,WO-204,A01,MAKE,70',
+ '10:05,WO-209,C02,PASS,48',
+ '10:12,WO-204,A02,PASS,56',
+ '10:35,WO-204,A03,HOLD,12',
+ '10:45,WO-204,A04,MAKE,50',
+ '11:00,WO-204,A05,PACK,40',
+ '11:15,WO-206,B01,MAKE,60',
+ '11:50,WO-204,A06,PASS,52',
+ '12:03,WO-209,C03,PACK,48',
+ '12:22,WO-206,B02,MAKE,20',
+ '12:46,WO-215,D01,MAKE,45',
+ '12:50,WO-206,B03,PASS,65',
+ '13:12,WO-204,A07,PACK,50',
+ '13:20,WO-206,B04,PACK,45',
+ '13:22,WO-215,D02,MAKE,15',
+ '13:34,WO-215,D03,PASS,20'
+].join('\n');
