@@ -21,6 +21,20 @@ ref_id,supplier,sku,warehouse,item_code,description
 
 Each arrival has a unique receipt line ID. A single order can contain multiple such lines. Use a positive whole number of pieces with up to nine digits. Supplier, SKU, warehouse and item code follow the same syntax as local IDs. Match all three key fields exactly, including case. For example, 0042 and 42 are different values. The incoming item code may be blank. The reference item code and description are required. Stock levels never change in this tool.
 
+Proof of delivery
+
+First list
+drop_id,carrier,consignment,stop,expected_packs,proof_id
+
+Second list
+ref_id,carrier,consignment,stop,delivered_packs,proof_id,delivered_on
+
+Use one final dispatch record per carrier, consignment and stop. These three case-sensitive codes use the local ID format. A consignment can have several stops and a different carrier can reuse its number. Preserve leading zeros. Each dispatch needs a unique drop_id. Each register entry needs a unique ref_id, including competing entries for the same stop.
+
+Use a proof_id in the local ID format. Only the dispatch list can leave it blank. A proof ID must point to a single stop within a carrier across both lists. Use positive whole pack counts with up to nine digits. Counts must agree. Supply the recorded delivery day as YYYY-MM-DD with a year between 1000 and 9999. Only calendar validity is checked.
+
+The tool holds repeated dispatch keys, missing or competing matches, reused proof IDs across stops, missing or invalid register details and unequal quantities. A match cannot establish actual delivery, signature authenticity or the accuracy of the date. Review partial drops, returns and shared proofs outside this format. Never include images, names, signatures, addresses or tracking links.
+
 Cue sheets
 
 First list
@@ -44,7 +58,7 @@ fill       One reference proposes a missing code.
 correct    One reference proposes a different code. Verify it, type the exact displayed proposal and approve it before release.
 hold       Duplicate input ID, invalid input, missing reference or multiple references. No row on hold can be approved.
 
-Invalid reference lists stop the whole comparison. Multiple references for the same key block that key even when their values agree. Correct the authoritative records or refer the matter to an appropriate reviewer. Never delete legitimate relationships to force a one-to-one result.
+Invalid reference lists stop the whole comparison. In delivery mode, an invalid reference row ID or key stops the comparison. A bad proof ID, date or pack count holds the affected stop. Multiple references for the same key block that key even when their values agree. Correct the authoritative records or refer the matter to an appropriate reviewer. Never delete legitimate relationships to force a one-to-one result.
 
 Approved CSV
 
@@ -52,11 +66,14 @@ One line per explicitly approved input row. The first column, dataset, distingui
 
 Review JSON
 
-The root contains format (aresyn-review-1), mode (stock or cues), dataset (fictional or user), items, groups and references. The items list includes every input row, the line number, original trimmed fields, a group index, a proposed code or null, decision type, explanation and approval flag. Use the zero-based group index to read a list of reference IDs from groups. A null group means no matching key. Look up those IDs by ref_id in references. Unused reference rows are omitted. The log contains the underlying records. Keep it private.
+The root contains format (aresyn-review-1), mode (stock, proof or cues), dataset (fictional or user), items, groups and references. The items list includes every input row, the line number, original trimmed fields, a group index, a proposed code or null, decision type, explanation and approval flag. Use the zero-based group index to read a list of reference IDs from groups. A null group means no matching key. Look up those IDs by ref_id in references. Unused reference rows are omitted. The log contains the underlying records. Keep it private.
 
 A reviewer may undo an approval before download. Editing either list clears decisions for the pair. Reloading clears the page session. Files already saved are unaffected. The log does not authenticate an approver or record a history of prior sessions.
 
 Further reading
+
+DHL Express India on delivery details and electronic proof of delivery
+https://www.dhl.com/discover/en-in/ship-with-dhl/start-shipping/how-to-track-dhl-express-shipment
 
 Recording identifier structure
 https://isrc.ifpi.org/isrc-standard/isrc-structure

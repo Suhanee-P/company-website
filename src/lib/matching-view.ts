@@ -12,7 +12,10 @@ const start=(mode:Mode,demo:boolean):Session=>{
 };
 const labels={confirm:'Match',correct:'Conflict',fill:'Missing code',hold:'On hold',approved:'Approved'};
 const headers={confirm:'The codes agree',correct:'The codes disagree',fill:'One code is missing',hold:'Check the source',approved:'Approved for export'};
+const modes=Object.keys(matchConfig) as Mode[];
 const fieldNames:Record<string,string>={
+ drop_id:'Dispatch ID',carrier:'Carrier',consignment:'Consignment',stop:'Stop',expected_packs:'Expected packs',
+ delivered_packs:'Delivered packs',proof_id:'Proof ID',delivered_on:'Delivered on',
  receipt_line:'Receipt line',supplier:'Supplier',sku:'SKU',warehouse:'Warehouse',pieces:'Pieces',item_code:'Item code',
  ref_id:'Reference ID',description:'Item',cue_id:'Cue',isrc:'ISRC',territory:'Territory',start_ms:'Start (ms)',duration_ms:'Duration (ms)',
  iswc:'ISWC',work_label:'Work label',publisher:'Publisher',ipi_name:'IPI name number',declared_share_pct:'Reported share (%)'
@@ -39,7 +42,8 @@ export function startMatcher(){
    if(!sessions.has(key))sessions.set(key,start(mode,demo));
    return sessions.get(key)!;
  }
- let active=pick(new URLSearchParams(location.search).get('example')==='cues'?'cues':'stock',true);
+ const example=new URLSearchParams(location.search).get('example');
+ let active=pick(modes.find(m=>m===example)??'stock',true);
  const kind=(r:Match)=>active.approved.has(r)?'approved':r.action;
  const serial=[0,0];
  function warn(message:string){
@@ -49,10 +53,11 @@ export function startMatcher(){
  }
  function refresh(){
   const {mode,demo,raw}=active,config=matchConfig[mode];
-  for(const id of ['stock','cues'])btn(id).setAttribute('aria-pressed',String(mode===id));
+  for(const id of modes){
+   btn(id).setAttribute('aria-pressed',String(mode===id));
+   el('explain-'+id).hidden=mode!==id;
+  }
   el('how').textContent=config.caption;
-  el('explain-stock').hidden=mode!=='stock';
-  el('explain-cues').hidden=mode!=='cues';
   el('tag').textContent=demo?'Fictional example':'My lists · Local';
   el('tag').dataset.own=String(!demo);
   btn('switch').textContent=demo?'Use my files':'See example';
@@ -87,7 +92,7 @@ export function startMatcher(){
  }
  function controls(){
   const busy=active.pending.size>0;
-  for(const b of ['switch','stock','cues','compare'])btn(b).disabled=busy;
+  for(const b of ['switch',...modes,'compare'])btn(b).disabled=busy;
   btn('export').disabled=busy||!active.approved.size;
   btn('log').disabled=busy||!active.rows.length;
  }
@@ -126,7 +131,7 @@ export function startMatcher(){
    feedback('Prepared a blank '+c.names[i].toLowerCase()+' template.');
   };
  }
- for(const id of ['stock','cues'] as const)btn(id).onclick=()=>go(id,active.demo);
+ for(const id of modes)btn(id).onclick=()=>go(id,active.demo);
  btn('switch').onclick=()=>go(active.mode,!active.demo);
  btn('clear').onclick=()=>{
   if(active.demo)return;
@@ -207,17 +212,20 @@ export function startMatcher(){
     flow.append(block('Incoming',r.before||'Blank'),create('span','→'),block(approved?'Approved':'Reference',r.proposed));
     detail.append(flow);
     const ref=r.matches[0];
-    detail.append(create('p',ref.ref_id+' · '+ref[c.label]+(active.mode==='cues'?' · '+ref.publisher+' · reported '+ref.declared_share_pct+'%':''),'small'));
+    const note=active.mode==='proof'?'Stop '+ref.stop+' · '+ref.delivered_packs+' packs · '+ref.delivered_on:
+     ref[c.label]+(active.mode==='cues'?' · '+ref.publisher+' · reported '+ref.declared_share_pct+'%':'');
+    detail.append(create('p',ref.ref_id+' · '+note,'small'));
    }
    const source=create('details');
    source.append(create('summary','Source rows · '+r.matches.length+' '+(r.matches.length===1?'reference':'references')),create('p',c.names[0]),fields(r.row));
    for(const m of r.matches.slice(0,10)){
     const box=create('div',undefined,'mt-proof');
-    box.append(create('strong',m.ref_id+' · '+m[c.label]),fields(m));
+    const description=active.mode==='proof'?(m.proof_id||'Proof ID missing'):m[c.label];
+    box.append(create('strong',m.ref_id+' · '+description),fields(m));
     source.append(box);
    }
    if(r.matches.length>10)source.append(create('p','Showing ten references. Download the review log to see all matching rows.'));
-   if((r.action==='hold'&&r.matches.length>0)||(!active.demo&&active.mode==='cues'))source.open=true;
+   if((r.action==='hold'&&(r.matches.length>0||active.mode==='proof'))||(!active.demo&&active.mode!=='stock'))source.open=true;
    detail.append(source);
    if(r.action==='hold')return;
    const group=create('div',undefined,'mt-check');

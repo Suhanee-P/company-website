@@ -60,6 +60,7 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     {s.topic==='web'&&<a class="link" href="/tools/trim-planner">Try a cutting planner for corrugated board <Arrow/></a>}
     {(s.topic==='data'||s.topic==='integrations')&&<a class="link" href="/guides/inventory-stock-sync#stock-check">Compare shop and warehouse stock <Arrow/></a>}
     {(s.topic==='web'||s.topic==='integrations')&&<a class="link" href="/guides/website-enquiries-to-crm">Test how enquiries reach your CRM <Arrow/></a>}
+    {s.topic==='integrations'&&<a class="link" href="/tools/match-records?example=proof">Match proof of delivery to the right stop <Arrow/></a>}
     {s.topic==='integrations'&&<a class="link" href="/guides/custom-software-vs-saas">Compare software options <Arrow/></a>}</div>}
     <a class="link indent" href={family.href}>All {tech?'software and IT':'trade'} services <Arrow/></a></div></section>
   {tech&&<aside class="wrap related"><h3>Related capabilities</h3>{related.map(other=><a class="link" href={'/services/'+other.slug}>{other.short} <Arrow diagonal/></a>)}</aside>}

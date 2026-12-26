@@ -6,18 +6,19 @@ import {abs,ORG_ID,breadcrumb} from '../../lib/seo';
 import {examples,matchConfig} from '../../lib/matching';
 const path='/tools/match-records';
 const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(path),applicationCategory:'BusinessApplication',operatingSystem:'Any',
- browserRequirements:'Requires JavaScript',provider:{'@id':ORG_ID},featureList:['Compare two CSV or tab-separated lists','Hold duplicate and unmatched records','Approve individual corrections','Download approved rows or a separate review log']};
+ browserRequirements:'Requires JavaScript',provider:{'@id':ORG_ID},featureList:['Compare two CSV or tab-separated lists','Match proof of delivery by carrier, consignment and stop','Hold duplicate and unmatched records','Approve individual corrections','Download approved rows or a separate review log']};
 ---
-<Base path={path} title="Match two CSV files and review duplicates | Aresyn" description="Match supplier items with stock receipts or compare a media cue sheet with a catalogue. Hold duplicates, check conflicts and download reviewed rows locally." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Match records',href:path}])]}>
+<Base path={path} title="Match two CSV files and review duplicates | Aresyn" description="Match stock receipts, proof of delivery or media cue sheets in two CSV files. Hold duplicates, check conflicts and download reviewed rows locally." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Match records',href:path}])]}>
 <section class="wrap mt-intro">
  <div class="eyebrow">Data and reporting · CSV record matcher</div>
  <h1>Which rows belong together?</h1>
- <p class="lead">Compare two CSV files for stock receipts or media cue sheets. Check duplicate references and export the matches you approve. Your data stays in this tab.</p>
+ <p class="lead">Compare two CSV files for stock receipts, proof of delivery or media cue sheets. Check duplicate references and export the matches you approve. Your data stays in this tab.</p>
 </section>
 <section id="matcher" class="wrap mt-app" aria-label="Match and review records" hidden>
  <div class="mt-controls between">
   <div class="mt-tabs" role="group" aria-label="Record type">
    <button id="mt-stock" type="button" aria-pressed="true">Stock receipts</button>
+   <button id="mt-proof" type="button" aria-pressed="false">Delivery proof</button>
    <button id="mt-cues" type="button" aria-pressed="false">Media cue sheet</button>
   </div>
   <div class="between mt-source"><span id="mt-tag">Fictional example</span><button id="mt-switch" class="link">Use my files</button></div>
@@ -65,6 +66,7 @@ const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(pat
 <section class="wrap mt-guide">
  <div><div class="eyebrow">How it works</div><h2>One match still needs a check.</h2>
   <p id="mt-explain-stock">A supplier’s receipt for SKU 0042 shows CT-024. The item list says CT-042 for that supplier and warehouse. Check the original record. If CT-042 is correct, type it in the review panel to approve the change.</p>
+  <p id="mt-explain-proof" hidden>Consignment 00821 has two stops with carrier RA. The second stop shows P-350 in the dispatch list and P-305 in the proof register. Only approve P-305 if you can verify it against the original proof. Try D-704 to see why two competing references stay on hold.</p>
   <p id="mt-explain-cues" hidden>In the example, cue C-02 names a different work from the reference. Compare the publisher and original record. Enter the reference code only if the link is correct. A matching ID cannot establish ownership, clear rights or confirm a full share.</p>
   <p>When two references fit, both remain visible for review. The tool leaves that row out of the approved CSV. Verify the source, update your lists and compare again.</p>
   <a class="link" href="/services/data-analytics">Data and reporting services <Arrow/></a>
@@ -73,6 +75,11 @@ const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(pat
   <details><summary>How does stock matching work?</summary>
    <p>Each receipt line needs its own ID and a positive whole number of pieces. Give every reference row a unique ID. The supplier code, SKU and warehouse must all agree. Codes are case-sensitive. Leading zeros are significant.</p>
    <p>The matcher trims outer spaces and compares text exactly. It never chooses a row by similar spelling. Keep codes as text when opening a CSV in a spreadsheet. See <a href="https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers">Microsoft’s guide to leading zeros</a>.</p>
+  </details>
+  <details id="proof-guide"><summary>How do I match proof of delivery to a dispatch?</summary>
+   <p>Choose Delivery proof. Use one row per completed stop in your dispatch list. The carrier code, consignment number and stop must match exactly, including leading zeros. Each proof ID must belong to one stop for that carrier. Provide the number of packs and the delivery date in YYYY-MM-DD format in the proof register.</p>
+   <p>The tool holds unclear matches, different pack counts and missing or invalid dates. Review partial deliveries, returns and combined proofs separately. A matching code cannot verify a delivery, date or signature. Keep names, addresses, signatures and images out of both lists.</p>
+   <p><a href="/contact?topic=integrations">Discuss how delivery updates should reach your ERP</a></p>
   </details>
   <details id="cue-guide"><summary>What can a cue sheet tell me?</summary>
    <p>A cue identifies an occurrence in a programme. The recording code (ISRC) and territory select possible links to a musical work (ISWC). A reference may also name a publisher, an IPI name number and a reported share. One recording may be linked to several works or parties. This tool holds multiple claims for separate review.</p>
@@ -168,6 +175,7 @@ const app={'@type':'WebApplication',name:'Aresyn CSV record matcher',url:abs(pat
 .mt-guide h2+p{margin-top:18px}
 .mt-guide .link{margin-top:12px}
 @media(max-width:940px){.mt-stats div{flex-direction:column;gap:6px}.mt-panes{grid-template-columns:minmax(248px,.8fr) minmax(0,1fr)}.mt-check{align-items:stretch;flex-direction:column}}
-@media(max-width:775px){.mt-app .mt-tabs{width:100%}.mt-tabs button{flex:1;font-size:.94rem;padding:8px}.mt-source{width:100%}.mt-lists,.mt-panes,.mt-guide{grid-template-columns:minmax(0,1fr);gap:20px}#mt-list{max-height:225px}.mt-stats div{padding:0 7px;gap:5px}.mt-stats span{font-size:.8rem}.mt-stats strong{font-size:1.46rem}.mt-fields-list{font-size:.84rem}.mt-queue h2{font-size:1.18rem}.mt-actions>div{gap:4px 13px}.mt-app .link,.mt-app .btn{font-size:.94rem}}
+@media(max-width:775px){.mt-app .mt-tabs{width:100%}.mt-tabs button{flex:1;min-width:0;overflow-wrap:anywhere;font-size:clamp(.82rem,3.7vw,.94rem);padding:8px 4px}.mt-source{width:100%}.mt-lists,.mt-panes,.mt-guide{grid-template-columns:minmax(0,1fr);gap:20px}#mt-list{max-height:225px}.mt-stats div{padding:0 7px;gap:5px}.mt-stats span{font-size:.8rem}.mt-stats strong{font-size:1.46rem}.mt-fields-list{font-size:.84rem}.mt-queue h2{font-size:1.18rem}.mt-actions>div{gap:4px 13px}.mt-app .link,.mt-app .btn{font-size:.94rem}}
+@media(max-width:355px){.mt-tabs{flex-direction:column}}
 @media(max-width:520px){.mt-stats{grid-template-columns:repeat(2,1fr);gap:18px 2px}.mt-stats div{padding-left:12px;display:flex;flex-direction:row;align-items:center;gap:6px}.mt-stats div:nth-child(odd){border:0;padding-left:0}.mt-flow{grid-template-columns:1fr;gap:6px}.mt-flow>span{display:none}.mt-flow>div{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;padding:10px}.mt-flow>div small{margin:0}.mt-queue select{font-size:.87rem}.mt-fields-list{grid-template-columns:minmax(0,1fr);gap:3px}.mt-fields-list dd{margin-bottom:5px}}
 </style>

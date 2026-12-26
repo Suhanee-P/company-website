@@ -20,7 +20,7 @@ export function summary(full=false){
    line('Purchase order reader','/tools/order-reader','Compare one purchase order line with an email on your device. Text rules flag differences in four fields. A small local classifier suggests a queue. Review a template reply before copying it. No mail is sent.'),
    line('Software brief builder','/tools/software-brief','Describe a task, your current systems and a way to test the result. Explore six fictional examples. Save a text copy or choose whether to contact Aresyn.'),
    line('Company profile','/aresyn-software-and-it.pdf','Brief overview of in-house software and IT capabilities and contacts.'),
-   line('Match two CSV lists','/tools/match-records','Reconcile supplier SKUs and receipt lines or review recording-to-work links in a cue sheet. Runs locally. Ambiguous keys stay on hold. No rights verification.'),
+   line('Match two CSV lists','/tools/match-records','Reconcile stock receipts, match proof of delivery to a dispatch stop or review cue sheet links locally. Ambiguous keys stay on hold. No delivery or rights verification.'),
    ...(full?[line('Record matcher file formats','/data/record-matcher-v1.txt','Input columns, match rules, approved rows and review log.')]:[]),
    line('Field notes','/tools/field-notes','A working prototype for English or German shift handovers with an optional offline editor. Search notes, review local captions and export selected text. Optional playback of a user-selected file. No speech recognition.'),
    line('Sample research','/research','Cotton bed linen, Netherlands and Denmark. These profiles indicate product fit only. Interest is unconfirmed.'),

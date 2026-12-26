@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import {examples,reconcile,canApprove,reviewLog,approvedRows} from '../src/lib/matching.ts';
 import {asCsv} from '../src/lib/files.ts';
 
-for(const mode of ['stock','cues']){
+for(const mode of ['stock','cues','proof']){
  const [a,b]=examples[mode];
  test(mode+' sample keeps conflicting, missing, repeated and unique keys separate',()=>{
   const rows=reconcile(mode,a,b);
-  assert.deepEqual(rows.map(r=>r.action),['confirm','correct','fill','hold','hold']);
+  assert.deepEqual(rows.map(r=>r.action),['confirm','correct','fill','hold','hold',...(mode==='proof'?['hold','hold']:[])]);
   assert.equal(rows[3].matches.length,2);
   assert.equal(rows[4].matches.length,0);
   assert.ok(canApprove(rows[0]));
@@ -52,6 +52,66 @@ for(const mode of ['stock','cues']){
   assert.throws(()=>reconcile(mode,a+'\n'+Array(1001).fill(row).join('\n'),b),/1,000/);
  });
 }
+test('proof for the wrong carrier or stop, a short delivery and an undated delivery cannot clear',()=>{
+ const [a,b]=examples.proof;
+ const rows=reconcile('proof',a,b);
+ assert.equal(rows[1].proposed,'P-305');
+ assert.equal(rows[2].proposed,'P-306');
+ assert.deepEqual(rows[3].matches.map(r=>r.proof_id),['P-907','P-909']);
+ assert.match(rows[3].reason,/later date alone/);
+ assert.match(rows[4].reason,/stop code/);
+ assert.match(rows[5].reason,/9 packs.*7/);
+ assert.match(rows[6].reason,/delivery date/);
+ for(const key of ['RA,821,01','ra,00821,01','RA,00821,1','AA,00821,01','RA,00821,']){
+   const row=reconcile('proof',a.replace('RA,00821,01',key),b)[0];
+   assert.equal(row.action,'hold');
+   assert.equal(row.matches.length,0);
+ }
+ for(const r of rows.slice(3))assert.ok(!canApprove(r,''));
+ const [head,out]=approvedRows('proof',rows,new Map([[rows[1],'P-305']]),true);
+ assert.equal(head.length,new Set(head).size);
+ assert.deepEqual(Object.fromEntries(head.map((h,i)=>[h,out[i]])),{
+  dataset:'fictional',drop_id:'D-702',carrier:'RA',consignment:'00821',stop:'02',expected_packs:'8',
+  proof_id:'P-305',original_proof_id:'P-350',ref_id:'R-32',delivered_packs:'8',delivered_on:'2026-11-03',decision:'correct',input_line:3
+ });
+});
+test('separate dispatch IDs cannot reuse one stop, nor can a carrier reuse one proof across stops or lists',()=>{
+ const [a,b]=examples.proof;
+ const repeated=reconcile('proof',a+'\nD-801,RA,00821,01,14,',b);
+ assert.match(repeated[0].reason,/Several dispatches/);
+ assert.equal(repeated.at(-1).action,'hold');
+ for(const [one,two] of [
+  [a.replace('P-350','P-304'),b],
+  [a,b.replace('P-305','P-304')],
+  [a,b.replace('P-304','P-350')],
+  [a.replace('P-304','P-305'),b],
+  [a.replace('P-304','P-350'),b]
+ ]){
+  const rows=reconcile('proof',one,two);
+  for(const row of rows.slice(0,2))assert.match(row.reason,/same proof ID/);
+  assert.equal(rows[2].action,'fill');
+ }
+ assert.equal(reconcile('proof',a,b.replace('P-907','P-304'))[0].action,'confirm');
+ assert.equal(reconcile('proof',a,b+'\nR-42,RA,08888,02,10,P-304,2026-12-01')[0].action,'hold');
+});
+test('invalid proof fields hold one stop while unreadable keys and duplicate reference IDs block the file',()=>{
+ const [a,b]=examples.proof;
+ for(const date of ['','2026-11-31','2026-02-29','2026-13-02','2026-01-00','0000-01-02','26/11/03','2026-11-03T10:00:00Z']){
+  const rows=reconcile('proof',a,b.replace('2026-11-03',date));
+  assert.match(rows[0].reason,/delivery date/);
+  assert.equal(rows[1].action,'correct');
+ }
+ assert.equal(reconcile('proof',a,b.replace('2026-11-03','2024-02-29'))[0].action,'confirm');
+ for(const n of ['',0,-1,1.4,1000000000,'14e0']){
+  assert.match(reconcile('proof',a,b.replace(',14,',','+n+','))[0].reason,/pack count/);
+  assert.match(reconcile('proof',a.replace(',14,',','+n+','),b)[0].reason,/pack count/);
+ }
+ assert.equal(reconcile('proof',a,b.replace(',14,',',014,'))[0].action,'confirm');
+ assert.match(reconcile('proof',a,b.replace('P-304',''))[0].reason,/proof ID/);
+ assert.match(reconcile('proof',a.replace('P-304','=14'),b)[0].reason,/invalid format/);
+ assert.throws(()=>reconcile('proof',a,b.replace('RA,00821,01','RA,00821,')),/carrier/);
+ assert.throws(()=>reconcile('proof',a,b.replace('R-32','R-31')),/Duplicate reference ID/);
+});
 test('stock keys retain leading zeros, account, spelling and site',()=>{
  const [a,b]=examples.stock;
  const list=reconcile('stock',a,b);
@@ -94,7 +154,8 @@ test('the tool, entry points and detailed file format are public without an init
  for(const file of ['tools.html','services/data-analytics.html','privacy.html','llms.txt','llms-full.txt'])assert.ok(page(file).includes('/tools/match-records'),file);
  assert.equal((tool.match(/type="file"/g)||[]).length,2);
  assert.match(tool,/<button id="mt-export"[^>]+disabled/);
- assert.ok(tool.includes('mt-explain-cues')&&tool.includes('mt-explain-stock'));
+ for(const file of ['services/erp-api-integration.html','tools.html'])assert.ok(page(file).includes('/tools/match-records?example=proof'));
+ assert.ok(tool.includes('mt-explain-proof')&&tool.includes('mt-explain-cues')&&tool.includes('mt-explain-stock'));
  assert.doesNotMatch(tool,/<form\b|enctype=|<video\b|<audio\b/);
  const format=page('data/record-matcher-v1.txt');
  for(const header of Object.values(examples).flat().map(s=>s.split('\n')[0]))assert.ok(format.includes(header));

@@ -1,6 +1,6 @@
 import {splitRecord} from './order.ts';
 
-export type Mode='stock'|'cues';
+export type Mode='stock'|'proof'|'cues';
 type CellRow=Record<string,string>;
 export const matchConfig={
  stock:{
@@ -8,6 +8,12 @@ export const matchConfig={
   reference:['ref_id','supplier','sku','warehouse','item_code','description'],
   key:['supplier','sku','warehouse'],id:'receipt_line',target:'item_code',label:'description',
   names:['Receipts','Item list'],result:'Item code',caption:'Match the supplier, SKU and warehouse. Keep the exact spelling and leading zeros.'
+ },
+ proof:{
+  incoming:['drop_id','carrier','consignment','stop','expected_packs','proof_id'],
+  reference:['ref_id','carrier','consignment','stop','delivered_packs','proof_id','delivered_on'],
+  key:['carrier','consignment','stop'],id:'drop_id',target:'proof_id',label:'delivered_on',
+  names:['Dispatch list','Proof register'],result:'Proof ID',caption:'Match one full delivery per carrier, consignment and stop. Check the pack count, delivery date and proof ID. Only compare codes here. Keep scans and signatures private.'
  },
  cues:{
   incoming:['cue_id','isrc','territory','start_ms','duration_ms','iswc'],
@@ -30,6 +36,25 @@ export const examples:Record<Mode,[string,string]>={
    'M-83,FL-02,0041,RTM,LT-400,Linen sand',
    'M-84,FL-01,0044,RTM,CT-044,Cotton blue',
    'M-85,FL-01,0044,RTM,CT-404,Cotton sky'].join('\n')
+ ],
+ proof:[
+  ['drop_id,carrier,consignment,stop,expected_packs,proof_id',
+   'D-701,RA,00821,01,14,P-304',
+   'D-702,RA,00821,02,8,P-350',
+   'D-703,RA,00822,01,6,',
+   'D-704,KB,00821,01,11,',
+   'D-705,RA,00823,02,5,',
+   'D-706,RA,00824,01,9,P-313',
+   'D-707,KB,00825,01,4,P-911'].join('\n'),
+  ['ref_id,carrier,consignment,stop,delivered_packs,proof_id,delivered_on',
+   'R-31,RA,00821,01,14,P-304,2026-11-03',
+   'R-32,RA,00821,02,8,P-305,2026-11-03',
+   'R-33,RA,00822,01,6,P-306,2026-11-04',
+   'R-34,KB,00821,01,11,P-907,2026-11-04',
+   'R-35,KB,00821,01,11,P-909,2026-11-05',
+   'R-36,RA,00823,01,5,P-312,2026-11-04',
+   'R-37,RA,00824,01,7,P-313,2026-11-04',
+   'R-38,KB,00825,01,4,P-911,'].join('\n')
  ],
  cues:[
   ['cue_id,isrc,territory,start_ms,duration_ms,iswc',
@@ -75,12 +100,53 @@ function rows(text:string,columns:string[],name:string){
  return data;
 }
 function keys(mode:Mode,row:CellRow){
- if(mode==='stock')return [row.supplier,row.sku,row.warehouse].map(s=>code(s)?s:'');
+ if(mode!=='cues')return matchConfig[mode].key.map(k=>code(row[k])?row[k]:'');
  return [isrc(row.isrc),territory(row.territory)];
 }
-function target(mode:Mode,value:string){return mode==='stock'?(code(value)?value:''):iswc(value)}
+function target(mode:Mode,value:string){return mode==='cues'?iswc(value):(code(value)?value:'')}
+const packs=(value:string)=>/^\d{1,9}$/.test(value)&&Number(value)>0;
+const proofKeyError='Check the carrier, consignment and stop codes.';
+function calendarDay(value:string){
+ if(!/^[1-9]\d{3}-\d\d-\d\d$/.test(value))return false;
+ const d=new Date(value+'T00:00:00Z');
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
+}
+// A single proof ID can occur in both lists for the same stop. If it points
+// to a different stop anywhere in the batch, neither stop can be cleared.
+function proofChecks(dispatches:{row:CellRow}[],register:{row:CellRow}[]){
+ const drops=new Set<string>(),repeated=new Set<string>();
+ const owner=new Map<string,string>(),reused=new Set<string>();
+ const proof=(r:CellRow)=>JSON.stringify([r.carrier,r.proof_id]);
+ function note(row:CellRow,incoming:boolean){
+  const key=JSON.stringify(keys('proof',row));
+  if(incoming){
+   if(drops.has(key))repeated.add(key);
+   drops.add(key);
+  }
+  if(!row.proof_id)return;
+  const id=proof(row);
+  if(owner.has(id)&&owner.get(id)!==key)reused.add(id);
+  owner.set(id,key);
+ }
+ for(const {row} of dispatches)note(row,true);
+ for(const {row} of register)note(row,false);
+ return (row:CellRow,matches:CellRow[])=>{
+  if(repeated.has(JSON.stringify(keys('proof',row))))return 'Several dispatches use this stop. Review the original delivery plan before matching.';
+  if(!matches.length)return 'No proof row matches this carrier, consignment and stop. Check the stop code with the branch.';
+  if(matches.length>1)return 'Two or more proof rows fit this stop. Ask the branch to verify which one applies. A later date alone cannot decide it.';
+  const ref=matches[0];
+  if(!code(ref.proof_id))return 'Check the proof ID in the register.';
+  if(reused.has(proof(row))||reused.has(proof(ref)))return 'This carrier has the same proof ID against different stops or consignments. Check both lists.';
+  if(!calendarDay(ref.delivered_on))return 'Check the delivery date in the proof register. Use a valid date in YYYY-MM-DD format.';
+  if(!packs(ref.delivered_packs))return 'Check the delivered pack count. Use a positive whole number of up to nine digits.';
+  if(Number(row.expected_packs)!==Number(ref.delivered_packs))return 'Expected '+row.expected_packs+' packs. The proof shows '+ref.delivered_packs+'. Check the quantity and any split deliveries.';
+  return '';
+ };
+}
 function referenceError(mode:Mode,r:CellRow){
  if(!code(r.ref_id))return 'Check the reference ID.';
+ // Keep imperfect proof rows visible so they block the affected stop only.
+ if(mode==='proof')return keys(mode,r).every(Boolean)?'':proofKeyError;
  if(!keys(mode,r).every(Boolean))return mode==='stock'?'Check the supplier, SKU and warehouse.':'Check the recording code and two-letter territory.';
  if(!target(mode,r[matchConfig[mode].target]))return 'Check the '+matchConfig[mode].result.toLowerCase()+'.';
  if(mode==='stock')return !r.description?'Add an item description.':'';
@@ -91,9 +157,11 @@ function referenceError(mode:Mode,r:CellRow){
 }
 function entryError(mode:Mode,row:CellRow){
  if(!code(row[matchConfig[mode].id]))return 'Check the incoming row ID.';
- if(!keys(mode,row).every(Boolean))return mode==='stock'?'Check supplier, SKU and warehouse.':'Check ISRC format and the two-letter territory.';
+ if(!keys(mode,row).every(Boolean))return mode==='proof'?proofKeyError:mode==='stock'?'Check supplier, SKU and warehouse.':'Check ISRC format and the two-letter territory.';
  if(mode==='stock'){
-  if(!/^\d{1,9}$/.test(row.pieces)||!Number(row.pieces))return 'Use a positive whole number of pieces, up to nine digits.';
+  if(!packs(row.pieces))return 'Use a positive whole number of pieces, up to nine digits.';
+ }else if(mode==='proof'){
+  if(!packs(row.expected_packs))return 'Check the expected pack count. Use a positive whole number of up to nine digits.';
  }else if(!/^\d{1,10}$/.test(row.start_ms)||!/^\d{1,10}$/.test(row.duration_ms)||!Number(row.duration_ms))return 'Use whole milliseconds. Start can be zero. Duration must be positive. Both allow ten digits.';
  const given=row[matchConfig[mode].target];
  if(given&&!target(mode,given))return 'The incoming '+matchConfig[mode].result.toLowerCase()+' has an invalid format. Verify it at the source.';
@@ -117,6 +185,7 @@ export function reconcile(mode:Mode,source:string,reference:string):Match[]{
   const list=index.get(k)||[];list.push(row);index.set(k,list);
  }
  for(const {row} of incoming){const id=row[cfg.id];ids.set(id,(ids.get(id)||0)+1)}
+ const checkStop=mode==='proof'?proofChecks(incoming,refs):null;
  return incoming.map(({line,row})=>{
   const id=row[cfg.id],key=keys(mode,row),before=row[cfg.target];
   const matches=index.get(JSON.stringify(key))||[];
@@ -124,6 +193,8 @@ export function reconcile(mode:Mode,source:string,reference:string):Match[]{
   const error=entryError(mode,row);
   if(error)return held(error);
   if(ids.get(id)!==1)return held('This row ID occurs more than once. Check all copies before rerunning.');
+  const issue=checkStop?.(row,matches);
+  if(issue)return held(issue);
   if(matches.length===0)return held('No reference row has all the same keys. Confirm the codes and source coverage.');
   if(matches.length>1)return held(mode==='stock'?'Several reference rows share this key. Check the supplier and warehouse records.':'Several claims share this key. They can refer to multiple works or parties. Keep all claims for specialist review.');
   const proposed=target(mode,matches[0][cfg.target]);
