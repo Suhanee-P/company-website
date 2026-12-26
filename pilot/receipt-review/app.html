@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="LOCAL_POLICY">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Receipt review · Aresyn Technologies</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="logo"><strong>ARESYN<span>.</span></strong> <span class="product">Receipt review</span></div>
+ <span class="offline"><span aria-hidden="true"></span>Offline example</span>
+ <button id="start-over" class="line reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 2 6M3 4v5h5"/></svg>Reset</button>
+</div></header>
+<main class="wrap">
+ <div class="hero">
+  <div><p class="tag">Desk Set &nbsp; / &nbsp; 14–20 May 2026</p>
+  <h1>One purchase, one record.</h1>
+  <p>Check for an A5 grid notebook and a blue gel pen on the same receipt.</p></div>
+  <button id="open-preview" class="dark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 6 3 10l4 4m6-8 4 4-4 4M11 3 9 17"/></svg>Preview records <span id="record-count"></span></button>
+ </div>
+ <noscript>Enable JavaScript to try this example. It uses invented purchase records only.</noscript>
+ <section id="board" class="board" hidden>
+  <section class="queue" aria-labelledby="queue-title">
+   <div class="queue-top"><h2 id="queue-title">Purchases</h2><span id="purchase-total"></span></div>
+   <p id="batch-total"></p>
+   <select id="compact-list" aria-label="Select a purchase"></select>
+   <div id="choices" role="group" aria-labelledby="queue-title"></div>
+   <div class="totals" id="totals"></div>
+  </section>
+  <section id="workspace" class="workspace" aria-labelledby="ticket-title">
+   <div class="ticket-head">
+    <div><h2 id="ticket-title" tabindex="-1"></h2><p id="meta"></p></div>
+    <span id="state" class="pill"></span>
+   </div>
+   <div class="working">
+    <div class="mat">
+     <div class="paper">
+      <div class="paper-top">
+       <svg viewBox="0 0 38 32" aria-hidden="true"><path d="M5 15v14h28V15M2 12l5-9h24l5 9M2 12a4.25 4.25 0 0 0 8.5 0 4.25 4.25 0 0 0 8.5 0 4.25 4.25 0 0 0 8.5 0 4.25 4.25 0 0 0 8.5 0M14 29v-9h10v9M12 3l-1.5 9M26 3l1.5 9M19 3v9"/></svg>
+       <strong>PAPER &amp; PIN</strong><span>Fictional store copy</span>
+      </div>
+      <div id="printed-meta" class="slip-meta"></div>
+      <div class="paper-lines" id="paper-lines"></div>
+      <div class="slip-tail"><span>Items</span><b id="units"></b></div>
+      <div id="copy-id"></div>
+     </div>
+     <p class="mat-caption">Original item lines · sample data</p>
+    </div>
+    <div class="review-area">
+     <h3 id="rule"></h3><p id="reason"></p>
+     <section class="incoming" aria-labelledby="reading-title">
+      <h4 id="reading-title">What came in</h4><div id="readings"></div>
+     </section>
+     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
+     <div class="decide">
+      <button class="primary" id="confirm" hidden>Use the printed codes</button>
+      <button class="primary" id="clear-copy" hidden>Show a clearer copy</button>
+      <button class="line" id="undo" hidden>Undo review</button>
+      <button id="next" class="quiet" hidden>Next to check <span aria-hidden="true">→</span></button>
+     </div>
+    </div>
+   </div>
+   <div class="try">
+    <div><strong>Test the handoff</strong><p id="extra"></p></div>
+    <div class="test-actions"><button class="line" id="retry">Replay update</button><button id="different" class="line" hidden>Simulate a conflict</button></div>
+   </div>
+   <div class="mobile-actions"><button id="back" class="quiet">↑ Purchases</button><button id="see" class="quiet">Preview records →</button></div>
+  </section>
+ </section>
+ <details class="method">
+  <summary>How does the check work?</summary>
+  <div>
+   <p><b>One purchase.</b> In this example, the store, till, local date and ticket number together identify a purchase. Two tills can issue the same ticket number. A repeated update with the same event number counts once.</p>
+   <p><b>Read the evidence.</b> These are invented readings after text recognition. If a line is unclear, compare it with the printed item. A new submission after review requires a fresh decision. Try a replay and a conflict on receipt 0432 at till 02.</p>
+   <p><b>Local preview.</b> The report includes one record per ready purchase. It never sends data, awards a benefit or changes a live campaign. Closing the tab clears your choices. Any copies you download stay on your device.</p>
+  </div>
+ </details>
+</main>
+<footer class="wrap"><span>Fictional records only · Built in-house by Aresyn Technologies</span><a href="mailto:hardik@aresyntechnologies.com">hardik@aresyntechnologies.com</a></footer>
+<dialog id="preview" aria-labelledby="preview-title">
+ <div class="dialog-head"><h2 id="preview-title">Record preview</h2><button id="close-dialog" class="line">Close</button></div>
+ <p id="preview-count"></p>
+ <div id="records"></div>
+ <details><summary>View sample JSON and review history</summary><pre id="json" tabindex="0"></pre></details>
+ <p>Only the records marked ready appear in the records list. The report also explains which purchases were withheld and why.</p>
+ <button id="download" class="primary">Save sample report</button>
+</dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+ <h2 id="reset-title">Start again?</h2>
+ <p>This clears your local changes and brings back the original six purchases. Files you saved will stay on this device.</p>
+ <div class="decide"><button class="line" id="cancel-reset" autofocus>Keep working</button><button class="primary" id="reset">Reset example</button></div>
+</dialog>
+<script>/*SCRIPT*/</script></body></html>
