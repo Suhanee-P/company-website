@@ -73,6 +73,7 @@ const options=[['parts','Fictional parts'],['paper','Fictional paper'],['own','Y
    <p>For paper, 160 sheets × 25 packs and 200 sheets × 20 packs both give 4,000 sheets a carton. The number in each pack can still matter to the customer. Check the fold, dimensions and dispenser fit separately.</p>
   </div>
   <div><h3>Where do the figures come from?</h3><p>Use one agreed product revision. Take the pack and carton counts from the specification, and enter a pallet count only if the supplier has confirmed it. Leave it blank if unknown.</p>
+   <details><summary>Can I use a browser assistant?</summary><p>In a compatible browser, ask your assistant to compare the two cartons. For example, “For 1,000 pieces, compare 20 pieces per pack and 5 packs per carton with 24 pieces per pack and 4 packs per carton.” The calculation uses the figures you give your assistant. It leaves your draft alone.</p></details>
    <a class="link" href="/tools/order-check">Check a purchase order <Arrow/></a>
    <QuickContact topic="packs" caption="Need this check inside your ERP? Tell us what your team retypes."/>
   </div>
@@ -81,6 +82,8 @@ const options=[['parts','Fictional parts'],['paper','Fictional paper'],['own','Y
 <script>
 import {blank,examples,comparePack,impact,packNote,counted,palletText,cases,printCount,type Field} from '../../lib/casePacks';
 import {download} from '../../lib/files';
+import {addPublicTool} from '../../lib/browserTools';
+import {compareCartons} from '../../lib/assistantPacks';
 const node=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const field=(key:Field)=>node<HTMLInputElement|HTMLSelectElement>(key);
 const fields=Object.keys(blank) as Field[];
@@ -149,6 +152,7 @@ node('save').addEventListener('click',()=>{
 });
 show(new URLSearchParams(location.search).get('example')==='paper'?'paper':'parts');
 node('workbench').hidden=false;
+addPublicTool(compareCartons);
 </script>
 <style>
 .opening,.method,.work{display:grid;grid-template-columns:1.1fr .85fr;align-items:center;gap:6%;padding-block:clamp(38px,5vw,70px)}

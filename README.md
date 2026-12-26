@@ -80,6 +80,14 @@ The magnifying glass opens an accessible dialog. The browser ranks a bundled lis
 
 Cloudflare’s [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) is separate. It indexes public content for compatible clients. Do not send visitor queries, files or contact drafts to that endpoint. A search request is not evidence of a message or commercial interest.
 
+### Browser assistants
+
+In browsers that provide [WebMCP](https://developer.chrome.com/docs/ai/webmcp/imperative-api), `search_aresyn` finds up to five links in the public directory. Only the case pack page also offers `compare_case_packs`. The latter uses the same whole-carton arithmetic as the manual calculator. Decimal strings preserve exact counts. A negative difference is a shortfall if the first carton count is kept with the second configuration.
+
+Both tools are optional and read-only. They operate locally on the assistant's arguments. They do not read form fields, files, session content or storage, navigate the page, log inputs, send requests or contact anyone. No tool is shared across origins. On a page restored from browser history, the tool registers again after the previous session ends. Test the normal interface independently. The availability of browser tools makes no prediction about indexing or search rankings.
+
+For a local check, start the Worker and open `/tools/case-packs`. A search for “ERP stock” should return a link to the inventory check. Comparing a target of 1,000 pieces with 20 per pack × 5 packs and 24 × 4 should return 10 versus 11 cartons with a difference of −40 if the carton count stays at 10. The page's own fields should be unchanged. Verify both tools with a real compatible browser before publication.
+
 ## Corrugated board planner
 
 At `/tools/trim-planner`, the planner groups up to three exact orders with one board grade, one flute direction, one fixed width and a common cut length. Check the counts for every pattern before changing the solver. A 100-repeat block with 740 + 505 + 505 mm across a 1,800 mm reel leaves 5 m² unused at a one-metre cut length. Fractional order blocks are refused. The objective is fewest blocks, then fewest mixed blocks. The tool does not optimise for setup time, run feasibility on a particular machine or money. Keep comparison inputs out of public URLs, analytics and contact links. Tests use an independent partition enumeration to check small cases.
