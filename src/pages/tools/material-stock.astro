@@ -6,14 +6,16 @@ import Arrow from '../../components/Arrow.astro';
 import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
 import {columns} from '../../lib/materials';
 import '../../styles/materials.css';
+import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/material-stock';
+const preview=examplePreview(path)!;
 const choices=[['missing','Missing issue'],['offset','Equal totals'],['counted','Recount'],['own','Your lists']];
 const balances=[['sheet','Spreadsheet'],['erp','ERP'],['count','Physical count']];
-const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path),provider:{'@id':ORG_ID},
+const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path),image:abs(preview.ogImage),provider:{'@id':ORG_ID},
  applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
  featureList:['Compare receipt and issue references','Check two closing balances against a physical count','Save exceptions in a text file']};
 ---
-<Base title="Raw material stock check | Compare a spreadsheet with ERP | Aresyn" description="Reconcile material receipts and issues. Find missing entries, different quantities and unexplained stock differences at one store. Run a local check without uploading files." path={path} schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Raw material stock',href:path}])]}>
+<Base {...preview} title="Raw material stock check | Compare a spreadsheet with ERP | Aresyn" description="Reconcile material receipts and issues. Find missing entries, different quantities and unexplained stock differences at one store. Run a local check without uploading files." path={path} schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Raw material stock',href:path}])]}>
  <div id="material-example" class="wrap material" aria-label="Raw material stock comparison">
   <section class="mat-heading">
    <div><div class="eyebrow">Inventory · One item in one store</div>

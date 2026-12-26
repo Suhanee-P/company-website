@@ -5,16 +5,18 @@ import {words} from '../../data/fieldWords';
 import {roles,labels,scenario,exact,maxima} from '../../lib/fieldNotes';
 import {abs,ORG_ID,breadcrumb} from '../../lib/seo';
 import '../../styles/field-notes.css';
+import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/field-notes';
+const preview=examplePreview(path)!;
 const app={
- '@type':'WebApplication',name:'Aresyn Field notes',url:abs(path),
+ '@type':'WebApplication',name:'Aresyn Field notes',url:abs(path),image:abs(preview.ogImage),
  applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
  inLanguage:['de','en'],provider:{'@id':ORG_ID},
  featureList:['Read timed or plain text notes in English or German','Review caption timing with a recording on your device','Search and label a shift handover','Choose notes for text, JSON or WebVTT export']
 };
 const initial=scenario('en');
 ---
-<Base path={path} title="Field notes for shift handovers | Aresyn Technologies" description="Find, review and export shift notes in English or German. Pair text, SRT or WebVTT captions with a recording on your device. Try a fictional packing desk handover." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Field notes',href:path}])]}>
+<Base {...preview} path={path} title="Field notes for shift handovers | Aresyn Technologies" description="Find, review and export shift notes in English or German. Pair text, SRT or WebVTT captions with a recording on your device. Try a fictional packing desk handover." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Field notes',href:path}])]}>
  <div class="wrap fn" id="field-notes" lang="en">
   <section class="fn-header">
    <div><div class="eyebrow" data-word="badge">{words.badge[0]}</div><h1 data-word="title">{words.title[0]}</h1>

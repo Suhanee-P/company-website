@@ -15,8 +15,10 @@ import {guides} from '../../data/guides';
 import {revisions} from '../../data/revisions';
 import {abs,article,breadcrumb} from '../../lib/seo';
 export function getStaticPaths(){return guides.map(g=>({params:{slug:g.slug},props:{g}}))}
+import {examplePreview} from '../../data/exampleLinks';
 const {g}=Astro.props;
 const path='/guides/'+g.slug;
+const preview=examplePreview(path);
 const tech=Boolean(g.screen);
 const stock=g.slug==='inventory-stock-sync';
 const factory=g.slug==='brass-sleeves-capacity';
@@ -35,7 +37,7 @@ const prompts: Record<string, {heading:string;body:string}>={
  suppliers:{heading:'What would rule out a supplier?',body:'Tell us the product, target order size and one requirement every supplier must meet.'}
 };
 ---
-<Base title={g.meta} tradePage={!tech} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={updatedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,dateModified:updatedTime,path,...(tech?{image:abs('/aresyn-card.jpg'),type:'TechArticle' as const}:{})}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
+<Base {...preview} title={g.meta} tradePage={!tech} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={updatedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,dateModified:updatedTime,path,...(tech?{image:abs(preview?.ogImage??'/aresyn-card.jpg'),type:'TechArticle' as const}:{})}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
  <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p>{stock&&<a class="link" href="#stock-check">Check your stock counts <span aria-hidden="true">↓</span></a>}{g.slug==='website-enquiries-to-crm'&&<a class="link" href="#route-test">Try the five deliveries <span aria-hidden="true">↓</span></a>}{factory&&<div class="actions jump"><a class="link" href="#capacity-check">Try the capacity check <span aria-hidden="true">↓</span></a><a class="link" href={g.sources[0][1]}>Read the chamber notice <Arrow diagonal/></a></div>}</Intro>
  <div class="wrap split rule section">
    <FieldChecklist brand={tech?'Aresyn Technologies':'Aresyn Trade'} items={g.checklist} heading={g.title} path={path} next={g.next}/>

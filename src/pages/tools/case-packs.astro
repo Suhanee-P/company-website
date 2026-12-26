@@ -5,16 +5,18 @@ import PackIllustration from '../../components/PackIllustration.astro';
 import QuickContact from '../../components/QuickContact.astro';
 import {examples,properties,units} from '../../lib/casePacks';
 import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
+import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/case-packs';
+const preview=examplePreview(path)!;
 const labels={inside:'Units per pack',packs:'Packs per carton',perPallet:'Cartons per pallet'};
 const app={
- '@type':'WebApplication',name:'Aresyn case pack comparison',url:abs(path),
+ '@type':'WebApplication',name:'Aresyn case pack comparison',url:abs(path),image:abs(preview.ogImage),
  applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
  provider:{'@id':ORG_ID},featureList:['Compare carton quantities','Check a shortage or overage','Save a comparison as text']
 };
 const options=[['parts','Fictional parts'],['paper','Fictional paper'],['own','Your figures']];
 ---
-<Base path={path} title="Case pack comparison | Pieces, cartons and pallets | Aresyn" description="Compare two pack sizes for one order. Check units per carton, whole cartons needed, extra units, shortages and pallet counts. Save the results on your device." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Case packs',href:path}])]}>
+<Base {...preview} path={path} title="Case pack comparison | Pieces, cartons and pallets | Aresyn" description="Compare two pack sizes for one order. Check units per carton, whole cartons needed, extra units, shortages and pallet counts. Save the results on your device." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Case packs',href:path}])]}>
  <section class="wrap opening">
   <div><div class="eyebrow">Tools · Case pack comparison</div>
    <h1>Will the same cartons cover the order?</h1>

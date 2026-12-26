@@ -6,9 +6,11 @@ import TrimReel from '../../components/TrimReel.astro';
 import Arrow from '../../components/Arrow.astro';
 import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
 import {exampleTrim, jobNames, trimCaution} from '../../lib/trim';
+import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/trim-planner';
+const preview=examplePreview(path)!;
 const app={
- '@type':'WebApplication',name:'Corrugated board trim planner',url:abs(path),
+ '@type':'WebApplication',name:'Corrugated board trim planner',url:abs(path),image:abs(preview.ogImage),
  applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript for custom layouts',
  provider:{'@id':ORG_ID},featureList:['Compare separate and combined orders','Visualise unused board across one reel','Save a layout comparison as text']
 };
@@ -16,7 +18,7 @@ const controls=[
  ['reel','Reel width (mm)'],['edge','Minimum per edge (mm)'],['cutoff','Cut length (mm)'],['block','Repeats per block']
 ] as const;
 ---
-<Base path={path} title="Corrugated board trim planner | Compare cutting layouts | Aresyn" description="Fit two or three corrugated box orders across one reel. Compare individual and mixed layouts, repeats and unused board area at a common cut length." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Trim planner',href:path}])]}>
+<Base {...preview} path={path} title="Corrugated board trim planner | Compare cutting layouts | Aresyn" description="Fit two or three corrugated box orders across one reel. Compare individual and mixed layouts, repeats and unused board area at a common cut length." schema={[app,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:'Trim planner',href:path}])]}>
  <section class="wrap intro-trim">
    <div>
     <div class="eyebrow">Packaging · Planning tool</div>

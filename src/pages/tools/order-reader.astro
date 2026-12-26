@@ -6,14 +6,16 @@ import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
 import {compareDocs,examples,issues,maxReader} from '../../lib/order-reader';
 import {intentLabels} from '../../lib/order-intent';
 import '../../styles/order-reader.css';
+import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/order-reader';
-const tool={'@type':'WebApplication',name:'Aresyn purchase order reader',url:abs(path),applicationCategory:'BusinessApplication',operatingSystem:'Any',
+const preview=examplePreview(path)!;
+const tool={'@type':'WebApplication',name:'Aresyn purchase order reader',url:abs(path),image:abs(preview.ogImage),applicationCategory:'BusinessApplication',operatingSystem:'Any',
  browserRequirements:'Requires JavaScript for interactive comparison. Use a recent browser for PDF text.',provider:{'@id':ORG_ID},
  featureList:['Compare one purchase order line and a buyer message','Check references, item codes, quantities and delivery dates against source lines','Review a draft clarification','Read selectable PDF text locally']};
 const initial=compareDocs(examples.date);
 const sources=['order','email'] as const;
 ---
-<Base path={path} title="Compare a PDF purchase order with an email | Aresyn" description="Check a delivery date, item code, quantity and order number against the buyer’s email. Try fictional examples or compare text on your device." schema={[tool,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:tool.name,href:path}])]}>
+<Base {...preview} path={path} title="Compare a PDF purchase order with an email | Aresyn" description="Check a delivery date, item code, quantity and order number against the buyer’s email. Try fictional examples or compare text on your device." schema={[tool,breadcrumb([{name:'Home',href:'/'},{name:'Tools',href:'/tools'},{name:tool.name,href:path}])]}>
   <section class="wrap ord-intro">
     <div class="eyebrow">AI automation · Order reader</div>
     <h1>Did the buyer change the order?</h1>
