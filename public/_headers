@@ -19,6 +19,14 @@
   Content-Type: application/pdf
   Content-Disposition: attachment; filename="Order-0738.pdf"
   X-Robots-Tag: noindex
+/data/Order-DE-0199.pdf
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="Order-DE-0199.pdf"
+  X-Robots-Tag: noindex
+/data/Order-PO-0308.pdf
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="Order-PO-0308.pdf"
+  X-Robots-Tag: noindex
 /data/pdfjs-license.txt
   X-Robots-Tag: noindex
 /data/india-import-shares.csv

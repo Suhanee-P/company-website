@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import {readFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {classifyRequest} from '../src/lib/order-intent.ts';
-import {examples,compareDocs,reviewRecord,responseText,maxReader} from '../src/lib/order-reader.ts';
+import {examples,exampleAt,exampleUrl,quantityWords,compareDocs,reviewRecord,responseText,maxReader} from '../src/lib/order-reader.ts';
 import {pageLines,checkPdfName,readPdf} from '../src/lib/order-pdf.ts';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
@@ -33,6 +33,20 @@ test('German labels, abbreviations, split headings and accented dates keep the n
   'Auftragsnummer\nDE-0199\nArtikelnummer\nKL-14\nMenge\n10 Kartons\nLieferung\n12. März 2027'.normalize('NFD'));
  assert.ok(d.rows.every(r=>r.status==='same'));
  assert.deepEqual(d.rows.map(r=>lines(d.order,r.key)),[[2],[4],[6],[8]]);
+});
+
+test('draft questions spell out quantities and keep order units separate',()=>{
+ const de=compareDocs(examples.quantity);
+ assert.match(responseText(de),/10 cartons\. Your email mentions 12 cartons\..*confirm the quantity and unit\?/);
+ assert.doesNotMatch(responseText(de),/ctn|pcs/);
+ assert.match(reviewRecord(de,true),/10 ctn/);
+ assert.match(responseText(pair('PO-0738, 1 box')),/112 pieces.*1 box\./);
+ assert.match(responseText(pair('PO-0738, 2 boxes')),/112 pieces.*2 boxes\./);
+ assert.match(responseText(pair('PO-0738, item code AT-30.')),/TW-70.*AT-30.*item code\?/);
+ assert.equal(quantityWords('1 pcs'),'1 piece');
+ assert.equal(quantityWords('1 ctn'),'1 carton');
+ assert.equal(quantityWords('Check quantity'),'Check quantity');
+ assert.equal(quantityWords('2 values'),'2 values');
 });
 
 test('unknown, repeated, ambiguous and unequal references cannot cross-link two orders',()=>{
@@ -126,6 +140,52 @@ test('review records require confirmation and omit raw documents, message bodies
  assert.doesNotMatch(raw,/Internal sentence|example.org|Please move|towel|PURCHASE ORDER|Rotterdam|Thank you/);
  assert.deepEqual(JSON.parse(raw).fields[3],{
   name:'delivery',order:'6 March 2027',email:'4 March 2027',check:'Different',orderLines:[4],emailLines:[2]});
+});
+
+test('public example links select exactly one fixed pair and never carry custom data',()=>{
+ const cases={
+  date:['#earlier-delivery','PO-0738','Order-0738.pdf'],
+  quantity:['#more-cartons','DE-0199','Order-DE-0199.pdf'],
+  mismatch:['#wrong-reference','PO-0308','Order-PO-0308.pdf']
+ };
+ assert.deepEqual(Object.keys(examples),Object.keys(cases));
+ for(const [key,[fragment,ref,pdf]] of Object.entries(cases)){
+  assert.equal(exampleAt(fragment),key);
+  assert.equal(exampleUrl(key),'https://aresyntechnologies.com/tools/order-reader'+fragment);
+  assert.deepEqual([examples[key].ref,examples[key].pdf],[ref,pdf]);
+ }
+ for(const bad of ['mine','toString','constructor','__proto__','QUANTITY','#more-cartons?message=test','#more-cartons/','quantity#mine','#mine','','#','%23more-cartons']){
+  assert.equal(exampleAt(bad),undefined);
+  assert.equal(exampleUrl(bad),null);
+ }
+ const code=readFileSync('src/lib/order-reader-view.ts','utf8');
+ assert.match(code,/share\.hidden=mode==='mine'/);
+ assert.doesNotMatch(code,/location\.(?:search|href)|URLSearchParams/);
+ assert.ok(code.includes("history.replaceState(history.state,'','/tools/order-reader'+fragment)"));
+ assert.ok(code.includes("if(mode==='mine'||!get('letter').hidden)syncFragment()"));
+});
+
+test('each selectable PDF matches all fields, decisions, and the email from the same case',async()=>{
+ const html=readFileSync('dist/tools/order-reader.html','utf8');
+ const headers=readFileSync('dist/_headers','utf8');
+ for(const [name,scenario] of Object.entries(examples)){
+  const source='data/'+scenario.pdf;
+  assert.ok(html.includes('href="/'+source+'" download="'+scenario.pdf+'"'),name);
+  for(const expected of ['Content-Type: application/pdf','Content-Disposition: attachment; filename="'+scenario.pdf+'"','X-Robots-Tag: noindex']){
+    assert.ok(headers.split('/'+source+'\n')[1]?.split('\n/')[0]?.includes(expected),scenario.pdf+' '+expected);
+  }
+  const content=readFileSync('dist/'+source);
+  assert.deepEqual(content,readFileSync('public/'+source));
+  assert.ok(content.length<maxReader.pdf);
+  const text=await readPdf(Uint8Array.from(content),pdfjs);
+  const expected=compareDocs(scenario),actual=pair(scenario.email,text);
+  assert.equal(expected.rows[0].order,scenario.ref);
+  assert.deepEqual(actual.rows,expected.rows,name);
+  assert.equal(actual.linked,expected.linked);
+  assert.equal(actual.focus,expected.focus);
+  assert.match(text,/F I (?:C T I O N A L|K T I V E S)/);
+  if(name!=='date')assert.ok(text.includes(exampleUrl(name).slice(8)));
+ }
 });
 
 test('the actual PDF reconstructs one labelled row in visual order and matches the text sample',async()=>{

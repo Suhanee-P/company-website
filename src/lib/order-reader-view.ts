@@ -1,11 +1,11 @@
 import {download} from './files';
-import {examples,compareDocs,issues,responseText,reviewRecord,type Comparison,type Row,type Field,type Side} from './order-reader';
+import {examples,exampleAt,exampleUrl,quantityWords,type OrderCase,compareDocs,issues,responseText,reviewRecord,type Comparison,type Row,type Field,type Side} from './order-reader';
 import {intentLabels} from './order-intent';
 import {checkPdfName,readPdf} from './order-pdf';
 import pdfPath from 'pdfjs-dist/legacy/build/pdf.min.mjs?url';
 import workerPath from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
-type Scenario=keyof typeof examples|'mine';
+type Scenario=OrderCase|'mine';
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('ord-'+id) as T;
 const input=(name:string)=>get<HTMLTextAreaElement>(name);
 const btn=(name:string)=>get<HTMLButtonElement>(name);
@@ -21,6 +21,7 @@ function decision(c:Comparison,r:Row):[string,string]{
  if(r.status==='invalid'&&['order','item'].includes(r.key))return [title,'Use a single code of 2 to 32 characters. Check the letters, digits and separators against the source.'];
  if(r.status==='invalid')return [title,'The format needs a closer look. Check the original. Include a full date and year, or an unambiguous whole quantity with a unit.'];
  if(r.status==='missing')return [title,r.key==='order'?'Both records need the same order reference. The other email values will stay separate.':'No clear value was found in the order. Check the label and the original text.'];
+ if(r.status==='different'&&r.key==='amount')return [title,'The order lists '+quantityWords(r.order)+'. The email mentions '+quantityWords(r.email)+'. Check the requested change before updating anything.'];
  if(r.status==='different')return [title,'The order says '+r.order+'. The email mentions '+r.email+'. Confirm the change before updating anything.'];
  if(r.status==='single')return ['Only the order shows a value','The reader found '+r.order+' in the order. Check the email for any change that the reader missed.'];
  return ['Same '+label,'Both sources mention '+r.order+'. Read the surrounding words to confirm what the buyer wants.'];
@@ -65,6 +66,30 @@ export function startReader(){
  const doc=input('input'),email=input('email'),file=get<HTMLInputElement>('file');
  const reply=input('reply'),ack=get<HTMLInputElement>('approve');
  let mode:Scenario='date',comparison:Comparison|null=null;
+ let selected:OrderCase='date',generation=0;
+ const pdf=get<HTMLAnchorElement>('pdf'),share=btn('share');
+ function selectSample(){
+   generation++;
+   if(mode!=='mine')selected=mode;
+   const sample=examples[selected];
+   pdf.href='/data/'+sample.pdf;pdf.download=sample.pdf;
+   set('ref',sample.ref);set('share-note','');
+   share.hidden=mode==='mine';
+   for(const side of sides){
+     const box=get(side+'-ev');
+     if(mode==='mine')box.removeAttribute('lang');else box.lang=sample.language;
+   }
+ }
+ share.addEventListener('click',async()=>{
+   const link=exampleUrl(mode),version=generation;
+   if(!link)return;
+   try{
+     await navigator.clipboard.writeText(link);
+     if(generation===version)set('share-note','Link copied for '+examples[selected].ref+'.');
+   }catch{
+     if(generation===version)set('share-note',link);
+   }
+ });
  let loader:AbortController|null=null;
  let busy=false;
  function abort(){
@@ -107,11 +132,20 @@ export function startReader(){
    select(c,c.focus);
  }
  const buttons=picker.querySelectorAll<HTMLButtonElement>('button[data-case]');
+ function syncFragment(){
+   const fragment=mode==='mine'?'':examples[mode].fragment;
+   if(location.hash===fragment)return;
+   // A manual address-bar copy should agree with the sample. Only the
+   // published page and a fixed, local fragment belong in this URL.
+   try{history.replaceState(history.state,'','/tools/order-reader'+fragment)}catch{
+     // Reading and copying the dedicated link still work in restricted frames.
+   }
+ }
  function scenario(next:Scenario){
-   if(next===mode)return;
+   if(next===mode){syncFragment();return}
    abort();discard();mode=next;set('hint','');file.value='';
    for(const b of buttons)checked(b,b.dataset.case===mode);
-   entries.hidden=mode!=='mine';
+   entries.hidden=mode!=='mine';selectSample();syncFragment();
    if(mode!=='mine')show(compareDocs(examples[mode]));
    else resetTemplate();
  }
@@ -135,7 +169,7 @@ export function startReader(){
  });
  btn('fill').addEventListener('click',()=>{
    if(doc.value||email.value||busy)return;
-   doc.value=examples.date.order;email.value=examples.date.email;resetTemplate();discard();
+   doc.value=examples[selected].order;email.value=examples[selected].email;resetTemplate();discard();
    set('hint','Edit the fictional records, then compare the sources.');
  });
  file.addEventListener('change',async()=>{
@@ -214,11 +248,18 @@ export function startReader(){
    set('feedback','Download requested. Check your downloads for '+name+'.');
  });
  function initialize(){
-   mode='date';entries.hidden=true;set('hint','');
+   mode=exampleAt(location.hash)??'date';entries.hidden=true;set('hint','');selectSample();
    for(const b of buttons)checked(b,b.dataset.case===mode);
    doc.value=email.value=file.value='';
-   picker.hidden=false;get('review').hidden=false;show(compareDocs(examples.date));
+   picker.hidden=false;get('review').hidden=false;show(compareDocs(examples[mode]));
  }
+ // Switching via a second link must not discard work in the editor.
+ window.addEventListener('hashchange',()=>{
+   const id=exampleAt(location.hash);
+   if(!id)return;
+   if(mode==='mine'||!get('letter').hidden)syncFragment();
+   else scenario(id);
+ });
  // Clear on exit, including pages restored from back/forward cache.
  window.addEventListener('pagehide',()=>{
     abort();doc.value=email.value=file.value='';discard();

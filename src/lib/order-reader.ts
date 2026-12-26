@@ -1,25 +1,35 @@
 // A deliberately narrow reader for one purchase order line. Pattern matching
 // finds candidates and preserves line references. It cannot commit an order.
+import {site} from '../data/site.ts';
 import {classifyRequest} from './order-intent.ts';
 
 export const maxReader={order:16000,email:3500,lines:220,line:700,pdf:2*1024*1024,pages:3};
 export const examples={
  date:{
-  label:'Earlier delivery',
+  label:'Earlier delivery',ref:'PO-0738',pdf:'Order-0738.pdf',fragment:'#earlier-delivery',language:'en',
   order:['PURCHASE ORDER','Order number     PO-0738','Receiving office     Rotterdam, Netherlands','Deliver by     6 March 2027','','Item code     Description     Qty     Unit','TW-70     Terry towel     112     pcs','','Check proposed changes with the receiving office.'].join('\n'),
   email:['Revised delivery for PO-0738','','Hello,','Could we receive the towels on 4 March 2027 instead?','Please let us know if that is possible.'].join('\n')
  },
  quantity:{
-  label:'More cartons · DE',
+  label:'More cartons · DE',ref:'DE-0199',pdf:'Order-DE-0199.pdf',fragment:'#more-cartons',language:'de',
   order:['BESTELLUNG','Bestellnummer     DE-0199','Artikelnummer     KL-14','Menge     10 Kartons','Liefertermin     12. März 2027'].join('\n'),
   email:['Bestellnummer DE-0199','','Guten Tag,','können Sie die Menge auf 12 Kartons erhöhen?','Der Termin passt weiterhin.'].join('\n')
  },
  mismatch:{
-  label:'Wrong reference',
+  label:'Wrong reference',ref:'PO-0308',pdf:'Order-PO-0308.pdf',fragment:'#wrong-reference',language:'en',
   order:['PURCHASE ORDER','Order number     PO-0308','Item code     LN-04','Quantity     34 pcs','Deliver by     2027-04-02'].join('\n'),
   email:['Status of PO-0380','','Has the order shipped? Please confirm the tracking number.'].join('\n')
  }
 };
+export type OrderCase=keyof typeof examples;
+const cases=Object.keys(examples) as OrderCase[];
+export const exampleAt=(hash:string)=>cases.find(id=>examples[id].fragment===hash);
+// Share only an authored pair. No document, link parameters or selections
+// from a personal comparison can be incorporated into the destination.
+export function exampleUrl(id:string){
+ const key=cases.find(k=>k===id);
+ return key?site.url+'/tools/order-reader'+examples[key].fragment:null;
+}
 export const fields=['order','item','amount','delivery'] as const;
 export type Field=typeof fields[number];
 export type Side='order'|'email';
@@ -143,13 +153,24 @@ export function compareDocs(input:Inputs){
  return {order,email,rows,risks,linked,focus,intent:classifyRequest(input.email)};
 }
 export type Comparison=ReturnType<typeof compareDocs>;
+// Expand only recognised quantities for human-facing sentences. Keep the
+// normalised unit codes in the comparison table and the exported record.
+export function quantityWords(value:string){
+ const match=/^([1-9]\d*) (ctn|box|pcs)$/.exec(value);
+ if(!match)return value;
+ const one=match[1]==='1';
+ const unit=match[2]==='ctn'?(one?'carton':'cartons'):match[2]==='box'?(one?'box':'boxes'):(one?'piece':'pieces');
+ return match[1]+' '+unit;
+}
 export function responseText(c:Comparison){
  const ref=c.rows[0];
  if(!c.linked)return 'Could you confirm which purchase order your message refers to? We need to match the reference before reviewing a change.';
  const lead='Thank you for your message about '+ref.order+'.';
  const out=c.risks.map(r=>{
    if(r.status!=='different')return 'Could you confirm the '+r.label.toLowerCase()+' on the current order?';
-   return 'The order shows '+r.order+' for the '+r.label.toLowerCase()+'. Your message mentions '+r.email+'. Which should we use?';
+   if(r.key==='amount')return 'The order lists '+quantityWords(r.order)+'. Your email mentions '+quantityWords(r.email)+'. Could you confirm the quantity and unit?';
+   if(r.key==='delivery')return 'The delivery date on the order is '+r.order+'. Your email mentions '+r.email+'. Which date should we use?';
+   return 'The item code on the order is '+r.order+'. Your email mentions '+r.email+'. Could you confirm the correct item code?';
  });
  if(!out.length)out.push('Could you confirm whether you need a change to the order, or just an update on its status?');
  return [lead,...out].join('\n\n');

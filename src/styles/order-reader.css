@@ -12,7 +12,11 @@
 .ord-picker button{padding:10px 17px;min-height:44px;font-size:.91rem;border-radius:8px;border:1px solid #d1d9d9;background:#fff;font-weight:580}
 .ord-picker button:hover{border-color:#526b80}
 .ord-picker button[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}
-.ord-picker a{display:inline-flex;gap:8px;font-size:.9rem;font-weight:550;padding:9px 2px}
+.ord-picker .ord-files{gap:0 17px;display:flex;align-items:center;flex-wrap:wrap}
+.ord-files a,.ord-files #ord-share{display:inline-flex;gap:4px;font-size:.9rem;font-weight:600;padding:9px 2px;min-height:44px;align-items:center;color:var(--green);background:none;border:0}
+.ord-files #ord-share:hover,.ord-files a:hover{text-decoration:underline;text-underline-offset:4px}
+#ord-share-note{flex-basis:100%;overflow-wrap:anywhere;user-select:all;font-size:.88rem;color:var(--blue);text-align:right}
+#ord-share-note:empty{display:none}
 .ord-entry,.ord-result{border:1px solid var(--border);border-radius:17px;background:white}
 .ord-entry{padding:clamp(18px,3vw,36px);margin-bottom:22px}
 .ord-entry h2{font-size:1.68rem;margin-bottom:8px}
@@ -95,7 +99,8 @@
 @media(max-width:850px){.ord-grid,.ord-edit,#ord-letter{grid-template-columns:minmax(0,1fr)}.ord-sources{border-left:0;border-top:1px solid var(--border)}.ord-edit{gap:18px}.ord-bar{gap:10px}.ord-picker a{padding-left:6px}.ord-options>button{min-height:62px}.ord-table,.ord-sources{padding:20px}.ord-paper{max-height:216px}}
 @media(max-width:560px){
  .ord-picker{gap:5px}.ord-picker>div{width:100%;display:grid;grid-template-columns:1fr 1fr}
- .ord-picker button{font-size:.84rem;padding:8px}.ord-picker a{font-size:.82rem}
+ .ord-picker button{font-size:.84rem;padding:8px}.ord-picker .ord-files{justify-content:space-between;gap:0 9px}.ord-files a,.ord-files #ord-share{font-size:.82rem;padding-inline:0}
+ #ord-share-note{text-align:left}
  .ord-intro{padding:36px 0 22px}.ord-intro h1{font-size:2.36rem}
  .ord-bar>div{display:grid;grid-template-columns:auto 1fr;gap:4px 8px}.ord-bar>div svg{grid-row:span 2}
  #ord-result-heading{font-size:.99rem}#ord-origin{border:0;padding:0;font-size:.73rem}

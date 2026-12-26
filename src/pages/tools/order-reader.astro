@@ -28,9 +28,16 @@ const sources=['order','email'] as const;
         {Object.entries(examples).map(([id,example])=><button type="button" data-case={id} aria-pressed={id==='date'?'true':'false'}>{example.label}</button>)}
         <button type="button" data-case="mine" aria-pressed="false">Use my own</button>
       </div>
-      <a href="/data/Order-0738.pdf" download="Order-0738.pdf">Example PDF <span aria-hidden="true">↓</span></a>
+      <div class="ord-files">
+        <a id="ord-pdf" href={'/data/'+examples.date.pdf} download={examples.date.pdf}>Example PDF · <span id="ord-ref">{examples.date.ref}</span> <span aria-hidden="true">↓</span></a>
+        <button type="button" id="ord-share">Copy example link</button>
+      </div>
+      <span id="ord-share-note" role="status"></span>
     </div>
-    <noscript><p>Here is the fictional delivery example. Turn on JavaScript to switch examples or prepare a reply.</p></noscript>
+    <noscript><p>Here is the fictional delivery example. Turn on JavaScript to switch examples or prepare a reply.</p>
+      <p>Sample orders in PDF format</p>
+      <ul>{Object.values(examples).map(s=><li><a href={'/data/'+s.pdf} download={s.pdf}>{s.label} · {s.ref}</a></li>)}</ul>
+    </noscript>
 
     <section class="ord-entry" id="ord-entry" hidden aria-labelledby="entry-heading">
       <h2 id="entry-heading">Compare your own text</h2>
