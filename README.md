@@ -68,6 +68,8 @@ The sample is fictional. Read its selectable PDF text through the file chooser a
 
 ## Enquiry paths and measurement
 
+A link to `/contact#call-options` must land on a visible explanation even when scripts are blocked. Keep the optional editor hidden until both message links can reflect edits. Selecting a date only previews it. Only the proposed times explicitly added by the visitor belong in the draft. Check reopening the call panel from the footer with a topic already selected, and compare both sets of links without sending anything.
+
 Shortcuts work with no JavaScript. `/talk/whatsapp/<topic>` accepts only fixed labels defined by `src/lib/firstContact.ts` and opens a reviewable message to the approved business number. The Worker ignores query values. A visitor’s edited text always goes straight to the chosen app. Verify the production-style links locally with `npm run worker:dev` after a build. Astro dev links directly to WhatsApp.
 
 The Worker logs the event `aresyn_navigation` only for a user-activated document navigation to a listed page or shortcut. In Cloudflare Workers Logs group the application messages by step and topic. The two steps are `page` and `open_whatsapp`. Default invocation logging is disabled. Cloudflare still processes standard operational metadata. No per-person profiles, marketing pixels or tracking cookies are used. A browser may omit headers, crawlers can imitate them and reloads count again. Confirm actual conversations in the business inboxes.

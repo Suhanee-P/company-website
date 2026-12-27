@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {proposeTime,india,callZones,dateInZone} from '../src/lib/call.ts';
+import {proposeTime,india,callZones,dateInZone,timeChoice} from '../src/lib/call.ts';
 const now=Date.parse('2026-12-24T07:00Z');
 function call(d,t,z){return proposeTime(d,t,z,now)}
 test('a proposal shows both places with the offset on the chosen date',()=>{
@@ -42,4 +42,42 @@ test('contact keeps ordinary Zoho and WhatsApp channels without a booking submis
   assert.match(html,/mailto:hardik@aresyntechnologies.com/);
   assert.match(html,/https:\/\/wa.me\/918160772870/);
   assert.doesNotMatch(html,/<form\b|<iframe\b|<script [^>]*src="https?:/i);
+});
+test('the call link leads to instructions and working message links even without a script',()=>{
+ const html=readFileSync('dist/contact.html','utf8');
+ const main=html.split('<main')[1].split('</main>')[0];
+ assert.match(main,/<div[^>]+id="call-options" tabindex="-1"[^>]*>\s*<p id="call-manual"[^>]*>[^<]*date, local time and time zone/);
+ assert.doesNotMatch(main,/<[^>]*(?:id="call-options"|id="call-manual")[^>]*\bhidden\b/);
+ assert.match(main,/id="call-picker" hidden/);
+ assert.equal(main.match(/data-draft-only hidden/g)?.length,5);
+ const after=main.slice(main.indexOf('id="call-manual"'));
+ assert.match(after,/href="mailto:hardik@aresyntechnologies.com\?/);
+ assert.match(after,/href="https:\/\/wa.me\/918160772870\?/);
+ assert.match(html.split('<footer')[1],/href="#call-options"/);
+ assert.match(readFileSync('dist/index.html','utf8').split('<footer')[1],/href="\/contact#call-options"/);
+});
+test('distinguish a selected time from an included option and keep equivalent instants out',()=>{
+ const saved=new Map();
+ const first=call('2027-01-11','10:30','Europe/Amsterdam');
+ const equivalent=call('2027-01-11','15:00',india);
+ const second=call('2027-01-11','14:30','Europe/Amsterdam');
+ const third=call('2027-01-12','10:30','Europe/Amsterdam');
+ assert.ok(first.ok&&second.ok&&third.ok&&equivalent.ok);
+ const invalid=timeChoice(call('2027-03-28','02:30','Europe/Berlin'),saved);
+ assert.equal(invalid.canAdd,false);
+ assert.equal(invalid.note,'');
+ assert.ok(timeChoice(first,saved).canAdd);
+ assert.match(timeChoice(first,saved).note,/isn’t in your message/);
+ assert.ok(timeChoice(first,saved).note.includes(first.local));
+ assert.equal(saved.size,0);
+ saved.set(first.at,first.message);
+ assert.deepEqual(timeChoice(equivalent,saved),{canAdd:false,label:'Time included',note:''});
+ assert.equal(timeChoice(second,saved).canAdd,true);
+ saved.set(second.at,second.message);
+ assert.equal(timeChoice(third,saved).canAdd,false);
+ assert.match(timeChoice(third,saved).note,/Remove one/);
+ assert.ok(timeChoice(third,saved).note.includes(third.local));
+ assert.equal(timeChoice(first,saved).note,'');
+ saved.delete(first.at);
+ assert.ok(timeChoice(third,saved).canAdd);
 });

@@ -41,6 +41,16 @@ function label(at:number,zone:string){
 }
 
 export type Proposal = {ok:true, at:number, local:string, inIndia:string, message:string} | {ok:false, reason:string};
+export function timeChoice(t:Proposal,saved:ReadonlyMap<number,string>){
+  const included=t.ok&&saved.has(t.at);
+  const full=saved.size>=2;
+  return {
+    canAdd:t.ok&&!included&&!full,
+    label:included?'Time included':full?'Two options included':'Add time to message',
+    note:!t.ok||included?'':full?
+      'Remove one of the two times below to add '+t.local+'.':t.local+' isn’t in your message yet.'
+  };
+}
 export function proposeTime(date:string, time:string, zone:string, now=Date.now()):Proposal {
   const value=date+'T'+time;
   if (!/^20\d\d-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d$/.test(value))

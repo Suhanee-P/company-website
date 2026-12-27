@@ -84,7 +84,7 @@ const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: 
     <main id="main">
       <slot />
     </main>
-    <Footer lang={lang}/>
+    <Footer currentPath={path} lang={lang}/>
     {surfaces.has(path)&&<ContactActions path={path}/>}
   </body>
 </html>

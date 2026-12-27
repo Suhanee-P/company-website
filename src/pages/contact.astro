@@ -35,11 +35,11 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
   </div>
   <div class="tool">
     <div class="eyebrow">Optional</div><h2>Draft a message or suggest a call</h2>
-    <p class="small">Choose a topic, then edit the draft. Review and send it in WhatsApp or email. The online form opens blank.</p>
+    <p class="small" data-draft-only hidden>Choose a topic, then edit the draft. Review and send it in WhatsApp or email. The online form opens blank.</p>
     <div id="composer" class="formgrid indent">
-      <label class="wide">I’m interested in<select id="topic"><option value="software">Software or IT enquiry</option><optgroup label="Software and IT">{technology.map(s=><option value={s.topic} data-hint={s.prompt}>{s.short}</option>)}</optgroup><optgroup label="India–EU trade services">{services.map(s=><option value={s.topic==='software'?'orders':s.topic}>{s.short}</option>)}</optgroup><option value="other">Something else</option></select></label>
-      <label class="wide">What would help?<textarea id="question" rows="3" maxlength="650" placeholder="Our team switches between spreadsheets and email. Can you help us make it easier to track changes?"></textarea></label>
-      <details class="wide"><summary>Add your details <small>(optional)</small></summary><div class="formgrid">
+      <label class="wide" data-draft-only hidden>I’m interested in<select id="topic"><option value="software">Software or IT enquiry</option><optgroup label="Software and IT">{technology.map(s=><option value={s.topic} data-hint={s.prompt}>{s.short}</option>)}</optgroup><optgroup label="India–EU trade services">{services.map(s=><option value={s.topic==='software'?'orders':s.topic}>{s.short}</option>)}</optgroup><option value="other">Something else</option></select></label>
+      <label class="wide" data-draft-only hidden>What would help?<textarea id="question" rows="3" maxlength="650" placeholder="Our team switches between spreadsheets and email. Can you help us make it easier to track changes?"></textarea></label>
+      <details class="wide" data-draft-only hidden><summary>Add your details <small>(optional)</small></summary><div class="formgrid">
       <label>Your name<input id="name" maxlength="65" autocomplete="name"/></label>
       <label>Organisation<input id="org" maxlength="85" autocomplete="organization"/></label>
       </div></details>
@@ -47,13 +47,13 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
       <p class="small wide">Leave out sensitive files and customer information. Only the message you send reaches us. <a href="/privacy">Privacy details</a></p>
     </div>
     <DraftChannels subject="Software or IT enquiry" body={greeting}/>
-    <details class="indent"><summary>Preview or copy message</summary><pre id="draft" tabindex="-1">{greeting}</pre><button class="link" id="copy">Copy message</button><div class="status" id="preview-status" role="status"></div></details>
-    <noscript><p>JavaScript is off. Please type your details directly into your email or WhatsApp app.</p></noscript>
+    <details class="indent" data-draft-only hidden><summary>Preview or copy message</summary><pre id="draft" tabindex="-1">{greeting}</pre><button class="link" id="copy">Copy message</button><div class="status" id="preview-status" role="status"></div></details>
   </div>
 </section>
 </Base>
 <script>
 import {firstContact} from '../lib/firstContact';
+import {mountCallOptions} from '../lib/callView';
 import {copyPreview,mountDraftLinks} from '../lib/draftLinks';
 import {assess,briefs,requestText} from '../data/requests';
 const topic=document.querySelector<HTMLSelectElement>('#topic')!;
@@ -121,6 +121,9 @@ function copyDraft(online:boolean){
 }
 copyOnline.addEventListener('click',()=>copyDraft(true));
 document.querySelector('#copy')!.addEventListener('click',()=>copyDraft(false));
+// Keep the static contact path usable until the draft can actually reach both apps.
+document.querySelectorAll<HTMLElement>('[data-draft-only]').forEach(el=>el.hidden=false);
+mountCallOptions();
 </script>
 <style>
 .split{grid-template-columns:1fr 1.25fr;gap:7%;padding-top:clamp(32px,3.5vw,59px)}
