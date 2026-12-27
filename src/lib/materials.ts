@@ -170,8 +170,21 @@ export function movementText(m:Movement|undefined){
 export function balanceMath(s:BalanceStep,u:Unit){
  return quantity(s.before,u)+(s.change<0?' − ':' + ')+quantity(Math.abs(s.change),u)+' = '+quantity(s.expected,u);
 }
+// Compare the effect on closing stock. A missing issue makes the ERP higher,
+// even though the movement on the store sheet has a negative sign.
+export function offsettingMovements(r:MaterialReview){
+ const lower=r.differences.filter(d=>d.delta<0);
+ const higher=r.differences.filter(d=>d.delta>0);
+ if(!lower.length||!higher.length)return null;
+ const group=(list:Difference[])=>{
+    const delta=list.reduce((total,d)=>total+d.delta,0);
+    return {delta,amount:sign(delta,r.unit),label:list.length===1?list[0].ref:list.length+' references'};
+ };
+ return {lower:group(lower),higher:group(higher),net:sign(r.gap,r.unit)};
+}
 export function materialNote(r:MaterialReview,example:boolean){
  const q=(n:number)=>quantity(n,r.unit);
+ const offsets=offsettingMovements(r);
  const balance=(l:List)=>q(r.opening)+' + '+q(l.received)+' − '+q(l.issued)+' = '+q(l.closing);
  return [
   'Aresyn Technologies · Raw material stock check',
@@ -186,6 +199,9 @@ export function materialNote(r:MaterialReview,example:boolean){
     ...r.ledger.filter(s=>s.expected!==s.reported).map(s=>'Check line '+s.line+' · '+s.ref+' | '+balanceMath(s,r.unit)+' | Reported '+q(s.reported)+' | Difference '+sign(s.reported-s.expected,r.unit))
   ]:[]),
   'Matched movements · '+r.matched+'   References to check · '+r.differences.length,
+  ...(offsets?['ERP lower · '+offsets.lower.label+' · '+offsets.lower.amount,
+    'ERP higher · '+offsets.higher.label+' · '+offsets.higher.amount,
+    'Net difference · '+offsets.net]:[]),
   ...r.differences.map(d=>[d.ref,d.reason,'Sheet '+movementText(d.sheet),'ERP '+movementText(d.erp),'ERP less sheet '+sign(d.delta,r.unit)].join(' | ')),
   r.next,'Assumes one opening balance, period, item, store and unit. Confirm these against the original records.',
   'Quantity comparison only. No stock adjustment or order was made.',

@@ -1,4 +1,5 @@
 import {names} from '../data/searchLanguages.ts';
+import {stockCases} from '../data/stockCases.ts';
 
 // A closed directory of public destinations. Visitor terms never become URLs.
 export type Entry = readonly [name:string, path:string, keywords:string];
@@ -19,7 +20,7 @@ export const directory:readonly Entry[]=[
  ['Compare two versions of an order','/tools/order-changes','purchase order changes revised revision delivery dates quantity item code differences earlier replacement'],
  ['Check quantities per carton and pallet','/tools/case-packs','case pack pieces packs pallets carton box shortage sheets units towels tissue refill packaging order ગણો ડબ્બા બોક્સ પેક પેલેટ નંગ हिसाब डिब्बे गिनें पैक'],
  ['Plan corrugated board cuts','/tools/trim-planner','cutting trim optimisation optimization layout boxes waste paper roll reel width રીલ કાપ કટિંગ બોક્સ પૂંઠું બચત કચરો रील कटिंग कटाई गत्ता डिब्बे strip cardboard deckle slitter packaging corrugator'],
- ['Compare raw material stock','/tools/material-stock','factory check excel spreadsheet erp records movement inventory missing receipts goods incoming outgoing issues inward outward count physical reconciliation counting production warehouse closing running balance register ledger erpnext voucher transaction statement slips ચલ સિલક જમા ઉધાર चल शेष बही weight quantity difference kg materials steel stores માલનો જથ્થાનો હિસાબ માલની આવક જાવક हिसाब आवक जावक કાચો માલ કાચા સરવાળો કાચોમાલ કાચામાલના ગણતરી कच्चा कच्चे माल मिलान गिनती वजन materialbestand'],
+ ['Compare raw material stock','/tools/material-stock','factory check excel spreadsheet erp records movement inventory missing receipts goods incoming outgoing issues inward outward count physical reconciliation counting production warehouse closing running balance register ledger equal totals offsetting movements cancel same total balances recount erpnext voucher transaction statement slips ચલ સિલક જમા ઉધાર चल शेष बही weight quantity difference kg materials steel stores માલનો જથ્થાનો હિસાબ માલની આવક જાવક हिसाब आवक जावक કાચો માલ કાચા સરવાળો કાચોમાલ કાચામાલના ગણતરી कच्चा कच्चे माल मिलान गिनती वजन materialbestand'],
  ['Match two CSV lists','/tools/match-records','proof of delivery pod epod carrier shipment numbers consignment stop dispatch logistics freight packages डिलीवरी प्रमाण डिलीवरी का सबूत डिलीवरी रसीद ડિલિવરી પુરાવો પાવતી પહોંચ માલની ડિલિવરીનો liefernachweis abliefernachweis sku spreadsheets reconcile files duplicates reviews merge mismatch supplier codes receipts catalogue music cues matching records excel'],
  ['Check an order before import','/tools/order-check','purchase orders carton item code csv validate exceptions human review worksheet'],
  ['Hand over shift notes offline','/tools/field-notes','german english जर्मन हस्तांतरण शिफ्ट જર્મન શિફ્ટ maintenance captions subtitles transcript recording audio training search knowledge shift notes srt vtt deutsch schichtübergabe'],
@@ -106,4 +107,25 @@ export function searchPages(raw:string,limit=6):Entry[]{
    return {entry,matches,points};
  }).filter(v=>v.matches>0).sort((a,b)=>b.matches-a.matches||b.points-a.points);
  return ranked.slice(0,limit).map(row=>row.entry);
+}
+
+// Send a specific question to the right example on the winning page. If two
+// different examples are requested, leave the visitor at the general picker.
+export function searchDestinations(raw:string,limit=6):Entry[]{
+ const rows=searchPages(raw,limit);
+ const first=rows[0];
+ if(!first||first[1]!=='/tools/material-stock')return rows;
+ const phrase=words(raw.slice(0,120)).join(' ');
+ const cues={
+  offset:/\b(?:(?:equal|same|matching) totals?|offsetting movements?|movements? cancel)\b/,
+  ledger:/\brunning balances?\b/,
+  counted:/\brecount\b/,
+  missing:/\bmissing issues?\b/
+ };
+ const candidates=stockCases.filter(c=>cues[c.id].test(phrase));
+ if(candidates.length===1){
+   const fixed=candidates[0];
+   rows[0]=[first[0]+' · '+fixed.label,first[1]+fixed.fragment,first[2]];
+ }
+ return rows;
 }

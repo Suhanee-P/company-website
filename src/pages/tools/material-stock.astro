@@ -5,11 +5,12 @@ import QuickContact from '../../components/QuickContact.astro';
 import Arrow from '../../components/Arrow.astro';
 import {abs,breadcrumb,ORG_ID} from '../../lib/seo';
 import {columns,materialExamples} from '../../lib/materials';
+import {stockCases} from '../../data/stockCases';
 import '../../styles/materials.css';
 import {examplePreview} from '../../data/exampleLinks';
 const path='/tools/material-stock';
 const preview=examplePreview(path)!;
-const choices=[['missing','Missing issue'],['offset','Equal totals'],['counted','Recount'],['ledger','Running balance'],['own','Your lists']];
+const choices=[...stockCases,{id:'own',label:'Your lists'}];
 const balances=[['sheet','Spreadsheet'],['erp','ERP movements'],['count','Physical count']];
 const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path),image:abs(preview.ogImage),provider:{'@id':ORG_ID},
  applicationCategory:'BusinessApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',
@@ -26,9 +27,16 @@ const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path
   </section>
   <section id="mat-work" aria-label="Check two lists" hidden>
    <div class="mat-tabs" role="group" aria-label="Choose stock records">
-    {choices.map(([key,name])=><button type="button" data-material={key} aria-pressed={key==='missing'}>{name}</button>)}
+    {stockCases.map(c=><span class="mat-anchor" aria-hidden="true" id={c.fragment.slice(1)}></span>)}
+    {choices.map(({id,label})=><button type="button" data-material={id} aria-pressed={id==='missing'}>{label}</button>)}
    </div>
    <p class="small" id="mat-story"></p>
+   <div id="mat-files">
+    <span id="mat-files-label"></span>
+    <button class="link" id="mat-template" type="button">Sheet CSV ↓</button>
+    <button class="link" id="mat-erp-template" type="button">ERP CSV ↓</button>
+    <a class="link" id="mat-original" target="_blank" rel="noopener noreferrer" hidden>Open original <Arrow diagonal/></a>
+   </div>
    <details id="mat-edit">
     <summary id="mat-summary">View or edit the two lists</summary>
     <p class="small" id="mat-help">Use one agreed opening balance and the same cut-off for the lists and physical count. Paste anonymised rows only. The check runs in this tab. Reload to discard your changes.</p>
@@ -58,7 +66,6 @@ const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path
     </details>
     <div class="mat-act">
      <button class="btn green" id="mat-run" type="button">Compare movements <span aria-hidden="true">↓</span></button>
-     <button class="link" id="mat-template" type="button">Save sample CSV</button>
      <button class="link" id="mat-reset" type="button">Reset example</button>
     </div>
     <div class="mat-act" id="mat-confirm" hidden><span id="mat-warning"></span><button class="link" id="mat-discard" type="button">Discard</button><button class="link" id="mat-keep" type="button">Keep editing</button></div>
@@ -78,6 +85,17 @@ const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path
       </div>)}
      </div>
     </div>
+    <section id="mat-offset" aria-labelledby="mat-offset-title" hidden>
+     <div class="mat-total"><h3 id="mat-offset-title"></h3><p>Net difference <strong id="mat-net"></strong></p></div>
+     <p class="small">Each bar shows how the unmatched movements change the ERP balance compared with the sheet.</p>
+     <div class="mat-pair">
+      {['lower','higher'].map(direction=><div class="mat-side">
+       <div class="mat-effect"><span>ERP {direction}</span><strong id={'mat-'+direction+'-amount'}></strong></div>
+       <div class="mat-track" aria-hidden="true"><i id={'mat-'+direction+'-bar'}></i></div>
+       <b id={'mat-'+direction+'-label'}></b>
+      </div>)}
+     </div>
+    </section>
     <section id="mat-ledger" aria-labelledby="mat-ledger-title" hidden>
      <h3 id="mat-ledger-title"></h3>
      <p id="mat-ledger-detail" class="small"></p>
@@ -94,9 +112,9 @@ const app={'@type':'WebApplication',name:'Raw material stock check',url:abs(path
    <div>
     <div class="eyebrow">Worked example · Fictional</div><h2>One issue changes the closing balance</h2>
     <p>The store opens with 400 kg, receives 120 kg and issues 165 kg and 35 kg to production. The sheet closes at 320 kg. Without issue I-205 the ERP shows 355 kg. The physical count is 320 kg.</p>
-    <p>Find the original issue slip. Check the item, store, quantity and posting time before deciding which record to correct. If a 15 kg receipt and a 15 kg issue are both missing, the totals will still agree.</p>
+    <p>Find the original issue slip. Check the item, store, quantity and posting time before deciding which record to correct. In the <a class="source" href="#equal-totals">equal totals example</a>, a 15 kg receipt and a 15 kg issue are both missing. The totals still agree.</p>
     <h3>Why check a running balance?</h3>
-    <p>Choose <b>Running balance</b>. Both lists close at 320 kg. On line 3 the ledger starts at 520 kg and issues 165 kg. That leaves 355 kg, yet the report shows 370 kg. Comparing each line catches the gap before it disappears at closing.</p>
+    <p>Check the <a class="source" href="#running-balance">running balance</a>. Both lists close at 320 kg. On line 3 the ledger starts at 520 kg and issues 165 kg. That leaves 355 kg, yet the report shows 370 kg. Comparing each line catches the gap before it disappears at closing.</p>
     <p class="small">For background, see ERPNext’s <a class="source" href="https://docs.frappe.io/erpnext/stock-ledger">stock ledger</a> and <a class="source" href="https://docs.frappe.io/erpnext/stock-reconciliation">physical reconciliation</a> guides. This example works without an ERP connection.</p>
    </div>
    <div><h3>Where does the first mismatch appear?</h3>

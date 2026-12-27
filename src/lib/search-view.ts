@@ -1,4 +1,4 @@
-import {searchPages} from './siteSearch';
+import {searchDestinations} from './siteSearch';
 import {searchLink} from '../data/searchLanguages';
 export function startSearch(){
  const open=document.querySelector<HTMLButtonElement>('.find-page')!;
@@ -11,7 +11,7 @@ export function startSearch(){
  const lang=document.documentElement.lang;
  const language=lang==='hi'||lang==='gu'?lang:'en';
  const render=()=>{
-  const rows=searchPages(field.value);
+  const rows=searchDestinations(field.value);
   const label=!field.value.trim()?state.dataset.start:rows.length?state.dataset.match+' · '+rows.length:state.dataset.empty;
   state.textContent=label!;
   list.replaceChildren();

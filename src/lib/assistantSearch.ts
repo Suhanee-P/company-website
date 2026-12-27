@@ -1,4 +1,4 @@
-import {searchPages} from './siteSearch.ts';
+import {searchDestinations} from './siteSearch.ts';
 import {site} from '../data/site.ts';
 import {objectWith,type PublicTool} from './browserTools.ts';
 
@@ -24,6 +24,6 @@ export const findAresyn={
     if(!objectWith(input,['query'])||typeof input.query!=='string'||input.query.length>120||!input.query.trim())
       return {matches:[],error:'Supply one short topic of up to 120 characters.'};
     // Return only curated labels and destinations, even when no entry matches.
-    return {matches:searchPages(input.query,5).map(([title,path])=>({title,url:site.url+path}))};
+    return {matches:searchDestinations(input.query,5).map(([title,path])=>({title,url:site.url+path}))};
   }
 } satisfies PublicTool;

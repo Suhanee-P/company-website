@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {columns,materialExamples,emptyMaterial,quantity,reviewMaterials,materialNote} from '../src/lib/materials.ts';
+import {columns,materialExamples,emptyMaterial,quantity,reviewMaterials,materialNote,offsettingMovements} from '../src/lib/materials.ts';
+import {originalStockCase,stockFile} from '../src/lib/material-cases.ts';
+import {stockCases,stockCaseAt,stockCasePath} from '../src/data/stockCases.ts';
 import {searchPages} from '../src/lib/siteSearch.ts';
 
 const {missing,offset,counted}=materialExamples;
@@ -91,10 +93,88 @@ test('3,136 pairs of small independent movement lists conserve the signed balanc
   const r=good({opening:'10',count:String(sum(left)),sheet:build(left),erp:build(right)});
   assert.equal(r.gap,(sum(right)-sum(left))*1000);
   assert.equal(r.gap,r.differences.reduce((acc,d)=>acc+d.delta,0));
+  const effect=offsettingMovements(r);
+  const deltas=left.map((v,j)=>right[j]-v);
+  const up=deltas.reduce((n,d)=>n+Math.max(d,0),0);
+  const down=deltas.reduce((n,d)=>n+Math.min(d,0),0);
+  if(!up||!down)assert.equal(effect,null);
+  else {
+   assert.equal(effect.higher.delta,up*1000);
+   assert.equal(effect.lower.delta,down*1000);
+   assert.equal(effect.lower.delta+effect.higher.delta,r.gap);
+  }
   assert.equal(r.differences.length,left.filter((v,j)=>v!==right[j]).length);
   assert.equal(r.clear,left.every((v,j)=>v===right[j]));
  }
  assert.equal(pairs.length**2,3136);
+});
+
+test('opposite effects retain references, units and signs even when the total matches',()=>{
+ const r=good(offset);
+ assert.deepEqual(offsettingMovements(r),{
+  lower:{delta:-15000,label:'R-102',amount:'-15 kg'},
+  higher:{delta:15000,label:'I-206',amount:'+15 kg'},net:'0 kg'
+ });
+ const txt=materialNote(r,true);
+ for(const label of ['ERP lower · R-102 · -15 kg','ERP higher · I-206 · +15 kg','Net difference · 0 kg'])assert.ok(txt.includes(label));
+ assert.equal(offsettingMovements(good(missing)),null);
+ assert.equal(offsettingMovements(good(materialExamples.ledger)),null);
+ const more=good({...offset,erp:offset.erp+'\nA,CR-008,BAY-2,kg,IN,0.025'});
+ assert.deepEqual(offsettingMovements(more).higher,{delta:15025,label:'2 references',amount:'+15.025 kg'});
+ assert.equal(offsettingMovements(more).net,'+0.025 kg');
+});
+
+test('every downloadable CSV pair restores the exact selected case, including the negative ledger issues',()=>{
+ assert.deepEqual(stockCases.map(t=>t.id),Object.keys(materialExamples));
+ const filenames=new Set();
+ for(const {id,fragment} of stockCases){
+   const input={...materialExamples[id]};
+   for(const side of ['sheet','erp']){
+     const file=stockFile(id,side);
+     assert.equal(file.name,'aresyn-'+fragment.slice(1)+'-'+side+'.csv');
+     assert.ok(file.content.startsWith('\uFEFF"'));
+     assert.equal(filenames.has(file.name),false);
+     filenames.add(file.name);
+     input[side]=file.content;
+   }
+   const r=good(input);
+   assert.deepEqual(r,good(materialExamples[id]));
+   assert.equal(r.sheet.rows.size,id==='offset'?5:3);
+   assert.equal(r.erp.rows.size,id==='missing'?2:3);
+ }
+ assert.equal(stockFile('own','sheet').content,'\uFEFF"ref","item","store","unit","move","qty"');
+ assert.equal(stockFile('own','erp'),null);
+ assert.equal(stockFile('missing','opening'),null);
+});
+
+test('a modified preset is treated as entered data without changing the original files',()=>{
+ for(const {id} of stockCases){
+   const source=materialExamples[id];
+   assert.equal(originalStockCase(id,{...source}),true);
+   assert.equal(originalStockCase('own',{...source}),false);
+   for(const key of Object.keys(source)){
+     const changed={...source,[key]:source[key]+'0'};
+     assert.equal(originalStockCase(id,changed),false);
+   }
+   const edit={...source,count:'325'};
+   const report=materialNote(good(edit),originalStockCase(id,edit));
+   assert.match(report,/Entered figures for review/);
+   assert.doesNotMatch(report,/Fictional example/);
+   assert.ok(!stockFile(id,'sheet').content.includes('325'));
+ }
+});
+
+test('only the exact public stock examples have URLs and download selectors',()=>{
+ assert.deepEqual(stockCases.map(t=>t.fragment),['#missing-issue','#equal-totals','#recount','#running-balance']);
+ for(const {id,fragment} of stockCases){
+   assert.equal(stockCaseAt(fragment),id);
+   assert.equal(stockCasePath(id),'/tools/material-stock'+fragment);
+ }
+ for(const value of ['__proto__','constructor','toString','own','private','offset?sku=A','../offset','',null,undefined]){
+   assert.equal(stockCasePath(value),null);
+   if(value!=='own')assert.equal(stockFile(value,'sheet'),null);
+ }
+ for(const f of ['#own','#equal-totals&sku=X','#EQUAL-TOTALS','#material-example','#running-balance?row=1','#',''])assert.equal(stockCaseAt(f),undefined);
 });
 
 test('one quantity or direction conflict is distinguished and has a signed effect',()=>{
@@ -201,10 +281,15 @@ test('the visible example, local-only data handling and a plain contact link sur
  }
  for(const label of ['Running balance','ERP ledger with running balances','mat-ledger-template','mat-transitions'])assert.ok(html.includes(label),label);
  for(const s of ['tools','services/data-analytics'])assert.ok(at(s).includes('href="/tools/material-stock"'));
- for(const t of ['material stock','Excel and ERP stock','compare raw stock','compare stock in spreadsheet and ERP','compare material receipts','stock ledger','ERPNext balance','running balance','voucher ledger','raw material issues','કાચો માલ','कच्चा माल'])assert.equal(searchPages(t)[0][1],'/tools/material-stock',t);
+ for(const t of ['material stock','Excel and ERP stock','compare raw stock','compare stock in spreadsheet and ERP','compare material receipts','stock ledger','ERPNext balance','running balance','voucher ledger','raw material issues','equal totals','offsetting stock movements','કાચો માલ','कच्चा माल'])assert.equal(searchPages(t)[0][1],'/tools/material-stock',t);
+ const full=readFileSync('dist/llms-full.txt','utf8');
+ for(const id of ['offset','ledger'])assert.ok(full.includes(stockCasePath(id)));
+ assert.ok(!html.includes('show%20different%20closing%20stock'));
  assert.match(readFileSync('dist/llms.txt','utf8'),/\/tools\/material-stock/);
- for(const name of ['materials','materials-view']){
+ for(const {fragment} of stockCases)assert.ok(html.includes('id="'+fragment.slice(1)+'"'));
+ for(const label of ['mat-original','mat-template','mat-erp-template','mat-offset','mat-net','mat-lower-label','mat-higher-label'])assert.ok(html.includes('id="'+label+'"'));
+ for(const name of ['materials','material-cases','materials-view']){
   const src=readFileSync('src/lib/'+name+'.ts','utf8');
-  assert.doesNotMatch(src,/innerHTML|XMLHttpRequest|fetch\(|clipboard|\.location|sessionStorage|localStorage|console\.|sendBeacon|WebSocket|indexedDB|postMessage/);
+  assert.doesNotMatch(src,/innerHTML|XMLHttpRequest|fetch\(|clipboard|\.location|location\.(?!hash\b|protocol\b)|sessionStorage|localStorage|console\.|sendBeacon|WebSocket|indexedDB|postMessage/);
  }
 });

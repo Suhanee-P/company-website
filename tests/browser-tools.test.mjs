@@ -4,10 +4,32 @@ import {readFileSync} from 'node:fs';
 import {addPublicTool} from '../src/lib/browserTools.ts';
 import {findAresyn} from '../src/lib/assistantSearch.ts';
 import {compareCartons} from '../src/lib/assistantPacks.ts';
-import {directory} from '../src/lib/siteSearch.ts';
+import {directory,searchDestinations} from '../src/lib/siteSearch.ts';
 import {site} from '../src/data/site.ts';
 
 const example={unit:'sheets',target:20000,unitsPerPackA:224,packsPerCartonA:15,unitsPerPackB:212,packsPerCartonB:15};
+
+test('browser and website search select the same fixed stock sample without copying inputs',async()=>{
+ const page='/tools/material-stock',base=directory.find(row=>row[1]===page);
+ for(const [query,fragment] of [
+   ['equal totals missing movements','#equal-totals'],
+   ['same total on two stock lists','#equal-totals'],
+   ['running balance in our ERP ledger','#running-balance'],
+   ['offsetting movements in stock #user-entry','#equal-totals'],
+   ['stock recount','#recount'],['missing issues in inventory','#missing-issue'],
+   ['equal totals and running balance',''],['raw material stock','']
+ ]){
+   const [title,path]=searchDestinations(query)[0];
+   const found=await findAresyn.execute({query});
+   assert.equal(path,page+fragment,query);
+   assert.deepEqual(found.matches[0],{title,url:site.url+path});
+   assert.ok(!JSON.stringify(found).includes('user-entry'));
+ }
+ assert.equal(base[1],page);
+ assert.equal(searchDestinations('stock doesn’t match')[0][1],'/guides/inventory-stock-sync#stock-check');
+ assert.equal(searchDestinations('missing receipt')[0][1],page);
+ assert.equal(searchDestinations('running balance',0).length,0);
+});
 
 test('browser assistant search is limited to the same curated links as site search',async()=>{
  for(const [title,path] of directory){

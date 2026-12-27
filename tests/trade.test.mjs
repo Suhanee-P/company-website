@@ -77,7 +77,15 @@ test('canonical pages, static links, schema, robots, CSP-compatible scripts and 
      if(path==='/aresyn-software-and-it.pdf'||path==='/data/record-matcher-v1.txt'){
        assert.ok(files.includes(path.slice(1)),path);
        assert.ok(read(path.slice(1)).startsWith(path.endsWith('.pdf')?'%PDF-':'Aresyn Technologies | Record matcher v1'),path);
-     }else assert.ok(paths.has(path),path);
+     }else{
+       const [page,anchor,...extra]=path.split('#');
+       assert.ok(paths.has(page),path);
+       if(anchor!==undefined){
+         assert.equal(extra.length,0,path);
+         assert.match(anchor,/^[a-z][a-z0-9-]*$/,path);
+         assert.equal(read(resolve(page)).split('id="'+anchor+'"').length,2,path);
+       }
+     }
    }
  }
 });

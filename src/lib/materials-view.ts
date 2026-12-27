@@ -1,7 +1,8 @@
-import {asCsv,download} from './files';
-import {materialExamples,emptyMaterial,reviewMaterials,quantity,movementText,balanceMath,materialNote,type MaterialInput,type MaterialKey,type MaterialReview} from './materials';
+import {download} from './files';
+import {materialExamples,emptyMaterial,reviewMaterials,quantity,movementText,balanceMath,materialNote,offsettingMovements,type MaterialInput,type MaterialKey,type MaterialReview} from './materials';
+import {originalStockCase,stockFile,type MaterialMode as Mode} from './material-cases';
+import {stockCase,stockCaseAt,stockCasePath} from '../data/stockCases';
 
-type Mode=keyof typeof materialExamples|'own';
 const explain:Record<Mode,string>={
  missing:'Fictional · One issue is absent from the ERP. Find the reference before correcting the balance.',
  offset:'Fictional · Two missing movements cancel each other out. Compare the references below.',
@@ -17,9 +18,24 @@ export function startMaterials(){
  const start=(mode:Mode)=>mode==='own'?emptyMaterial():{...materialExamples[mode]};
  const drafts:Record<Mode,MaterialInput>={missing:start('missing'),offset:start('offset'),counted:start('counted'),ledger:start('ledger'),own:start('own')};
  const edit=node<HTMLDetailsElement>('edit'),status=node('status'),result=node('output'),save=node<HTMLButtonElement>('save');
- let mode:Mode='missing';
+ let mode:Mode=stockCaseAt(location.hash)??'missing';
+ const online=location.protocol==='https:'||location.protocol==='http:';
  let current:MaterialReview|null=null;
  const fill=(k:string,text:string)=>{node(k).textContent=text};
+ const original=()=>originalStockCase(mode,drafts[mode]);
+ const story=()=>fill('story',mode==='own'||original()?explain[mode]:'Edited example · The CSV files use the original figures. A saved text review includes your changes.');
+ const files=()=>{
+   const sample=stockCase(mode),path=stockCasePath(mode);
+   fill('files-label',sample?'Original files · '+sample.label:'Template for either list');
+   fill('template',sample?'Sheet CSV ↓':'Blank CSV ↓');
+   node('erp-template').hidden=!sample;
+   const link=node<HTMLAnchorElement>('original');
+   link.hidden=!online||!path;
+   if(online&&path){
+     link.href=path;
+     link.setAttribute('aria-label','Open original '+sample?.label+' example in a new tab');
+   }else link.removeAttribute('href');
+ };
  const refresh=()=>{
    for(const key of keys){
      fields(key).removeAttribute('aria-invalid');
@@ -30,7 +46,7 @@ export function startMaterials(){
  };
  const draw=(r:MaterialReview)=>{
    const q=(n:number)=>quantity(n,r.unit);
-   fill('tag',(mode==='own'?'Your lists':'Fictional')+' · '+r.item+' · '+r.store);
+   fill('tag',(mode==='own'?'Your lists':original()?'Fictional':'Edited example')+' · '+r.item+' · '+r.store);
    fill('title',r.title);fill('next',r.next);
    result.classList.toggle('mat-clear',r.clear);
    const scale=Math.max(r.sheet.closing,r.erp.closing,r.count,1);
@@ -47,6 +63,19 @@ export function startMaterials(){
      }
    }
    const last=r.ledger.at(-1);
+   const offset=offsettingMovements(r);
+   node('offset').hidden=!offset;
+   if(offset){
+     fill('offset-title',r.gap?'Some of the differences cancel out':'The differences cancel out');
+     fill('net',offset.net);
+     const largest=Math.max(-offset.lower.delta,offset.higher.delta);
+     for(const side of ['lower','higher'] as const){
+       const group=offset[side];
+       fill(side+'-amount',group.amount);
+       fill(side+'-label',group.label);
+       node(side+'-bar').style.width=(Math.abs(group.delta)*100/largest)+'%';
+     }
+   }
    const steps=node('transitions');
    steps.replaceChildren();
    node('ledger').hidden=!last;
@@ -103,30 +132,45 @@ export function startMaterials(){
   if(!jump)status.classList.add('mat-hidden-label');
  };
  const switchTo=(next:Mode,reset=false)=>{
-  mode=next;refresh();status.classList.remove('mat-hidden-label');
-  const selected=drafts[mode],original=start(mode);
+  mode=next;refresh();files();status.classList.remove('mat-hidden-label');
+  const selected=drafts[mode];
   for(const key of keys)fields(key).value=selected[key];
   for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn.dataset.material===mode));
   fill('summary',mode==='own'?'Enter your two lists':'View or edit the two lists');
   fill('reset',mode==='own'?'Clear my lists':'Reset example');
-  fill('story',keys.some(k=>original[k]!==selected[k])&&mode!=='own'?'Fictional example · You changed the figures. Reset this example to restore its starting values.':explain[mode]);
+  story();
   edit.open=mode==='own'||reset;
   if(mode!=='own'||keys.some(k=>selected[k].trim().length>0))compare(false);
  };
- buttons.forEach(b=>b.addEventListener('click',()=>{if(mode!==b.dataset.material)switchTo(b.dataset.material as Mode)}));
+ buttons.forEach(b=>b.addEventListener('click',()=>{
+   const next=b.dataset.material;
+   if(next==='own'||stockCase(next??'')){
+     if(next!==mode)switchTo(next as Mode);
+     // The public link always opens an unedited sample. Never retain a query,
+     // include a user value, or rewrite the local path of the offline file.
+     if(online)try{history.replaceState(history.state,'',stockCasePath(mode)??'/tools/material-stock')}catch{
+       // The separate original link still works in a restricted context.
+     }
+   }
+ }));
+ window.addEventListener('hashchange',()=>{
+   const next=stockCaseAt(location.hash);
+   if(next&&next!==mode)switchTo(next);
+ });
  for(const key of keys)fields(key).addEventListener('input',()=>{
     drafts[mode][key]=fields(key).value;
     status.classList.remove('mat-hidden-label');
     refresh();fill('status','Choose Compare movements to check these entries.');
-    if(mode!=='own')fill('story','Fictional example · You are editing a separate copy. Reset this example to restore the original.');
+    story();
  });
  node('run').addEventListener('click',()=>{status.classList.remove('mat-hidden-label');compare(true)});
- node('template').addEventListener('click',()=>download('aresyn-example-movements.csv',asCsv(materialExamples.missing.sheet.split('\n').map(row=>row.split(','))),'text/csv'));
- node('ledger-template').addEventListener('click',()=>{
-   // Only the fixed example supplies numeric cells. No entered data goes to CSV.
-   const rows=materialExamples.ledger.erp.split('\n').map((row,i)=>row.split(',').map((v,j)=>i&&j>=2&&j<=4?Number(v):v));
-   download('aresyn-example-ledger.csv',asCsv(rows),'text/csv');
- });
+ const sampleFile=(key:Mode,side:'sheet'|'erp')=>{
+   const file=stockFile(key,side);
+   if(file)download(file.name,file.content,'text/csv');
+ };
+ node('template').addEventListener('click',()=>sampleFile(mode,'sheet'));
+ node('erp-template').addEventListener('click',()=>sampleFile(mode,'erp'));
+ node('ledger-template').addEventListener('click',()=>sampleFile('ledger','erp'));
  node('reset').addEventListener('click',()=>{
    fill('warning',mode==='own'?'Discard your entries in this tab?':'Discard changes to this example?');
    node('confirm').hidden=false;
@@ -135,7 +179,10 @@ export function startMaterials(){
  node('keep').addEventListener('click',()=>{node('confirm').hidden=true;node('reset').focus()});
  node('discard').addEventListener('click',()=>{drafts[mode]=start(mode);switchTo(mode,true);fields('opening').focus()});
  save.addEventListener('click',()=>{
-   if(current)download('aresyn-material-review-'+(mode==='own'?'entered':'example')+'.txt',materialNote(current,mode!=='own'));
+   if(current){
+     const sample=original();
+     download('aresyn-material-review-'+(sample?'example':'entered')+'.txt',materialNote(current,sample));
+   }
  });
  switchTo(mode);
  node('work').hidden=false;
