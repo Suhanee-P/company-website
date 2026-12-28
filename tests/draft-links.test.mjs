@@ -2,7 +2,6 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {site,channelDraft,chatLink,emailLink} from '../src/data/site.ts';
-import {makeBrief,fields} from '../src/data/brief.ts';
 import {mountDraftLinks} from '../src/lib/draftLinks.ts';
 
 test('a short note retains Unicode, line breaks, reserved characters and both business destinations',()=>{
@@ -18,8 +17,7 @@ test('a short note retains Unicode, line breaks, reserved characters and both bu
  assert.equal(chat.searchParams.get('text'),body);
 });
 test('long Gujarati and Hindi messages stay complete without a prefilled recipient link',()=>{
- const trade=Object.fromEntries(fields.map(([k])=>[k,k==='spec'?'कपास की चादर का माप जाँचें। '.repeat(7):'']));
- const brief=makeBrief('630231',true,trade);
+ const brief={title:'Order check',text:'सॉफ़्टवेयर में मात्रा और तारीख की जाँच करें। '.repeat(12)};
  for(const note of ['અમારે માલ મોકલતાં પહેલાં જથ્થો અને તારીખ તપાસવી છે. '.repeat(5),brief.text]){
   const {message,links}=channelDraft(brief.title,note);
   assert.equal(message,note);
@@ -36,8 +34,8 @@ test('an isolated UTF-16 half does not leave the previous draft in a link',()=>{
  assert.equal(new URL(d.links.chat).searchParams.get('text'),d.message);
  assert.equal(new URL(d.links.mail).searchParams.get('body'),d.message);
 });
-test('both forms offer a full manual fallback with plain recipient links and no form post',()=>{
- for(const file of ['contact','tools/brief']){
+test('contact form offers a full manual fallback with plain recipient links and no form post',()=>{
+ for(const file of ['contact']){
   const html=readFileSync('dist/'+file+'.html','utf8');
   for(const id of ['prefill','wa','em','copy-route','copy-full','copy-state','pick-message','copy-source']){
    assert.equal(html.split('id="'+id+'"').length,2,file+' '+id);

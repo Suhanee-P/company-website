@@ -9,14 +9,13 @@ import CallOptions from '../components/CallOptions.astro';
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
 import {site} from '../data/site';
-import {services} from '../data/services';
 import {technology} from '../data/technology';
 const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 ---
-<Base path="/contact" title="Contact Aresyn Technologies | Software, IT and trade" description="Discuss software development, integration, cloud support or India–EU trade services with Hardik Prajapati in Gujarat. Ask online, by email or on WhatsApp." pageType="ContactPage">
+<Base path="/contact" title="Contact Aresyn Technologies | Software development" description="Discuss software development, part-time engineering, integration or cloud support with Hardik Prajapati in Gujarat. Ask online, by email or on WhatsApp." pageType="ContactPage">
 <section class="wrap split section">
   <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to <span>Hardik Prajapati</span></h1>
-    <p class="lead">Ask about software or India–EU trade in English, Hindi or Gujarati. Hardik will reply with a practical next step.</p>
+    <p class="lead">Discuss a project or ask about part-time development in English, Hindi or Gujarati. Hardik will reply with a practical next step.</p>
     <QuickContact topic="other" showAddress={false} caption=""/>
     <OnlineQuestion/>
     <div class="draft-help" id="draft-help" hidden>
@@ -37,7 +36,7 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
     <div class="eyebrow">Optional</div><h2>Draft a message or suggest a call</h2>
     <p class="small" data-draft-only hidden>Choose a topic, then edit the draft. Review and send it in WhatsApp or email. The online form opens blank.</p>
     <div id="composer" class="formgrid indent">
-      <label class="wide" data-draft-only hidden>I’m interested in<select id="topic"><option value="software">Software or IT enquiry</option><optgroup label="Software and IT">{technology.map(s=><option value={s.topic} data-hint={s.prompt}>{s.short}</option>)}</optgroup><optgroup label="India–EU trade services">{services.map(s=><option value={s.topic==='software'?'orders':s.topic}>{s.short}</option>)}</optgroup><option value="other">Something else</option></select></label>
+      <label class="wide" data-draft-only hidden>I’m interested in<select id="topic"><option value="software">Software or IT enquiry</option><optgroup label="Software and IT">{technology.map(s=><option value={s.topic} data-hint={s.prompt}>{s.short}</option>)}</optgroup><option value="freelance">Freelance or part-time development</option><option value="other">Something else</option></select></label>
       <label class="wide" data-draft-only hidden>What would help?<textarea id="question" rows="3" maxlength="650" placeholder="Our team switches between spreadsheets and email. Can you help us make it easier to track changes?"></textarea></label>
       <details class="wide" data-draft-only hidden><summary>Add your details <small>(optional)</small></summary><div class="formgrid">
       <label>Your name<input id="name" maxlength="65" autocomplete="name"/></label>
@@ -55,24 +54,14 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 import {firstContact} from '../lib/firstContact';
 import {mountCallOptions} from '../lib/callView';
 import {copyPreview,mountDraftLinks} from '../lib/draftLinks';
-import {assess,briefs,requestText} from '../data/requests';
 const topic=document.querySelector<HTMLSelectElement>('#topic')!;
 const val=(id:string)=>document.querySelector<HTMLInputElement>('#'+id)!.value.trim();
 const selected=new URLSearchParams(location.search).get('topic');
 if(selected&&[...topic.options].some(o=>o.value===selected))topic.value=selected;
-const ref=new URLSearchParams(location.search).get('request');
-const brief=briefs.find(r=>r.code===ref);
 const question=document.querySelector<HTMLTextAreaElement>('#question')!;
-if(brief&&topic.value==='buyers'&&!question.value){
- const next=assess(brief,new Date().toISOString().slice(0,10),false,false);
- question.value=requestText(brief,next.state);
-}
 const examples:Record<string,string>={
-  buyers:'We make cotton sheets in Ahmedabad. Which hotel linen wholesalers in Denmark might review a sample?',
-  suppliers:'We need one-piece cotton sheets for a hotel laundry. Can you compare suppliers who can document the size after washing?',
   software:question.placeholder,
-  orders:'Our team retypes buyer orders into an ERP. Can we check carton sizes and flag unrecognised codes before entry?',
-  documents:'We outsource dyeing to two facilities. How can we link finished batches to the records our broker needs?',
+  freelance:'We need a React developer to add a review step to our app. Could we discuss scope and time zone overlap?',
   other:'What are you trying to do? Where did you get stuck?'
 };
 const preview=document.querySelector('pre')!;
@@ -89,7 +78,7 @@ function update(){
  build.hidden=!topic.selectedOptions[0].dataset.hint&&topic.value!=='software';
  build.href='/tools/software-brief'+(topic.selectedOptions[0].dataset.hint?'?topic='+topic.value:'');
  question.placeholder=topic.selectedOptions[0].dataset.hint||examples[topic.value]||examples.other;
- const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({buyers:'European buyer research',suppliers:'Indian supplier research',software:'a software or IT requirement',orders:'export sales software',documents:'an export document review'}[topic.value]||item)+'.',val('question'),val('times')?'Could you confirm whether one of these times works?\n'+val('times'):null].filter(Boolean).join('\n\n');
+ const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({software:'a software or IT requirement',freelance:'a freelance project or part-time development'}[topic.value]||item)+'.',val('question'),val('times')?'Could you confirm whether one of these times works?\n'+val('times'):null].filter(Boolean).join('\n\n');
  preview.textContent=setDraft('Aresyn enquiry — '+item,msg);status.textContent='';
  // Visitors who start typing should keep the same message at either set of links.
  const quick=document.querySelector<HTMLElement>('[data-quick]')!;

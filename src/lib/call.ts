@@ -9,6 +9,13 @@ export const callZones = [
   ['Europe/Lisbon','Lisbon'], ['Europe/Zurich','Zurich'], ['Europe/Warsaw','Warsaw'],
   ['Europe/Vienna','Vienna'], ['Europe/Athens','Athens'], ['Europe/Bucharest','Bucharest'],
   ['Europe/Istanbul','Istanbul'], ['Asia/Dubai','Dubai'], ['Asia/Singapore','Singapore'],
+  ['Asia/Tokyo','Tokyo'], ['Asia/Hong_Kong','Hong Kong'], ['Asia/Bangkok','Bangkok'],
+  ['Asia/Manila','Manila'], ['Asia/Riyadh','Riyadh'], ['Asia/Seoul','Seoul'],
+  ['Australia/Sydney','Sydney'], ['Australia/Perth','Perth'], ['Pacific/Auckland','Auckland'],
+  ['America/New_York','New York'], ['America/Toronto','Toronto'], ['America/Chicago','Chicago'],
+  ['America/Denver','Denver'], ['America/Los_Angeles','Los Angeles'], ['America/Vancouver','Vancouver'],
+  ['America/Mexico_City','Mexico City'], ['America/Sao_Paulo','São Paulo'], ['America/Buenos_Aires','Buenos Aires'],
+  ['Africa/Nairobi','Nairobi'], ['Africa/Lagos','Lagos'], ['Africa/Cairo','Cairo'], ['Africa/Johannesburg','Johannesburg'],
   ['America/New_York','New York'], ['America/Los_Angeles','Los Angeles'], ['UTC','UTC']
 ] as const;
 

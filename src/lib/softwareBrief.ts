@@ -27,7 +27,7 @@ export const scenarios:Record<Topic, BriefInput>={
    decision:'The warehouse lead can review a test run before the next dispatch cycle.'
  },
  web:{
-   task:'A trade customer selects fabric and size by email. Staff retype the request and check sample availability.',
+   task:'A customer selects fabric and size by email. Staff retype the request and check sample availability.',
    systems:'Product catalogue, email and a stock register.',
    result:'Request one ivory percale swatch. A staff member sees the same product, size and colour, and can record the next action.',
    exception:'If a combination is unavailable, explain why and let the customer choose another one.',

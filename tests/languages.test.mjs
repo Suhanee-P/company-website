@@ -47,15 +47,15 @@ for(const [code,t] of Object.entries(translations)){
   assert.ok(html.includes('href="/tools/order-reader"'));
   assert.ok(html.includes('datetime="2027-03-06">'+t.original));
   assert.ok(html.includes('datetime="2027-03-04">'+t.earlier));
-  assert.ok(html.indexOf('id="software"')<html.indexOf('id="trade"'));
+  assert.ok(html.indexOf('id="software"')<html.indexOf('id="hire"'));
   assert.doesNotMatch(html,/Anand|388001|5267\b|customer case study|<form\b/);
  });
  test(code+' eight enquiry choices include just the chosen topic, addressed only to the business',()=>{
   const opts=[...html.matchAll(/<option value="([^"]+)" data-email="([^"]+)" data-wa="([^"]+)" data-body="([^"]+)">([^<]+)<\/option>/g)];
-  assert.deepEqual(opts.map(m=>m[1]),['software',...technology.map(s=>s.topic),'trade']);
+  assert.deepEqual(opts.map(m=>m[1]),['software',...technology.map(s=>s.topic),'freelance']);
   for(const [,key,email,chat,msg,subject] of opts){
    const mail=new URL(unescape(email)),wa=new URL(unescape(chat));
-   const label=key==='software'?t.general:key==='trade'?t.tradeLink:t.topics[key][1];
+   const label=key==='software'?t.general:key==='freelance'?t.hireLink:t.topics[key][1];
    assert.equal(subject,label);
    assert.equal(mail.protocol,'mailto:');
    assert.equal(mail.pathname,'hardik@aresyntechnologies.com');

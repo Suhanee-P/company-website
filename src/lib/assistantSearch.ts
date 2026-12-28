@@ -4,7 +4,7 @@ import {objectWith,type PublicTool} from './browserTools.ts';
 
 export const findAresyn={
   name:'search_aresyn',
-  description:'Find Aresyn software and IT services, India–EU trade support, practical examples, guides or contact information in the public site directory.',
+  description:'Find Aresyn software and IT services, freelance development, practical examples, guides or contact information in the public site directory.',
   annotations:{readOnlyHint:true},
   inputSchema:{
     type:'object',additionalProperties:false,required:['query'],

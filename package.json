@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "3.0.0",
-  "description": "Aresyn Technologies, in-house software and IT for India and the EU. Aresyn Trade provides research and sourcing services.",
+  "description": "In-house software development in Gujarat, India, for businesses and product teams worldwide.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/offline-notes.mjs && node --env-file-if-exists=.env.local scripts/index-ownership.mjs",

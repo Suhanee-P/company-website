@@ -1,7 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-import {profiles} from '../src/data/profiles.ts';
 const page=path=>readFileSync('dist/'+path+'.html','utf8');
 
 test('guide illustrations have specific descriptions and concise link names',()=>{
@@ -12,7 +11,7 @@ test('guide illustrations have specific descriptions and concise link names',()=
    assert.ok(alt?.length>32,'Missing illustration description');
    descriptions.add(alt);
  }
- assert.equal(descriptions.size,7);
+ assert.equal(descriptions.size,6);
  const ids=[...index.matchAll(/aria-labelledby="(guide-[^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length);
  for(const id of ids) assert.ok(index.includes('id="'+id+'"'));
@@ -27,32 +26,24 @@ test('guides expose their complete checklist, reset, save and dedicated project 
   assert.ok(html.includes('data-source="https://aresyntechnologies.com/guides/'+slug+'"'));
   const list=html.match(/<aside[^>]*id="field-list"[^>]*>([\s\S]*?)<\/aside>/)?.[1]||'';
   const count=list.match(/type="checkbox"/g)?.length||0;
-  const brand=html.includes('"@type":"TechArticle"')?'Aresyn Technologies':'Aresyn Trade';
+  const brand='Aresyn Technologies';
+  assert.ok(html.includes('"@type":"TechArticle"'));
   assert.ok(html.includes('data-brand="'+brand+'"'),slug);
   assert.ok(count>=3&&html.includes('>0/'+count+'</text>'));
   for(const id of ['save-field','reset-field','field-state']) assert.ok(html.includes('id="'+id+'"'));
-  assert.match(html,/href="\/contact\?topic=(buyers|suppliers|software|orders|documents|ai|data|web|cloud|integrations)"/);
+  assert.match(html,/href="\/contact\?topic=(software|ai|data|web|cloud|integrations)"/);
  }
- assert.ok(page('guides/when-to-automate-order-entry').includes('Where do orders get stuck?'));
- for(const slug of ['guides/india-supplier-rfq','services/india-sourcing'])
-  assert.ok(page(slug).includes('href="/tools/brief?goal=suppliers"'));
+ assert.ok(page('guides/when-to-automate-order-entry').includes('Which fields should a reviewer check?'));
 });
-test('the tools and guide cards have illustrations and all sample decisions work without JavaScript',()=>{
- const types=['lot-trace','brief','markets','order-check','tracker','sheet-size','case-packs','trim-planner','material-stock'];
+test('the tools and guide cards have illustrations without JavaScript',()=>{
+ const types=['order-check','case-packs','trim-planner','material-stock'];
  for(const [slug,count] of [['guides',readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length],['tools',types.length]]){
   const illustrations=[...page(slug).matchAll(/data-illustration="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(illustrations.length,count);
-  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','orders','data','web','cloud','enquiries','stock','count','sleeve'].includes(d)));
+  assert.ok(illustrations.every(d=>types.includes(d)||slug==='guides'&&['ai','integrations','mobile','data','web','cloud','enquiries','stock','count'].includes(d)));
   if(slug==='tools') assert.deepEqual(illustrations.sort(),types.toSorted());
  }
- const research=page('research');
- for(const profile of profiles){
-  assert.ok(research.includes(profile.name));
-  assert.ok(research.includes('data-group="'+profile.group+'"'));
-  assert.ok(research.includes('href="'+profile.url+'"'));
- }
- assert.equal((research.match(/data-step=/g)||[]).length,profiles.length);
- assert.doesNotMatch(research,/<article[^>]*hidden/);
+
 });
 
 import {fieldScores,fieldExample} from '../src/lib/fieldQuality.ts';
@@ -75,5 +66,4 @@ test('software guides have correct article, service or tool route, sharing image
   assert.ok(page('guides').includes('href="/guides/'+slug+'"'));
   if(topic==='ai')assert.ok(html.includes('94.7%')&&html.includes('90%')&&html.includes('id="count-correct"'));
  }
- assert.ok(page('guides/india-supplier-rfq').includes('property="og:image" content="https://aresyntechnologies.com/trade-card.jpg"'));
 });

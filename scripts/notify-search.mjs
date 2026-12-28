@@ -1,5 +1,5 @@
 // Run explicitly after confirming production serves the new pages.
-// Example: npm run notify-search -- /research /guides /retired-page
+// Example: npm run notify-search -- /services /guides /retired-page
 const site = new URL('https://aresyntechnologies.com/');
 const key = process.env.INDEXNOW_KEY;
 const paths = [...new Set(process.argv.slice(2))];

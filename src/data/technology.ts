@@ -2,24 +2,24 @@
 export const technology = [
   {
     slug:'ai-solutions',topic:'ai',key:'AI',short:'AI automation',icon:'spark',
-    meta:'AI automation and document processing | Aresyn Technologies',
-    title:'Turn emails and PDFs into tasks you can review',
-    summary:'Read enquiries, extract order details and draft replies with a person checking the result.',
-    intro:'An order arrives as an email and a PDF. We can identify the buyer’s reference, pull out the requested items and dates, and show a reviewer exactly where each value came from.',
+    meta:'AI agents, document processing and search | Aresyn',
+    title:'AI tools that show their sources',
+    summary:'Turn emails and PDFs into structured records, search internal documents and check AI answers against their sources.',
+    intro:'An order says one date and the covering email asks for another. We can show both passages, flag the difference and prepare a reply for approval. We also build search and AI agents for larger document collections.',
     bring:'Describe one recurring email, document or question. Tell us which fields matter, which mistakes are costly and who can confirm the right answer. Invented examples work for the first discussion.',
     steps:[
       ['Identify the decisions','We separate exact checks, such as a valid date, from tasks like interpreting a buyer’s wording. We agree when the software should stop and ask for help.'],
       ['Build the review step','We can connect a mailbox or upload queue, extract fields, search approved documents and prepare a draft. The reviewer can check a source passage, fix a value or reject the result.'],
       ['Test difficult cases','We test missing pages, unexpected units, languages and conflicting instructions. We track missed errors and the time reviewers spend correcting them.']
     ],
-    output:'A working document or enquiry flow, a review screen, test results and instructions for changing rules and approved sources.',
+    output:'Depending on the task, you receive a document pipeline, a search interface or an AI agent with tests, a review process and instructions for changing approved sources.',
     limit:'We agree where information may be processed and what can be retained before using business records. Your team decides which actions require approval.',
     example:['Discuss document processing','/contact?topic=ai'],
     prompt:'We receive orders by email in several formats. Can we extract the delivery date and show an operator the source before saving it?'
   },
   {
     slug:'erp-api-integration',topic:'integrations',key:'APIs',short:'ERP and API integration',icon:'connect',
-    meta:'ERP, CRM and API integration for India and the EU | Aresyn',
+    meta:'ERP, CRM and API integration services | Aresyn',
     title:'Keep orders and stock in sync',
     summary:'Connect your ERP, CRM, online store and spreadsheets. Catch duplicates and show what needs attention.',
     intro:'A customer revises an order after someone has entered it. We can compare the two versions, show what changed and pass the approved update to the right system.',

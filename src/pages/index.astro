@@ -10,16 +10,16 @@ import {technology} from '../data/technology';
 const faqs=[
  {q:'Who will build our software?',a:'Our team in Gujarat handles design, development, testing and deployment in-house. You can speak directly with the engineers doing the work. We agree on account access, code ownership, release steps and support before starting.'},
  {q:'Can you improve an existing application?',a:'Yes. We can review a slow or unreliable step, integrate another system, update an application or plan a migration. We check what your existing tools can already do before suggesting new development.'},
- {q:'How do you work with teams in India and the EU?',a:'We agree on a shared working window, document the decisions and provide a test version for your team to try. You can propose a call in your own time zone on the contact page.'},
- {q:'Can we use trade services separately?',a:'Yes. Aresyn Trade provides European buyer research, Indian supplier searches and export document preparation. You can commission a research brief on its own.'}
+ {q:'How do you work across time zones?',a:'We agree on a shared working window, document the decisions and provide a test version for your team to try. You can propose a call in your own time zone on the contact page.'},
+ {q:'Can I hire a developer part-time?',a:'Yes. Hardik can join an existing team for part-time development or a freelance project. Send the stack, one task and the hours you need to overlap. We’ll confirm availability before you plan a start date.'}
 ];
 ---
-<Base title="Aresyn Technologies | Software and IT for India and the EU" description="In-house software development in Gujarat for teams in India and the EU. AI automation, ERP integrations, web and mobile apps, data reporting and cloud support." path="/" schema={[faqPage(faqs),...technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))]}>
+<Base title="Aresyn Technologies | Software development in India for global teams" description="Software built in Gujarat for clients in India and worldwide. AI automation, ERP integrations, web and mobile apps, data reporting and cloud support." path="/" schema={[faqPage(faqs),...technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))]}>
  <section class="wrap hero front">
    <div>
-     <div class="eyebrow">Software &amp; IT · India and the EU</div>
+     <div class="eyebrow">Gujarat, India · Working worldwide</div>
      <h1>Custom software,<br/><em>built in-house.</em></h1>
-     <p class="lead">We build web and mobile apps, connect business systems and automate everyday work. Talk directly to the engineers in Gujarat who will build and support your software.</p>
+     <p class="lead">We build web and mobile apps, connect business systems and automate everyday work for teams in India and abroad. Work directly with the engineers who write your code.</p>
      <QuickContact topic="home" caption="What’s one thing you’d like your software to do?"/>
      <div class="actions first"><a class="link" href="/services">Explore services <Arrow/></a><a href="/contact#call-options" class="link">Suggest a call <Arrow diagonal/></a></div>
      <HomeLanguages/>
@@ -38,34 +38,35 @@ const faqs=[
    <article><span class="num">03</span><h3>Launch and keep it running</h3><p>We test the release, deploy it and document the setup. You receive the code and a plan for support, updates and recovery.</p></article>
   </div>
  </section>
- <section class="wrap trade" id="sample-journey">
-   <img width="640" height="427" src="/sample-box-640.webp" alt="Folded cotton sample ready for a buyer review" loading="lazy"/>
-   <div><div class="eyebrow">Aresyn Trade</div><h2>Buying or selling between <em>India and the EU?</em></h2>
-    <p>Our trade service helps Indian manufacturers research European buyers and EU importers compare Indian suppliers. We also organise production and export records for your adviser.</p>
-    <div class="actions"><a class="btn green" href="/trade">Trade services <Arrow/></a><a class="link" href="/trade#sample-journey">Follow a sample <Arrow diagonal/></a></div>
-   </div>
+ <section class="wrap hire">
+  <div>
+   <div class="eyebrow">Freelance and part-time</div>
+   <h2>Need a developer for <em>one feature?</em></h2>
+   <p>Hardik can join your team to ship a change, trace a bug or connect an API. Agree on a first task and a time to work together.</p>
+   <a class="btn green" href="/freelance">Work with Hardik <Arrow/></a>
+  </div>
+  <div class="handover">
+    <div class="tag">A typical first task</div>
+    <h3>Stop a double submission</h3>
+    <ol><li>Repeat the same request twice.</li><li>Save one record in the database.</li><li>Show the same confirmation both times.</li></ol>
+    <a class="link" href="/guides/website-enquiries-to-crm#route-test">Run the example <Arrow diagonal/></a>
+  </div>
  </section>
  <section class="wrap section split questions"><div><div class="eyebrow">Working together</div><h2>Common questions</h2></div><div>{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
  <Cta topic="software" heading="What would you like to build?" body="Tell us who will use it, what you have now and the first change you want to see."/>
 </Base>
-<script>
- // The earlier home link was shared with prospects before Trade moved into its own section.
- function sampleLink(){if(location.hash==='#sample-journey')location.replace('/trade#sample-journey')}
- sampleLink();window.addEventListener('hashchange',sampleLink);
-</script>
 <style>
 .front{grid-template-columns:1fr 1fr;gap:5%;padding-block:clamp(45px,5.2vw,86px) clamp(54px,6.2vw,96px)}
 .front h1{font-size:clamp(2.7rem,5.26vw,5.05rem)}
 .front .lead{max-width:43ch}
 .front>div{min-width:0}.front .actions.first{margin-top:8px;font-size:.95rem}
 .front .eyebrow{letter-spacing:.112em}
-.trade{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:5.8%;border-radius:var(--r);overflow:hidden;background:var(--sage)}
-.trade img{width:100%;height:100%;max-height:510px;object-fit:cover}
-.trade>div{padding:clamp(28px,4.2vw,58px) 9% clamp(28px,4.2vw,58px) 0}
-.trade p{margin-top:18px;max-width:54ch}.trade .actions{margin-top:22px}
-.trade h2{font-size:clamp(1.9rem,3.15vw,3.08rem)}
+.hire{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;border-radius:var(--r);padding:clamp(24px,4vw,60px);background:var(--sage)}
+.hire h2{font-size:clamp(2rem,3.4vw,3.35rem)}.hire p{margin-block:16px 24px;max-width:46ch}
+.handover{padding:clamp(23px,3.5vw,45px);background:var(--paper,#fff);border-radius:16px;border:1px solid var(--line)}
+.handover h3{margin-block:12px}.handover ol{padding-left:1.35em;margin:0 0 14px;line-height:1.55}.handover li{margin-bottom:5px}
 .questions{padding-bottom:0}
 @media(max-width:1000px) and (min-width:761px){.front .actions{gap:12px}.front .btn,.front .link{font-size:.89rem;padding-inline:12px;gap:8px}}
-@media(max-width:760px){.front,.trade{grid-template-columns:1fr;gap:30px}.front h1{font-size:clamp(2.25rem,10.35vw,4.7rem)}.trade img{height:auto;aspect-ratio:1.8}.trade>div{padding:0 24px 28px}.front .actions{margin-top:23px}.front .btn{padding:14px 17px;gap:9px}.front .link{gap:6px}.front .actions{gap:9px 17px}.front .lead{font-size:1.04rem}}
+@media(max-width:760px){.front,.hire{grid-template-columns:1fr;gap:30px}.front h1{font-size:clamp(2.25rem,10.35vw,4.7rem)}.front .actions{margin-top:23px}.front .btn{padding:14px 17px;gap:9px}.front .link{gap:6px}.front .actions{gap:9px 17px}.front .lead{font-size:1.04rem}}
 @media(max-width:405px){.front .actions{gap:7px 11px}.front .btn{font-size:.9rem;padding-inline:14px}.front .link{font-size:.85rem}.front .actions .arrow{display:none}}
 </style>

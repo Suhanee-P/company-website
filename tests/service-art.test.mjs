@@ -3,19 +3,18 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import sharp from 'sharp';
 import {technology} from '../src/data/technology.ts';
-import {services} from '../src/data/services.ts';
 import {serviceViews} from '../src/data/serviceViews.ts';
 import {artAlt,artKeys,illustration} from '../src/lib/serviceArt.ts';
 
 const read=file=>readFileSync('dist/'+file,'utf8');
-const serviceList=[...technology,...services];
-const topics=serviceList.map(s=>s.topic==='software'?'orders':s.topic);
+const serviceList=technology;
+const topics=serviceList.map(s=>s.topic);
 const listing=read('services.html');
-test('ten illustrated services, ordered by service catalog, each have an example sequence and four capabilities',()=>{
+test('six illustrated services, ordered by service catalog, each have an example sequence and four capabilities',()=>{
  assert.deepEqual(topics,artKeys);
  assert.deepEqual(topics.toSorted(),Object.keys(serviceViews).sort());
- assert.equal(new Set(topics).size,10);
- assert.equal(readdirSync('dist/illustrations').length,10);
+ assert.equal(new Set(topics).size,6);
+ assert.equal(readdirSync('dist/illustrations').length,6);
  assert.ok(!existsSync('dist/screens'));
  let prior=-1;
  for(const [i,s] of serviceList.entries()){
@@ -70,14 +69,14 @@ test('original vectors have limited, optional movement and unique statically ren
   assert.ok((await sharp(ras).stats()).entropy>1.9,id);
   silhouettes.add(ras.toString('base64'));
  }
- assert.equal(titles.size,10);assert.equal(silhouettes.size,10);
+ assert.equal(titles.size,6);assert.equal(silhouettes.size,6);
 });
 test('resources have searchable HTML context and live alternatives to downloads',()=>{
  const html=read('resources.html');
- for(const path of ['/aresyn-software-and-it.pdf','/order-review-pilot.pdf','/cotton-bedding-brief.pdf','/cotton-lot-handover.pdf']){
+ for(const path of ['/aresyn-software-and-it.pdf','/order-review-pilot.pdf']){
   assert.ok(html.includes('href="'+path+'"')&&existsSync('dist'+path));
   assert.ok(html.includes('"contentUrl":"https://aresyntechnologies.com'+path+'"'));
  }
- for(const phrase of ['SO-1042','W-24','F-10','17.8%','4.6%','96 pieces','/tools/order-reader','/tools/markets','/tools/field-notes'])assert.ok(html.includes(phrase));
+ for(const phrase of ['SO-1042','320 kg','96 pieces','/tools/order-reader','/tools/material-stock#equal-totals','/tools/field-notes'])assert.ok(html.includes(phrase));
  for(const file of ['llms.txt','llms-full.txt','sitemap-0.xml'])assert.ok(read(file).includes('aresyntechnologies.com/resources'));
 });

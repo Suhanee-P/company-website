@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import sharp from 'sharp';
 import {technology} from '../src/data/technology.ts';
-import {services} from '../src/data/services.ts';
 import {artAlt} from '../src/lib/serviceArt.ts';
 
 const read=f=>readFileSync('dist/'+f,'utf8');
@@ -16,8 +15,7 @@ test('six unique keypad buttons control the correct software descriptions and li
  assert.equal(technology.length,6);
  assert.match(home,/Custom software,[^]*built in-house/);
  assert.equal(home.match(/aria-pressed="true"/g).length,1);
- assert.ok(home.includes('href="/trade"'));
- assert.ok(home.includes('id="sample-journey"')&&home.includes('href="/trade#sample-journey"'));
+ assert.ok(home.includes('href="/freelance"'));
  assert.ok(!home.includes('id="scene-0"'));
  for(const field of ['topic','slug','icon','short']) assert.equal(new Set(technology.map(s=>s[field])).size,6);
  for(const s of technology){
@@ -29,18 +27,18 @@ test('six unique keypad buttons control the correct software descriptions and li
    assert.ok(page('services').includes('href="/'+path+'"'));
    assert.ok(page(path).includes('href="/contact?topic='+s.topic+'"'));
    assert.ok(page('contact').includes('value="'+s.topic+'"'));
-   assert.ok(page(path).includes('"areaServed":["India","European Union"]'));
+   assert.ok(page(path).includes('"areaServed":["India","Worldwide"]'));
    assert.ok(page(path).includes('property="og:image" content="'+base+'/previews/'+s.slug+'.jpg"'));
  }
 });
 
-test('all ten services share their own illustrated preview image with an accessible description',async()=>{
+test('all six services share their own illustrated preview image with an accessible description',async()=>{
  const images=new Set();
- for(const s of [...technology,...services]){
+ for(const s of technology){
    const html=page('services/'+s.slug);
    const file='previews/'+s.slug+'.jpg';
    const url=base+'/'+file;
-   const alt=s.short+' · '+artAlt(s.topic==='software'?'orders':s.topic);
+   const alt=s.short+' · '+artAlt(s.topic);
    for(const name of ['property="og:image','name="twitter:image']){
      assert.ok(html.includes(name+'" content="'+url+'"'),s.slug);
      assert.ok(html.includes(name+':alt" content="'+alt+'"'),s.slug+' alt');
@@ -54,16 +52,14 @@ test('all ten services share their own illustrated preview image with an accessi
    const sample=await sharp(bytes).extract({left:455,top:77,width:680,height:476}).resize(240).toBuffer();
    assert.ok((await sharp(sample).stats()).entropy>2.6,'Illustration looks blank on '+s.slug);
  }
- assert.equal(images.size,10);
+ assert.equal(images.size,6);
 });
 
-test('trade remains accessible as a separate service and guides use the correct sharing image',async()=>{
+test('hiring and software guides use the correct sharing image',async()=>{
  for(const path of ['index','about','contact','services','guides/when-to-automate-order-entry'])card(path,'aresyn');
- card('trade','trade');
+ card('freelance','aresyn');
  assert.ok(page('guides/when-to-automate-order-entry').includes('"image":"'+base+'/aresyn-card.jpg"'));
- assert.ok(page('trade').includes('id="sample-journey"'));
- for(const item of services)assert.ok(page('trade').includes('href="/services/'+item.slug+'"'));
- for(const name of ['aresyn','trade']){
+ for(const name of ['aresyn']){
    const {width,height,format}=await sharp('dist/'+name+'-card.jpg').metadata();
    assert.deepEqual([width,height,format],[1200,630,'jpeg']);
  }
@@ -73,7 +69,8 @@ test('software leads public summaries and no retired portfolio remains in visito
  for(const file of ['llms.txt','llms-full.txt']){
    const txt=read(file);
    assert.ok(txt.indexOf('## Software and IT services')>0);
-   assert.ok(txt.indexOf('## Software and IT services')<txt.indexOf('## India–EU trade services'));
+   assert.ok(txt.includes(base+'/freelance'));
+   assert.doesNotMatch(txt,/Aresyn Trade|EU trade|buyer research|supplier research/);
    for(const s of technology)assert.ok(txt.includes(base+'/services/'+s.slug));
  }
  for(const file of readdirSync('dist',{recursive:true}).filter(x=>/\.(html|xml|txt)$/i.test(x))){

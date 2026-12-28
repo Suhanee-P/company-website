@@ -2,6 +2,29 @@ import {firstContact,whatsappRoute} from '../src/lib/firstContact.ts';
 import {surfaces as known} from '../src/lib/contactSurfaces.ts';
 import {contactAction} from '../src/lib/contactActions.ts';
 
+// Old service and research links have no equivalent. Let search engines remove them.
+// A person following a bookmark still gets the normal navigation on our error page.
+export const retired=new Set([
+ '/trade',
+ '/research',
+ '/research/distribution-requests',
+ '/services/eu-buyer-research',
+ '/services/india-sourcing',
+ '/services/trade-workflow-software',
+ '/services/export-document-readiness',
+ '/tools/brief',
+ '/tools/markets',
+ '/tools/sheet-size',
+ '/tools/tracker',
+ '/tools/lot-trace',
+ '/guides/brass-sleeves-capacity',
+ '/guides/heimtextil-frankfurt-follow-up',
+ '/guides/european-bed-linen-buyers',
+ '/guides/india-eu-origin-records',
+ '/guides/finland-textiles-distribution',
+ '/guides/india-supplier-rfq',
+]);
+
 function excluded(request){
  const h=request.headers;
  // Search for Agents and Browser Run can perform document navigations too.
@@ -39,6 +62,14 @@ const headers={
 };
 export default {async fetch(request,env){
  const {pathname,origin,search}=new URL(request.url);
+ if(retired.has(pathname.replace(/(?:\.html|\/+)$/,''))){
+   const page=await env.ASSETS.fetch(new Request(origin+'/404'));
+   const responseHeaders=new Headers(page.headers);
+   responseHeaders.set('X-Robots-Tag','noindex');
+   responseHeaders.set('Cache-Control','no-store');
+   responseHeaders.delete('Location');
+   return new Response(request.method==='HEAD'?null:page.body,{status:410,headers:responseHeaders});
+ }
  if(pathname.startsWith('/talk/choice/')){
    // These bodyless POSTs never redirect. Log just the two validated labels,
    // independently from navigation logs. A click need not lead to a message.

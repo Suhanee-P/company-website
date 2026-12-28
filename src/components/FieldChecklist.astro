@@ -1,7 +1,7 @@
 ---
 import Arrow from './Arrow.astro';
 import {site} from '../data/site';
-const {brand,items,heading,path,next}=Astro.props as {brand:'Aresyn Technologies'|'Aresyn Trade',items:string[],heading:string,path:string,next:string[]};
+const {brand,items,heading,path,next}=Astro.props as {brand:'Aresyn Technologies',items:string[],heading:string,path:string,next:string[]};
 ---
 <aside class="panel sage field-check" id="field-list" data-brand={brand} data-source={site.url+path} data-title={heading}>
   <div class="top">

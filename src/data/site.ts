@@ -1,7 +1,7 @@
 export const site = {
   name: 'Aresyn Technologies', shortName: 'Aresyn', url: 'https://aresyntechnologies.com',
-  tagline: 'In-house software and IT services for India and the EU',
-  description: 'Aresyn Technologies builds software in-house for businesses in India and the European Union. We deliver AI automation, integrations, web and mobile apps, reporting and cloud support. Aresyn Trade provides buyer and supplier research between India and the EU.',
+  tagline: 'Software development in India for teams worldwide',
+  description: 'Aresyn Technologies builds and supports software in Gujarat for clients in India and worldwide. Hire our engineers for a project or part-time help with web and mobile apps, ERP and API integrations, AI automation, reporting or cloud systems.',
   // Public respondent link only. Drafts, search terms and referral parameters stay out of it.
   questionForm: 'https://forms.zohopublic.in/hardikaresyntec1/form/AskAresynTechnologies/formperma/yCCDmOpIiE31LyvGZkYilRO-FE2LnUVqC8nQh0E3fJk',
   email: 'hardik@aresyntechnologies.com', general: 'contact@aresyntechnologies.com',
@@ -9,7 +9,7 @@ export const site = {
   location: {city:'',region:'Gujarat',country:'India',countryCode:'IN'}
 } as const;
 export const nav = [
-  ['/services','Software & IT'], ['/trade','Trade services'], ['/tools','Tools'], ['/guides','Guides'], ['/about','About']
+  ['/services','Software & IT'], ['/freelance','Hire a developer'], ['/tools','Tools'], ['/guides','Guides'], ['/about','About']
 ] as const;
 // Replace an isolated UTF-16 half without splitting valid characters such as emoji.
 const plain=(text:string)=>text.replace(/[\uD800-\uDFFF]/gu,'�');

@@ -48,6 +48,6 @@ test('integer arithmetic preserves full pallet counts beyond JavaScript’s safe
 test('case pack tool is discoverable with a worked example even without scripts',()=>{
  const page=readFileSync('dist/tools/case-packs.html','utf8');
  for(const label of ['1,000 pieces','Ten cartons hold 960','56 extra pieces','4,000 sheets','Confirm any overage'])assert.ok(page.includes(label));
- for(const item of ['tools.html','services/trade-workflow-software.html','tools/order-check.html','resources.html','research/distribution-requests.html','llms.txt','llms-full.txt'])assert.ok(readFileSync('dist/'+item,'utf8').includes('/tools/case-packs'),item);
+ for(const item of ['tools.html','services/ai-solutions.html','tools/order-check.html','resources.html','llms.txt','llms-full.txt'])assert.ok(readFileSync('dist/'+item,'utf8').includes('/tools/case-packs'),item);
  assert.ok(page.includes('id="save" disabled'));
 });

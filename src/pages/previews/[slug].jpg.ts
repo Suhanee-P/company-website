@@ -1,7 +1,6 @@
 import type {APIRoute,GetStaticPaths} from 'astro';
 import sharp from 'sharp';
 import {technology} from '../../data/technology';
-import {services} from '../../data/services';
 import {illustration} from '../../lib/serviceArt';
 
 const text=(x:number,y:number,label:string,size:number,weight:number,fill:string,anchor='start',spacing=0)=>
@@ -14,23 +13,19 @@ const copy:Record<string,Card>={
  web:{paper:'#f7efe5',ink:'#402c25',accent:'#884123',headline:['Web apps','and portals'],detail:['Turn a fabric choice','into a sample request.']},
  cloud:{paper:'#202236',ink:'#fcf9f3',accent:'#c9bcff',headline:['Cloud and','IT support'],detail:['Spot a failed import','and plan recovery.']},
  mobile:{paper:'#e0f2ed',ink:'#12392e',accent:'#12694f',headline:['Mobile','apps'],detail:['Scan cartons offline.','Sync on reconnect.']},
- buyers:{paper:'#efe9da',ink:'#29291d',accent:'#86530f',headline:['EU buyer','research'],detail:['Check who carries','your product line.']},
- suppliers:{paper:'#e8f4e4',ink:'#142d23',accent:'#285c3b',headline:['Indian supplier','research'],detail:['Compare two mills','on one specification.']},
- orders:{paper:'#122e39',ink:'#ffffff',accent:'#8ce2d5',headline:['Export sales','software'],detail:['Follow a sample from','dispatch to approval.']},
- documents:{paper:'#e8edf1',ink:'#1a2c38',accent:'#1c6179',headline:['Export record','review'],detail:['Find the missing link','in a cotton batch.']}
 };
-export const getStaticPaths:GetStaticPaths=()=>[...technology,...services].map(s=>({
- params:{slug:s.slug},props:{id:s.topic==='software'?'orders':s.topic,trade:!('icon' in s)}
+export const getStaticPaths:GetStaticPaths=()=>technology.map(s=>({
+ params:{slug:s.slug},props:{id:s.topic}
 }));
 
 export const GET:APIRoute=async({props})=>{
- const {id,trade}=props as {id:string;trade:boolean};
+ const {id}=props as {id:string};
  const {paper,ink,accent,headline,detail}=copy[id];
- const brand=trade?'Trade':'Technologies';
+ const brand='Technologies';
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Arial, Helvetica, sans-serif">
  <rect width="1200" height="630" fill="${paper}"/>
  <text x="50" y="83" font-size="35" fill="${ink}" font-weight="700" letter-spacing="-1.8">ARESYN<tspan fill="${accent}">.</tspan><tspan dx="8" letter-spacing="-1" font-weight="400" font-size="26"> ${brand}</tspan></text>
- ${text(52,191,'INDIA   /   EU',20,700,accent,'start',2.9)}
+ ${text(52,191,'INDIA   /   WORLDWIDE',20,700,accent,'start',2.9)}
  ${headline.map((line,i)=>text(48,266+i*66,line,line.length>13?49:line.length>12?53:61,700,ink,'start',-2.5)).join('')}
  ${detail.map((line,i)=>text(52,404+i*37,line,30,400,ink,'start',-.4)).join('')}
  <path d="M52 512h314" stroke="${accent}" stroke-width="2"/>

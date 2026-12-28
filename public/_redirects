@@ -63,14 +63,6 @@
 /screens/cloud-2.svg /illustrations/cloud.svg 301
 /screens/mobile-1.svg /illustrations/mobile.svg 301
 /screens/mobile-2.svg /illustrations/mobile.svg 301
-/screens/buyers-1.svg /illustrations/buyers.svg 301
-/screens/buyers-2.svg /illustrations/buyers.svg 301
-/screens/suppliers-1.svg /illustrations/suppliers.svg 301
-/screens/suppliers-2.svg /illustrations/suppliers.svg 301
-/screens/orders-1.svg /illustrations/orders.svg 301
-/screens/orders-2.svg /illustrations/orders.svg 301
-/screens/documents-1.svg /illustrations/documents.svg 301
-/screens/documents-2.svg /illustrations/documents.svg 301
 
 /cost/* /services 301
 /industries/* /services 301

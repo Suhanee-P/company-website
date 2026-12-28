@@ -22,8 +22,7 @@ export function organization() {
     email: site.email,
     telephone: site.phoneE164,
     address,
-    areaServed: ['India', 'European Union'],
-    brand: {'@type':'Brand', name:'Aresyn Trade',url:abs('/trade')},
+    areaServed: ['India', 'Worldwide'],
     contactPoint: [{
       '@type': 'ContactPoint',
       contactType: 'sales',
@@ -31,7 +30,7 @@ export function organization() {
       telephone: site.phoneE164,
       availableLanguage: ['English', 'Hindi', 'Gujarati'],
     }],
-    knowsAbout: ['AI workflow automation','ERP and API integration','Custom web applications','Mobile development','Data analytics','Cloud maintenance','India–EU trade research','Indian suppliers'],
+    knowsAbout: ['AI workflow automation','ERP and API integration','Custom web applications','Mobile development','Data analytics','Cloud maintenance','React','TypeScript','Next.js','PostgreSQL','Supabase'],
   };
 }
 
@@ -62,7 +61,7 @@ export function service(o: { name: string; description: string; path: string; se
     url: abs(o.path),
     serviceType: o.serviceType ?? o.name,
     provider: { '@id': ORG_ID },
-    areaServed: ['India', 'European Union'],
+    areaServed: ['India', 'Worldwide'],
     ...(o.audience ? { audience: { '@type': 'BusinessAudience', audienceType: o.audience } } : {}),
   };
 }
@@ -79,7 +78,7 @@ export function article(o: { title: string; description: string; path: string; d
     dateModified: (o.dateModified ?? o.datePublished).toISOString().slice(0, 10),
     author: { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
-    image: o.image ?? abs('/trade-card.jpg'),
+    image: o.image ?? abs('/aresyn-card.jpg'),
     inLanguage: 'en',
   };
 }

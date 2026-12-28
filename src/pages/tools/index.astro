@@ -6,19 +6,14 @@ import Intro from '../../components/Intro.astro';
 import Cta from '../../components/Cta.astro';
 import Arrow from '../../components/Arrow.astro';
 const tools=[
- ['markets','Compare markets','Sort ten EU markets by imports and India’s share for three cotton linen categories. Download the figures with source links.'],
- ['brief','Build a product brief','Turn your specifications and minimum order into a shareable brief. See what buyers may ask before you send a sample.'],
- ['sheet-size','Check sheet dimensions','Compare width and length before and after washing. Test whether a single panel fits the roll and save a sample record.'],
- ['tracker','Track samples','Keep a next action and date against each enquiry, from a first conversation to a sample or a decision. Export your records.'],
  ['material-stock','Check raw material stock','Compare your stock sheet with ERP movements and the physical count. Find a missing issue even when the totals agree.'],
  ['trim-planner','Plan corrugated board cuts','Fit box orders on one reel. Check the lane widths, see which layouts leave less board unused and compare the number of setups.'],
  ['case-packs','Compare case packs','Change the number in each pack or carton. Check for shortages, extra units and the number of pallets needed to cover the order.'],
  ['order-check','Check purchase orders','Match item codes, dates and carton sizes, flag exceptions and export only after a human review.'],
- ['lot-trace','Trace a production lot','Follow one lot between facilities, compare handover quantities and export a list of missing records for a reviewer.']
 ];
 ---
-<Base path="/tools" title="Software planning and India–EU trade tools | Aresyn" description="Build a software brief, compare import markets, check purchase orders and track samples. Use examples and save results in your browser without an account." pageType="CollectionPage">
- <Intro label="Tools" title="Tools for software and trade" intro="Start with a worked example, change the details and keep a copy for your team. These tools run in your browser."/>
+<Base path="/tools" title="Interactive software tools and examples | Aresyn" description="Plan software, check purchase orders, reconcile stock and match records. Use examples and save results in your browser without an account." pageType="CollectionPage">
+ <Intro label="Tools" title="Try our software tools" intro="Start with a worked example, change the details and keep a copy for your team. These tools run in your browser."/>
  <section class="wrap feature">
   <div>
    <div class="eyebrow">Software and IT</div><h2>Write a software brief</h2>
@@ -56,11 +51,10 @@ const tools=[
    <a class="link" lang="de" href="/tools/field-notes?lang=de">Auf Deutsch öffnen <Arrow/></a></div>
   </div>
  </section>
- <section class="wrap tools-intro"><div class="eyebrow">Aresyn Trade</div><h2>Production and trade tools</h2></section>
+ <section class="wrap tools-intro"><div class="eyebrow">Operations software</div><h2>Inventory, production and orders</h2></section>
  <div class="cards wrap three library">{tools.map(([slug,name,body],i)=><a class="card" href={'/tools/'+slug}><div class="shelf"><span class="tag">0{i+1}</span>{slug==='trim-planner'?<TrimReel small/>:<ToolArt type={slug}/>} </div><h2>{name}</h2><p>{body}</p><span class="link">Open tool <Arrow/></span></a>)}</div>
  <aside class="wrap revision"><div><div class="eyebrow">When a buyer revises an order</div><h2>Same order number, different instructions?</h2><p>A buyer requests 16 more towels two days earlier. Find the changed lines and draft the questions your team needs to ask.</p><a class="link" href="/tools/order-changes">Compare revisions <Arrow/></a></div>
   <div class="delta"><span>Earlier order</span><strong>96 pieces <small>3 March</small></strong><span>New request</span><strong>112 pieces <small>1 March</small></strong></div></aside>
- <aside class="wrap path"><img width="640" height="427" src="/sample-box-640.webp" alt="Cotton sample packed in an open box" loading="lazy"/><div><div class="eyebrow">Try a worked example</div><h2>Would you ship this sample?</h2><p>Follow a cotton sheet through a market comparison, a wash test and a dispatch decision.</p><a class="link" href="/trade#sample-journey">Follow the sample <Arrow/></a></div></aside>
  <Cta topic="software" heading="Does your team need a shared tool?" body="Tell us what you do today and which systems need to work together."/>
 </Base>
 

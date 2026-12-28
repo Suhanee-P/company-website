@@ -17,7 +17,7 @@ const {lang}=Astro.props;
 const t=translations[lang];
 const path=homeUrl(lang);
 const topics=technology.map(s=>({...s,words:t.topics[s.topic]}));
-const contacts=[['software',t.general],...topics.map(s=>[s.topic,s.words[1]]),['trade',t.tradeLink]];
+const contacts=[['software',t.general],...topics.map(s=>[s.topic,s.words[1]]),['freelance',t.hireLink]];
 const links=contacts.map(([key,title])=>{
  const body=t.start+title+t.end;
  return {key,title,body,email:emailLink('Aresyn · '+title,body),wa:chatLink(body)};
@@ -86,12 +86,12 @@ const schema=[faqPage(faq),...topics.map(s=>service({name:s.words[1],description
   <div><div class="eyebrow">{t.nav[2]}</div><h2>{t.method}</h2></div>
   <div class="steps">{t.steps.map(([title,copy],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>
  </section>
- <section class="wrap ind-trade" id="trade">
-  <img width="640" height="427" src="/sample-box-640.webp" loading="lazy" alt={t.image}/>
-  <div><div class="eyebrow">Aresyn Trade</div><h2>{t.tradeTitle}</h2><p>{t.tradeBody}</p>
+ <section class="wrap ind-hire" id="hire">
+  <img width="640" height="340" src="/illustrations/web.svg" loading="lazy" alt=""/>
+  <div><div class="eyebrow">Hardik Prajapati</div><h2>{t.hireTitle}</h2><p>{t.hireBody}</p>
    <div class="actions">
-    <a class="btn green ind-topic" data-topic="trade" href="#contact">{t.discuss} <Arrow/></a>
-    <a href="/trade" class="link" hreflang="en">{t.tradeLink} ({t.en}) <Arrow diagonal/></a>
+    <a class="btn green ind-topic" data-topic="freelance" href="#contact">{t.discuss} <Arrow/></a>
+    <a href="/freelance" class="link" hreflang="en">{t.hireLink} ({t.en}) <Arrow diagonal/></a>
    </div>
   </div>
  </section>

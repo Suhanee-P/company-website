@@ -23,14 +23,14 @@ test('business language leads to an exact example or service',()=>{
   ['compare online shop warehouse stock to stop overselling inventory','/guides/inventory-stock-sync#stock-check'],['stock doesn’t match','/guides/inventory-stock-sync#stock-check'],['shop limit','/guides/inventory-stock-sync#stock-check'],['marketplace allocation','/guides/inventory-stock-sync#stock-check'],['shop stock mismatch','/guides/inventory-stock-sync#stock-check'],
   ['proof of delivery','/tools/match-records'],['consignment POD','/tools/match-records'],['ડિલિવરીનો પુરાવો','/tools/match-records'],['डिलीवरी रसीद','/tools/match-records'],
   ['CRM lost leads','/guides/website-enquiries-to-crm#route-test'],['PDF orders','/tools/order-reader'],
-  ['find a supplier','/services/india-sourcing'],['EU buyers','/services/eu-buyer-research'],
+  ['part time','/freelance'],['hire a developer','/freelance'],['Supabase','/freelance'],
   ['Tally ERP','/services/erp-api-integration#replay'],['waste paper rolls','/tools/trim-planner'],
   ['restore a backup','/guides/test-a-backup-restore'],['write a project brief','/tools/software-brief'],
   ['build a website','/services/custom-web-applications'],['website','/services/custom-web-applications'],
   ['software','/services'],['it','/services'],['my IT support','/services/cloud-it-support'],
   ['email','/contact'],['request a quote','/contact'],['get in touch','/contact'],['call Hardik','/contact'],
   ['संपर्क','/contact'],['हिन्दी','/hi'],['स्टॉक','/guides/inventory-stock-sync#stock-check'],
-  ['મોબાઇલ ઍપ','/services/mobile-app-development'],['સંપર્ક','/contact'],['ગુજરાતી','/gu'],['કાપડ','/research'],
+  ['મોબાઇલ ઍપ','/services/mobile-app-development'],['સંપર્ક','/contact'],['ગુજરાતી','/gu'],['ફ્રીલાન્સ','/freelance'],
   ['ऑर्डर','/tools/order-reader'],['ઓર્ડર','/tools/order-reader']
  ])assert.equal(searchPages(q)[0]?.[1],p,q);
 });
@@ -65,21 +65,21 @@ test('each supported language finds all pages with its own names and verified de
   assert.equal(sections,9);
  }
 });
-test('local trade, software and contact questions lead to relevant examples',()=>{
+test('local developer, software and contact questions lead to relevant examples',()=>{
  for(const [q,expected]of [
    ['माल का हिसाब','/tools/material-stock'],['માલનો હિસાબ','/tools/material-stock'],
    ['गत्ते की कटाई','/tools/trim-planner'],['કાર્ટન દીઠ નંગ','/tools/case-packs'],
    ['फ़ोन नंबर','/contact'],['ઈમેઇલ','/contact'],['ईमेल','/contact'],['जुड़ें','/contact'],
    ['લીડ','/guides/website-enquiries-to-crm#route-test'],['जर्मन','/tools/field-notes'],
    ['वेबसाइट बनवानी है','/services/custom-web-applications'],['મારે વેબસાઇટ બનાવવી છે','/services/custom-web-applications'],
-   ['सॉफ़्टवेयर','/services'],['સૉફ્ટવેર','/services'],['સૅમ્પલ','/tools/tracker'],
+   ['सॉफ़्टवेयर','/services'],['સૉફ્ટવેર','/services'],['પાર્ટ ટાઇમ','/freelance'],
    ['app development company near Anand Gujarat','/services/mobile-app-development'],
    ['What does it cost?','/contact'],['How much do you charge?','/contact'],
    ['Who is an ERP implementation partner?','/services/erp-api-integration#replay'],
    ['contact form','/contact'],['ask a question','/contact'],['online form','/contact'],['send a question','/contact'],
    ['સંપર્ક ફોર્મ','/contact'],['सवाल पूछें','/contact'],
    ['Zoho Forms','/contact'],['ask without an app','/contact'],['website forms CRM','/guides/website-enquiries-to-crm#route-test'],
-   ['sample work','/resources'],['sample tracker','/tools/tracker'],['work samples','/resources'],
+   ['sample work','/resources'],['React developer','/freelance'],['work samples','/resources'],
    ['website fix','/services/cloud-it-support']
  ])assert.equal(searchPages(q)[0]?.[1],expected,q);
 });

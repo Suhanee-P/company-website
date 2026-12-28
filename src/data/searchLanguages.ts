@@ -7,8 +7,7 @@ export const names:Readonly<Record<string,readonly [string,string]>>={
  '/guides/physical-stock-count':['गिने हुए स्टॉक का ERP से मिलान करें','ગણેલા સ્ટૉકને ERP સાથે સરખાવો'],
  '/guides/website-enquiries-to-crm':['वेबसाइट से आई पूछताछ CRM में भेजें','વેબસાઇટની પૂછપરછ CRMમાં મોકલો'],
  '/tools/order-reader':['खरीद ऑर्डर की PDF और ईमेल मिलाएँ','ખરીદ ઑર્ડરની PDF અને ઈમેઇલ સરખાવો'],
- '/services/eu-buyer-research':['यूरोप में खरीदार खोजें','યુરોપમાં ખરીદદારો શોધો'],
- '/services/india-sourcing':['भारत के सप्लायर खोजें और तुलना करें','ભારતના સપ્લાયર શોધો અને સરખાવો'],
+ '/freelance':['फ़्रीलांस डेवलपर के साथ काम करें','ફ્રીલાન્સ ડેવલપર સાથે કામ કરો'],
  '/contact':['हार्दिक से संपर्क करें','હાર્દિકનો સંપર્ક કરો'],
  '/services/erp-api-integration':['ERP और API को जोड़ें','ERP અને API જોડો'],
  '/services/ai-solutions':['AI से रोज़ के काम अपने आप करें','AIથી રોજિંદાં કામ આપમેળે કરો'],
@@ -31,23 +30,7 @@ export const names:Readonly<Record<string,readonly [string,string]>>={
  '/guides/how-to-write-a-software-project-brief':['सॉफ़्टवेयर की ज़रूरत कैसे बताएँ?','સૉફ્ટવેરની જરૂરિયાત કેવી રીતે સમજાવશો?'],
  '/guides/custom-software-vs-saas':['सॉफ़्टवेयर बनवाएँ या तैयार लें?','સૉફ્ટવેર બનાવડાવવું કે તૈયાર લેવું?'],
  '/services':['सॉफ़्टवेयर और आईटी सेवाएँ','સૉફ્ટવેર અને આઇટી સેવાઓ'],
- '/trade':['भारत और यूरोपीय संघ के बीच व्यापार','ભારત અને યુરોપિયન યુનિયન વચ્ચે વેપાર'],
- '/services/trade-workflow-software':['निर्यात की पूछताछ और ऑर्डर का रिकॉर्ड','નિકાસની પૂછપરછ અને ઑર્ડરની નોંધ'],
- '/services/export-document-readiness':['जाँच के लिए निर्यात दस्तावेज़ तैयार करें','તપાસ માટે નિકાસના દસ્તાવેજો તૈયાર કરો'],
- '/tools/markets':['यूरोप के आयात बाज़ारों की तुलना करें','યુરોપનાં આયાત બજારો સરખાવો'],
- '/tools/brief':['उत्पाद का विवरण तैयार करें','ઉત્પાદનની વિગતો તૈયાર કરો'],
- '/tools/sheet-size':['धुलाई के बाद चादर का माप जाँचें','ધોયા પછી ચાદરનું માપ તપાસો'],
- '/tools/tracker':['खरीदार को भेजे नमूनों का रिकॉर्ड','ખરીદદારને મોકલેલા નમૂનાની નોંધ'],
- '/tools/lot-trace':['उत्पादन के बैच का पता लगाएँ','ઉત્પાદન બૅચની વિગતો શોધો'],
- '/guides/brass-sleeves-capacity':['पीतल की स्लीव बनाने की क्षमता जाँचें','પિત્તળની સ્લીવ બનાવવાની ક્ષમતા તપાસો'],
- '/guides/heimtextil-frankfurt-follow-up':['Heimtextil के बाद खरीदार से बात करें','Heimtextil પછી ખરીદદારનો સંપર્ક કરો'],
- '/guides/european-bed-linen-buyers':['यूरोप में चादरों के खरीदार खोजें','યુરોપમાં ચાદરના ખરીદદારો શોધો'],
- '/guides/india-eu-origin-records':['माल कहाँ बना, इसके प्रमाण जुटाएँ','માલ ક્યાં બન્યો તેના પુરાવા સાચવો'],
- '/guides/finland-textiles-distribution':['फ़िनलैंड से आई कपड़े की माँग की जाँच करें','ફિનલૅન્ડથી આવેલી કાપડની માંગ તપાસો'],
- '/guides/india-supplier-rfq':['भारतीय सप्लायर के प्रस्तावों की तुलना करें','ભારતીય સપ્લાયરની દરખાસ્તો સરખાવો'],
  '/guides/when-to-automate-order-entry':['ऑर्डर एंट्री कब अपने आप होनी चाहिए?','ઑર્ડરની નોંધ ક્યારે આપમેળે કરવી?'],
- '/research':['सूती चादरों के बाज़ार की जानकारी','સુતરાઉ ચાદરના બજારની માહિતી'],
- '/research/distribution-requests':['वितरकों की माँग की जाँच करें','વિતરકોની માંગ તપાસો'],
  '/resources':['हमारी टीम और काम के उदाहरण','અમારી ટીમ અને કામનાં ઉદાહરણો'],
  '/tools':['सभी टूल','બધાં સાધનો'],
  '/guides':['सभी गाइड और जाँच सूचियाँ','બધી માર્ગદર્શિકા અને તપાસ યાદીઓ'],
@@ -59,21 +42,21 @@ export const names:Readonly<Record<string,readonly [string,string]>>={
 };
 
 const onPage:Readonly<Record<string,string>>={
- '/contact':'#contact','/services':'#software','/trade':'#trade',
+ '/contact':'#contact','/services':'#software','/freelance':'#hire',
  '/services/ai-solutions':'#svc-ai','/services/erp-api-integration':'#svc-integrations',
  '/services/custom-web-applications':'#svc-web','/services/mobile-app-development':'#svc-mobile',
  '/services/data-analytics':'#svc-data','/services/cloud-it-support':'#svc-cloud'
 };
 const kinds={
- en:['Tool','Guide','Service','Research','Page','Here'],
- hi:['टूल','गाइड','सेवा','शोध','पेज','इसी पेज पर'],
- gu:['સાધન','માર્ગદર્શિકા','સેવા','સંશોધન','પાનું','આ જ પાને']
+ en:['Tool','Guide','Service','Page','Here'],
+ hi:['टूल','गाइड','सेवा','पेज','इसी पेज पर'],
+ gu:['સાધન','માર્ગદર્શિકા','સેવા','પાનું','આ જ પાને']
 };
 export function searchLink(title:string,destination:string,language:Language){
  const path=destination.split('#')[0];
  const fragment=language!=='en'&&Object.hasOwn(onPage,path)?onPage[path]:null;
- const kind=fragment?5:path.startsWith('/tools/')?0:path.startsWith('/guides/')?1:
-  path.startsWith('/services/')?2:path.startsWith('/research')?3:4;
+ const kind=fragment?4:path.startsWith('/tools/')?0:path.startsWith('/guides/')?1:
+  path.startsWith('/services/')||path==='/freelance'?2:3;
  const name=language==='en'?title:names[path]?.[language==='hi'?0:1]??title;
  const hreflang=fragment?language:path==='/hi'?'hi':path==='/gu'?'gu':'en';
  return {name,href:fragment??destination,type:kinds[language][kind],hreflang};

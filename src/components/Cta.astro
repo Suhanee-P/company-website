@@ -1,5 +1,5 @@
 ---
 import Arrow from './Arrow.astro';
-const {topic='buyers',heading='Which product are you working on?',body='Send the product, target market and one question you need answered.'}=Astro.props as {topic?:string;heading?:string;body?:string};
+const {topic='software',heading='What would you like to build?',body='Tell us about a task, the software you use and what you want to change.'}=Astro.props as {topic?:string;heading?:string;body?:string};
 ---
 <aside class="wrap cta"><div><h2>{heading}</h2><p>{body}</p></div><a class="btn" href={'/contact?topic='+topic}>Start a conversation <Arrow diagonal/></a></aside>

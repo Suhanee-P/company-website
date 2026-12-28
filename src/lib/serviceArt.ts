@@ -32,17 +32,10 @@ const parcel=(x:number,y:number,k:number)=>move(x,y,
  line('M26-13 106 25V52L127 41V14L47-23Z',hot)+
  line('M17 30 57 49V78L17 59Z',page,hair)+
  line('M24 41V56M29 44V59M36 47V62M41 50V65M49 54V69','none',hair),`scale(${k})`);
-const pin=(x:number,y:number,k:number,ink=hot)=>move(x,y,
- line('M0 0C-7-13-38-42-38-66A38 38 0 1 1 38-66C38-42 7-13 0 0Z',ink)+ring(0,-66,14,page),`scale(${k})`);
 const disk=(x:number,y:number,k:number)=>move(x,y,
  chain(3,i=>move(0,-36*i,line('M-67 0V31C-67 59 67 59 67 31V0Z',i===1?soft:gem)+oval(0,0,67,20,i===2?page:soft)+
  ring(36,32,3.9,hot,hair)+ring(49,28,3.9,page,hair))),`scale(${k})`);
 const clouds=()=>line('M-80 25C-146 22-138-68-82-70C-77-152 38-157 57-87C113-99 151-16 99 17Q87 25 72 25Z',page);
-const twoLoops=(x:number,y:number)=>move(x,y,
- rect(-70,-31,104,62,31,soft)+rect(-53,-14,70,28,14,page)+
- rect(-10,-31,104,62,31,gem)+rect(7,-14,70,28,14,page)+
- line('M-25-31H3C19-31 34-18 34 0V5H17V0C17-8 11-14 3-14H-25',soft),
- 'rotate(-35)');
 const art:Record<string,Scene>={
  ai:{alt:'An envelope and an order pass under a lens for a human check.',colors:['#faedd9','#362d2a','#99c9b2','#559c83','#fb8653','#c5572d'],body:()=>
     shade(312,289,180,14)+stitch('M121 200Q77 78 248 73T517 129')+
@@ -101,43 +94,6 @@ const art:Record<string,Scene>={
       line('M281 148 348 205','none','stroke="#ce401c" stroke-width="5"'))+
     wave('pop',move(218,73,
       line('M-48-22Q0-66 48-22M-32-5Q0-34 32-5M-14 10Q0-3 14 10','none','stroke-width="7"')+ring(0,22,5,hot,keyline)))},
- buyers:{alt:'A folded map shows several possible locations. A lens picks out one candidate for review.',colors:['#f3ecd6','#383928','#b4cd83','#789853','#fb9a58','#d66339'],body:()=>
-    shade(326,284,212)+
-    line('M105 109 230 63 375 111 510 62 540 236 397 283 245 240 91 283Z',page)+
-    line('M230 63 375 111 397 283 245 240Z',soft)+
-    line('M107 134 158 115 210 173 175 205 106 192ZM286 96 290 150 348 177 363 120ZM407 113 472 90 490 145 434 166ZM195 216 231 186 233 229 179 248Z',gem,bare)+
-    line('M166 87 303 223 382 172M107 238 225 150 358 195 520 117','none','opacity=".5" stroke-width="3"')+
-    stitch('M159 169C213 106 239 244 302 176Q361 117 428 160')+
-    pin(155,167,.9,gem)+pin(304,178,.67,gem)+
-    wave('inspect',lens(421,144,84,pin(0,32,.68)))},
- suppliers:{alt:'A factory and a set of material swatches sit beside a checklist of supplier requirements.',colors:['#e4ede5','#213c33','#95c0b0','#538b78','#ffa26d','#e27141'],body:()=>
-    shade(322,280,205)+
-    line('M121 196 132 66H171L182 196Z',side)+line('M132 66 135 45H169L171 66Z',page)+
-    line('M100 268V151L201 102V151L301 102V151L399 102V268Z',gem)+
-    chain(4,i=>rect(122+i*64,174,41,32,2,page,keyline)+line('M'+(142+i*64)+' 174v31','none',hair))+
-    rect(124,221,86,47,2,side)+line('M125 235H209M125 247H209','none',hair)+
-    move(358,61,rect(0,0,146,194,13,side)+rect(10,12,126,171,7,page,keyline)+
-      rect(39,-11,68,36,11,hot)+
-      chain(3,i=>move(36,55+i*47,
-        rect(-13,-13,26,26,5,soft,keyline)+line('M24 0H78','none',keyline)+
-        (i<2?wave('pop',line('M-5 0 2 7 18-14')):''))),'rotate(7)')+
-    move(341,270,chain(3,i=>move(0,0,rect(-23,-90,46,112,7,[page,gem,hot][i])+
-      line('M-15-76H15M-15-68H15','none',hair),'rotate('+(-71+i*37)+')'))+ring(0,0,7,page))},
- orders:{alt:'A carton follows a route from its starting point to delivery and a sample approval check.',colors:['#deecf1','#223c4e','#8ac5d5','#448aa6','#ffb260','#dc7342'],body:()=>
-    shade(332,277,215)+
-    line('M99 236 339 153 544 211 323 292Z',page)+
-    line('M141 222 353 285M201 201 422 262M294 266 505 200M207 241 424 177','none','opacity=".36" stroke-width="2"')+
-    oval(156,227,34,11,gem,keyline)+pin(156,224,1.11,gem)+
-    stitch('M163 98Q268-23 424 113M174 231Q288 271 468 214')+
-    parcel(213,127,1.05)+
-    oval(462,219,38,10,soft,keyline)+pin(462,216,1.35,hot)+
-    wave('pop',check(462,127,33,page))},
- documents:{alt:'Linked documents connect an invoice and a packing list to the same production lot.',colors:['#f6e7e0','#453033','#eaa58b','#c46b53','#8ac9bd','#359687'],body:()=>
-    shade(321,286,196)+
-    move(131,84,rect(0,0,247,189,13,side)+line('M1 40V9Q1 0 12 0H84L110 27H233Q247 27 247 41V177Q247 189 233 189H13Q0 189 0 176Z',gem),'rotate(-6)')+
-    slip(188,78,1.06,-14,hot)+slip(301,42,1.18,9,gem)+
-    wave('slide',twoLoops(431,217))+
-    line('M476 92 503 68M492 111H525M454 72V47','none',keyline)}
 };
 
 export const artKeys=Object.keys(art);

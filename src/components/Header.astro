@@ -1,6 +1,5 @@
 ---
 import {nav} from '../data/site';
-import {services} from '../data/services';
 import SiteSearch from './SiteSearch.astro';
 import Brand from './Brand.astro';
 import Arrow from './Arrow.astro';
@@ -8,13 +7,11 @@ import {anchors,label,type Language} from '../data/homeLanguages';
 const {currentPath,lang='en'}=Astro.props as {currentPath:string;lang?:Language};
 const t=label(lang);
 const menu=t?anchors.map((a,i)=>[a,t.nav[i]] as const):nav;
-const tradeSection=currentPath.startsWith('/research')||services.some(s=>currentPath==='/services/'+s.slug);
-const activePath=tradeSection?'/trade':currentPath;
 ---
 <header class="mast wrap">
   <Brand lang={lang}/>
   <nav id="menu" aria-label={t?.menu??'Main navigation'}>
-    {menu.map(([href,label])=><a href={href} aria-current={currentPath===href?'page':activePath===href||activePath.startsWith(href+'/')?'location':undefined}>{label}</a>)}
+    {menu.map(([href,label])=><a href={href} aria-current={currentPath===href?'page':currentPath.startsWith(href+'/')?'location':undefined}>{label}</a>)}
   </nav>
   <div class="head-actions">
    <SiteSearch lang={lang}/>

@@ -16,7 +16,6 @@ interface Props {
   title: string;                 // <title>, keep under ~60 chars
   description: string;           // meta description
   path: string;                  // canonical path, e.g. '/industries/real-estate'
-  tradePage?: boolean;
   ogImage?: string;              // absolute or site-relative
   ogAlt?: string;
   ogType?: 'website' | 'article';
@@ -30,9 +29,8 @@ const { title, description, path, ogImage, ogType = 'website', schema = [], page
 const canonical = abs(path);
 const lang=Astro.props.language??'en',copy=label(lang);
 const multilingual=choices.some(([, ,url])=>path===url);
-const trade = Astro.props.tradePage ?? (/^\/(?:trade|research)(?:\/|$)/.test(path) || /^\/services\/(?:india-sourcing|eu-buyer-research|export-document-readiness)$/.test(path) || /^\/tools\/(?:markets|tracker|sheet-size|lot-trace|brief)$/.test(path));
-const og=ogImage ? (ogImage.startsWith('http') ? ogImage : abs(ogImage)) : abs(trade?'/trade-card.jpg':'/aresyn-card.jpg');
-const alt=Astro.props.ogAlt ?? (trade?'India–EU buyer research and sourcing from Aresyn Trade':'Aresyn Technologies builds software and provides IT services in India and the EU');
+const og=ogImage ? (ogImage.startsWith('http') ? ogImage : abs(ogImage)) : abs('/aresyn-card.jpg');
+const alt=Astro.props.ogAlt ?? 'Aresyn Technologies · Software development in India for teams worldwide';
 const jsonLd = graph(organization(), website(), webPage({ type: pageType, name: title, description, path,language:lang }), ...schema);
 ---
 <!doctype html>
