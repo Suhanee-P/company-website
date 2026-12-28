@@ -16,9 +16,9 @@ test('browser assistant search is limited to the same curated links as site sear
      assert.ok(!/[?]/.test(hit.url));
    }
  }
- for(const [query,path] of [['contact','/contact'],['inventory stock','/guides/inventory-stock-sync'],['સંપર્ક','/contact'],['स्टॉक','/guides/inventory-stock-sync']])
+ for(const [query,path] of [['contact','/contact'],['corpus','/guides/financial-document-corpus'],['સંપર્ક','/contact'],['सटीकता','/guides/hybrid-search-precision']])
    assert.equal((await findAresyn.execute({query})).matches[0].url,site.url+path,query);
- const probe='stock https://example.invalid/?name=keep_private';
+ const probe='corpus https://example.invalid/?name=keep_private';
  assert.ok(!JSON.stringify(await findAresyn.execute({query:probe})).includes('keep_private'));
  assert.deepEqual(await findAresyn.execute({query:'zzzzzzxwx'}),{matches:[]});
  for(const value of [null,2,{},[],{query:' '},{query:123},{query:['email']},{query:'c'.repeat(121)},{query:'email',from:'draft'},Object.create({query:'test'})]){

@@ -1,7 +1,7 @@
 // Fictional example. One shop, one order and two independent SQLite commits.
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { decide, newOrder } from '../../src/lib/orderReplay.ts';
+import { decide, newOrder } from './orderReplay.ts';
 
 const initial = newOrder().saved;
 const positive = value => Number.isSafeInteger(value) && value > 0;

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import QuickContact from '../components/QuickContact.astro';
 import Arrow from '../components/Arrow.astro';
+import Experience from '../components/Experience.astro';
 import HomeLanguages from '../components/HomeLanguages.astro';
 import ServicePad from '../components/ServicePad.astro';
 import Cta from '../components/Cta.astro';
@@ -14,20 +15,21 @@ const faqs=[
  {q:'Can I hire a developer part-time?',a:'Yes. Our developers can join an existing team for part-time development or a freelance project. Send the stack, one task and the hours you need to overlap. We’ll confirm availability before you plan a start date.'}
 ];
 ---
-<Base title="Aresyn Technologies | Software development in India for global teams" description="Software built in Gujarat for clients in India and worldwide. AI automation, ERP integrations, web and mobile apps, data reporting and cloud support." path="/" schema={[faqPage(faqs),...technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))]}>
+<Base title="Aresyn Technologies | Software development in India for global teams" description="AI and software engineers in Gujarat, India. We build document search, financial data pipelines, AI agents, web and mobile apps for teams worldwide." path="/" schema={[faqPage(faqs),...technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))]}>
  <section class="wrap hero front">
    <div>
      <div class="eyebrow">Gujarat, India · Working worldwide</div>
      <h1>Custom software,<br/><em>built in-house.</em></h1>
-     <p class="lead">We build web and mobile apps, connect business systems and automate everyday work for teams in India and abroad. Work directly with the engineers who write your code.</p>
+     <p class="lead">We turn document archives into searchable data, build AI agents and ship web and mobile apps. Work directly with our engineers in Gujarat, wherever your team is based.</p>
      <QuickContact topic="home" caption="What’s one thing you’d like your software to do?"/>
      <div class="actions first"><a class="link" href="/services">Explore services <Arrow/></a><a href="/contact#call-options" class="link">Suggest a call <Arrow diagonal/></a></div>
      <HomeLanguages/>
    </div>
    <ServicePad/>
  </section>
+ <Experience/>
  <section class="pale"><div class="wrap section split">
-   <div><div class="eyebrow">Software and IT services</div><h2>Where does work <em>slow down?</em></h2><p class="lead">An inbox full of orders, a report that never balances or an app that keeps losing changes. Start with the task your team wants to fix.</p><a class="link indent" href="/services">Explore our capabilities <Arrow/></a></div>
+   <div><div class="eyebrow">Software and IT services</div><h2>Where does work <em>slow down?</em></h2><p class="lead">A search that misses the right report, a job that fails halfway through or an app that keeps losing changes. Start with the task your team wants to fix.</p><a class="link indent" href="/services">Explore our capabilities <Arrow/></a></div>
    <div class="rows">{technology.map((s,i)=><a class="row" href={'/services/'+s.slug}><span class="num">0{i+1}</span><div><h3>{s.short}</h3><p>{s.summary}</p></div><span class="round"><Arrow diagonal/></span></a>)}</div>
  </div></section>
  <section class="wrap section split build">

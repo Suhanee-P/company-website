@@ -29,7 +29,7 @@ The sitemap serialiser in `scripts/discovery.mjs` lists the local images used in
 - `src/data/serviceViews.ts` defines four capabilities for each service. `src/lib/serviceArt.ts` draws six original diagrams for `/illustrations/`, guides and social sharing. `ServiceDiagram.astro` provides three text steps. Keep the end position readable with motion disabled.
 
 - Keep the business contact card under `/downloads/aresyn.vcf` and verify its WhatsApp and email destinations with the page content.
-- Keep private project material out of this repository. Public guides describe fictional examples, cite sources and provide text checklists.
+- Engineering notes summarise prior work by an engineer, with test scope and limitations. Keep confidential sources, personal names, pricing, private repositories and credentials out of all outputs. Identify fictional examples separately.
 
 ## Homepage languages
 

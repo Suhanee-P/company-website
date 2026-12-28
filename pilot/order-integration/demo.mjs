@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { messages } from '../../src/lib/orderReplay.ts';
+import { messages } from './orderReplay.ts';
 import { openStores } from './stores.mjs';
 
 const event = messages.update;

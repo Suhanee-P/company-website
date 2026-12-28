@@ -11,7 +11,7 @@ test('guide illustrations have specific descriptions and concise link names',()=
    assert.ok(alt?.length>32,'Missing illustration description');
    descriptions.add(alt);
  }
- assert.equal(descriptions.size,6);
+ assert.equal(descriptions.size,5);
  const ids=[...index.matchAll(/aria-labelledby="(guide-[^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,readdirSync('dist/guides').filter(p=>p.endsWith('.html')).length);
  for(const id of ids) assert.ok(index.includes('id="'+id+'"'));

@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { messages } from '../src/lib/orderReplay.ts';
+import { messages } from '../pilot/order-integration/orderReplay.ts';
 import { openStores } from '../pilot/order-integration/stores.mjs';
 
 const order = (id,revision,pieces) => ({id,snapshot:{order:'SO-1042',revision,pieces}});

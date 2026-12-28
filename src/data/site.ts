@@ -1,7 +1,7 @@
 export const site = {
   name: 'Aresyn Technologies', shortName: 'Aresyn', url: 'https://aresyntechnologies.com',
   tagline: 'Software development in India for teams worldwide',
-  description: 'Aresyn Technologies builds and supports software in Gujarat for clients in India and worldwide. Hire our engineers for a project or part-time help with web and mobile apps, ERP and API integrations, AI automation, reporting or cloud systems.',
+  description: 'Aresyn Technologies builds and supports software in Gujarat for clients in India and worldwide. Hire our engineers for a project or part-time help with AI agents, document search, data pipelines, APIs, cloud systems and web or mobile apps.',
   // Public respondent link only. Drafts, search terms and referral parameters stay out of it.
   questionForm: 'https://forms.zohopublic.in/hardikaresyntec1/form/AskAresynTechnologies/formperma/yCCDmOpIiE31LyvGZkYilRO-FE2LnUVqC8nQh0E3fJk',
   email: 'hardik@aresyntechnologies.com', general: 'contact@aresyntechnologies.com',

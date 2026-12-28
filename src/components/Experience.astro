@@ -1,0 +1,28 @@
+---
+import Arrow from './Arrow.astro';
+import {studies,type Study} from '../data/engineering';
+const features:Study[]=['corpus','ranking','workspace'];
+---
+<section class="wrap experience" aria-labelledby="experience-heading">
+ <header><div>
+  <div class="eyebrow">Engineering experience</div>
+  <h2 id="experience-heading">Systems our engineers <em>have built</em></h2>
+ </div><a class="link" href="/guides">Explore engineering notes <Arrow/></a></header>
+ <div class="figures">{features.map(id=>{
+  const s=studies[id];
+  return <a href={'/guides/'+s.slug} style={'--accent:'+s.color+';--tint:'+s.surface}>
+   <div class="label">{s.label}<Arrow diagonal/></div>
+   <div class="measure">{s.metric}</div><p>{s.scale}</p>
+  </a>
+ })}</div>
+ <p class="scope">These measurements come from prior engineering work. Each note explains the system, test and limits of the result.</p>
+</section>
+<style>
+.experience{margin:0 auto;padding-block:0 var(--space)}.experience header,.label{display:flex;align-items:center;justify-content:space-between;gap:12px}.experience header{margin-bottom:26px;align-items:end;flex-wrap:wrap}
+.experience h2{font-size:clamp(1.85rem,3.3vw,3rem);max-width:28ch}.experience .eyebrow{margin-bottom:10px}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.figures a{border-radius:18px;padding:clamp(19px,2.35vw,34px);display:flex;flex-direction:column;align-items:stretch;background:var(--tint);color:var(--accent);text-decoration:none}
+.label{font-size:1rem;line-height:1.2;font-weight:630}.label :global(svg){flex:none}.figures a:is(:hover,:focus-visible) .label{text-decoration:underline;text-underline-offset:4px}
+.measure{font-size:clamp(2.5rem,4.4vw,4.25rem);font-weight:560;line-height:1.1;margin:26px 0 12px;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.figures p{font-size:1rem;line-height:1.45;color:var(--ink);margin:0}.experience .scope{font-size:.91rem;line-height:1.52;margin:16px 0 0}
+@media(max-width:740px){.figures{grid-template-columns:1fr;gap:11px}.measure{margin:12px 0 8px}.experience header{gap:2px;margin-bottom:12px}.figures a{padding:22px}}
+</style>

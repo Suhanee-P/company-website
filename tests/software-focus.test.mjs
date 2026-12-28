@@ -12,18 +12,18 @@ import worker,{retired} from '../worker/index.js';
 const read=path=>readFileSync('dist/'+path,'utf8');
 const root='https://aresyntechnologies.com';
 test('retired destinations cannot be reached through contact, search, profiles or discovery documents',()=>{
- assert.equal(retired.size,29);
+ assert.equal(retired.size,35);
  for(const p of retired){
   assert.ok(!existsSync('dist'+p+'.html'));
   assert.ok(!Object.hasOwn(revisions,p));
   assert.ok(!surfaces.has(p));
   assert.ok(!directory.some(item=>item[1].split('#')[0]===p));
  }
- for(const k of ['trade','buyers','suppliers','orders','documents']){
+ for(const k of ['trade','buyers','suppliers','orders','documents','stock','count']){
   assert.equal(firstContact(k),null);
   assert.ok(!topics.includes(k));
  }
- const banned=/\/(?:tools|resources)\b|Aresyn Trade|India\s*(?:and the |–|-|\/)\s*(?:EU|European Union)|trade services|trade research|buyer research|supplier research|european buyers|India sourcing|cotton-(?:lot|bedding)|[\/"]trade(?:\b|_)|\/research\b|વેપાર સેવાઓ|व्यापार सेवाएँ/i;
+ const banned=/(?<!server)\/(?:tools|resources)\b|Aresyn Trade|India\s*(?:and the |–|-|\/)\s*(?:EU|European Union)|trade services|trade research|buyer research|supplier research|european buyers|India sourcing|cotton-(?:lot|bedding)|[\/"]trade(?:\b|_)|\/research\b|વેપાર સેવાઓ|व्यापार सेवाएँ/i;
  for(const file of readdirSync('dist',{recursive:true})){
   if(/\.(?:txt|vcf|js|html|xml|svg)$/.test(file)&&!file.includes('license'))assert.doesNotMatch(read(file),banned,file);
   assert.doesNotMatch(file,/^(?:trade|cotton-|sample-box|linen-samples|data\/india-import-shares)/);

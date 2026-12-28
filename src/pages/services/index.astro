@@ -7,7 +7,7 @@ import {technology} from '../../data/technology';
 import {service} from '../../lib/seo';
 import {artAlt} from '../../lib/serviceArt';
 ---
-<Base title="Software development and IT services | Aresyn Technologies" description="AI automation, ERP and API integration, web and mobile apps, business reporting and cloud support. Built in-house in Gujarat for clients worldwide." path="/services" pageType="CollectionPage" schema={technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
+<Base title="Software development and IT services | Aresyn Technologies" description="AI agents, hybrid search, data pipelines, integrations, web and mobile apps and cloud services. Built in-house in Gujarat for clients worldwide." path="/services" pageType="CollectionPage" schema={technology.map(s=>service({name:s.short,description:s.summary,path:'/services/'+s.slug}))}>
  <section class="wrap collection">
   <div>
    <div class="eyebrow">Built in India · Available worldwide</div>
@@ -19,7 +19,7 @@ import {artAlt} from '../../lib/serviceArt';
  <nav class="wrap shelf" aria-label="Other ways to explore">
   <a class="link" href="/freelance">Hire a developer <Arrow/></a>
   <a class="link" href="/contact?topic=software">Plan a project <Arrow/></a>
-  <a class="link" href="/guides">Read our guides <Arrow/></a>
+  <a class="link" href="/guides">Explore engineering work <Arrow/></a>
  </nav>
  <section class="wrap catalog" id="technology" aria-label="Software and IT">
   <div class="cards">{technology.map((s,n)=>{

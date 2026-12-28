@@ -20,18 +20,20 @@ test('every public page is reachable by its search title, with a valid fragment 
 });
 test('business language leads to an exact example or service',()=>{
  for(const [q,p]of [
-  ['compare online shop warehouse stock to stop overselling inventory','/guides/inventory-stock-sync'],['stock doesn’t match','/guides/inventory-stock-sync'],['shop limit','/guides/inventory-stock-sync'],['marketplace allocation','/guides/inventory-stock-sync'],['shop stock mismatch','/guides/inventory-stock-sync'],
+  ['financial document corpus','/guides/financial-document-corpus'],['ranking precision','/guides/hybrid-search-precision'],
+  ['research agents','/guides/ai-research-agents'],['Rust microVM','/guides/isolated-ai-workspaces'],
+  ['cloud data migration','/guides/object-storage-migration'],['mobile release','/guides/mobile-release-recovery'],
   ['voice AI','/services/ai-solutions'],['RAG','/services/ai-solutions'],['LiveKit','/services/ai-solutions'],
-  ['CRM lost leads','/guides/website-enquiries-to-crm'],['PDF orders','/guides/when-to-automate-order-entry'],
+  ['CRM lost leads','/guides/website-enquiries-to-crm'],['test AI document extraction','/guides/test-ai-document-extraction'],
   ['part time','/freelance'],['hire a developer','/freelance'],['freelancer','/freelance'],
   ['Tally ERP','/services/erp-api-integration'],['PostgreSQL','/services/data-analytics'],
   ['restore a backup','/guides/test-a-backup-restore'],['write a project brief','/guides/how-to-write-a-software-project-brief'],
   ['build a website','/services/custom-web-applications'],['website','/services/custom-web-applications'],
   ['software','/services'],['it','/services'],['my IT support','/services/cloud-it-support'],
   ['email','/contact'],['request a quote','/contact'],['get in touch','/contact'],['call Hardik','/contact'],
-  ['संपर्क','/contact'],['हिन्दी','/hi'],['स्टॉक','/guides/inventory-stock-sync'],
+  ['संपर्क','/contact'],['हिन्दी','/hi'],['सटीकता','/guides/hybrid-search-precision'],
   ['મોબાઇલ ઍપ','/services/mobile-app-development'],['સંપર્ક','/contact'],['ગુજરાતી','/gu'],['ફ્રીલાન્સ','/freelance'],
-  ['ऑर्डर','/guides/when-to-automate-order-entry'],['ઓર્ડર','/guides/when-to-automate-order-entry']
+  ['ચોકસાઈ','/guides/hybrid-search-precision'],['રિસર્ચ','/guides/ai-research-agents']
  ])assert.equal(searchPages(q)[0]?.[1],p,q);
 });
 test('each supported language finds all pages with its own names and verified destinations',()=>{

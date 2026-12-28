@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {approve,decide,messages,newOrder,receive,runTryout,testNote} from '../src/lib/orderReplay.ts';
+import {approve,decide,messages,newOrder,receive,runTryout,testNote} from '../pilot/order-integration/orderReplay.ts';
 const cases={repeat:'repeat',earlier:'older',conflict:'conflict',later:'gap'};
 const sample=(id,revision,pieces)=>({id,snapshot:{order:'SO-1042',revision,pieces}});
 test('the replay reproduces the illustrated order with exactly one approved write for every second delivery',()=>{

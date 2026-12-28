@@ -7,12 +7,12 @@ const text=(x:number,y:number,label:string,size:number,weight:number,fill:string
  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" letter-spacing="${spacing}">${label}</text>`;
 type Card={paper:string;ink:string;accent:string;headline:[string,string];detail:[string,string]};
 const copy:Record<string,Card>={
- ai:{paper:'#f8f1e8',ink:'#302320',accent:'#a43d13',headline:['AI','automation'],detail:['Catch conflicting dates','in an email and a PDF.']},
- integrations:{paper:'#142b29',ink:'#fbfaf0',accent:'#9ee8be',headline:['ERP and API','integration'],detail:['Apply each order','change only once.']},
- data:{paper:'#eef3fb',ink:'#162640',accent:'#15548f',headline:['Data and','reporting'],detail:['Trace a delivery total','back to its source.']},
- web:{paper:'#f7efe5',ink:'#402c25',accent:'#884123',headline:['Web apps','and portals'],detail:['Turn a fabric choice','into a sample request.']},
+ ai:{paper:'#f8f1e8',ink:'#302320',accent:'#a43d13',headline:['AI agents','and search'],detail:['Show the source','behind an answer.']},
+ integrations:{paper:'#142b29',ink:'#fbfaf0',accent:'#9ee8be',headline:['API','integration'],detail:['Retry an update.','Save it only once.']},
+ data:{paper:'#eef3fb',ink:'#162640',accent:'#15548f',headline:['Data','engineering'],detail:['From source files','to a searchable corpus.']},
+ web:{paper:'#f7efe5',ink:'#402c25',accent:'#884123',headline:['Web apps','and portals'],detail:['Review a draft.','Share the final report.']},
  cloud:{paper:'#202236',ink:'#fcf9f3',accent:'#c9bcff',headline:['Cloud and','IT support'],detail:['Spot a failed import','and plan recovery.']},
- mobile:{paper:'#e0f2ed',ink:'#12392e',accent:'#12694f',headline:['Mobile','apps'],detail:['Scan cartons offline.','Sync on reconnect.']},
+ mobile:{paper:'#e0f2ed',ink:'#12392e',accent:'#12694f',headline:['Mobile','apps'],detail:['Save drafts offline.','Sync on reconnect.']},
 };
 export const getStaticPaths:GetStaticPaths=()=>technology.map(s=>({
  params:{slug:s.slug},props:{id:s.topic}

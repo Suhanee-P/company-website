@@ -41,7 +41,7 @@ sequenceDiagram
     D-->>R: Check the receipt and confirm 112
 ```
 
-1. **Identify the update.** A shop supplies a stable message ID and the absolute number of pieces for a single order revision. The [same rules as the browser example](../../src/lib/orderReplay.ts) flag older revisions, gaps and contradictory quantities. A missing revision requires backfill and resubmission.
+1. **Identify the update.** A shop supplies a stable message ID and the absolute number of pieces for a single order revision. The [same rules as the browser example](../../pilot/order-integration/orderReplay.ts) flag older revisions, gaps and contradictory quantities. A missing revision requires backfill and resubmission.
 2. **Approve the exact row.** The reviewer confirms message ID, order, revision and quantity. The review database commits the decision and the pending delivery together. This is a small example of a [transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
 3. **Apply only once.** The warehouse checks its own stored receipts first. A matching ID and payload recover the original receipt. A new operation needs an unshipped order and the expected previous quantity and revision. The order edit and receipt use one [SQLite transaction](https://www.sqlite.org/lang_transaction.html). Failure to save a receipt rolls back the edit.
 4. **Reconcile uncertainty.** The sender checks the returned event before it records completion. An inconsistent receipt or change during delivery leaves the record on hold. A hold can occur after a real write. Inspect both sides before deciding how to recover.

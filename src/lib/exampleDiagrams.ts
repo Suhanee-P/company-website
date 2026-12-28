@@ -2,7 +2,7 @@ import type {ExamplePath} from '../data/exampleLinks';
 
 // All dimensions and examples here are for the static, 1200 x 630 share artwork.
 // Labels are curated constants. The diagrams stay readable without the colours.
-const dark='#122f2b', cream='#fff9e9', marine='#132a48';
+const cream='#fff9e9', marine='#132a48';
 const text=(x:number,y:number,s:string,size:number,c:string,weight=700,anchor='start',tracking=-.025*size)=>
  '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+weight+'" letter-spacing="'+tracking+'" text-anchor="'+anchor+'" fill="'+c+'">'+s+'</text>';
 const label=(x:number,y:number,s:string,c:string,anchor='start')=>text(x,y,s,21,c,700,anchor,2.2);
@@ -17,33 +17,6 @@ function sheet(paper:string,ink:string,category:string,art:string){
   text(54,70,'ARESYN.',35,ink,700,'start',-1.65)+label(1146,66,category,ink,'end')+
   draw('M56 99H1144',ink,1.4)+art+
   text(56,591,'aresyntechnologies.com',24,ink,500)+text(1144,591,'Fictional example',23,ink,500,'end')+'</svg>';
-}
-
-function inventory(){
- const mint='#97ecc7', orange='#ffb58b';
- // Ten rows of twelve items. Six on hold carry a cross, 24 committed have a ring.
- const pieces=many(120,i=>{
-  const x=651+i%12*41,y=162+Math.floor(i/12)*37;
-  if(i<90)return box(x,y,32,28,mint,5);
-  if(i<114)return box(x,y,32,28,'#e1e4db',5)+circle(x+16,y+14,7,dark);
-  return box(x,y,32,28,orange,5)+draw('M'+(x+10)+' '+(y+8)+'l12 12m0-12l-12 12',dark,3);
- });
- return sheet(dark,cream,'SHOP AND WAREHOUSE',text(52,228,'96 listed.',92,cream)+text(52,329,'90 can ship.',90,mint)+
-  text(56,418,'120 on the shelf',40,cream,500)+text(56,473,'24 committed. 6 on hold.',40,cream,500)+pieces);
-}
-
-function timing(){
- const ink='#2e283d',plum='#623d7e',peach='#ffcc99',paper='#fff5e8';
- const stop=(y:number,time:string,event:string,accent:boolean)=>{
-  const c=accent?plum:ink;
-  return circle(766,y,15,c)+circle(766,y,7,accent?peach:paper)+
-   text(718,y+10,time,37,c,700,'end')+text(818,y+10,event,36,c,accent?700:500);
- };
- return sheet(paper,ink,'PHYSICAL STOCK COUNT',
-  text(54,223,'ERP 120',86,ink)+text(54,323,'Shelf 108',86,plum)+
-  text(56,422,'Did the dispatch',39,ink,500)+text(56,472,'explain the gap?',39,ink,500)+
-  box(584,283,564,101,peach,23)+draw('M766 198v274',ink,4)+
-  stop(198,'09:06','12 dispatched',false)+stop(333,'09:10','Shelf count',true)+stop(472,'09:18','ERP updated',false));
 }
 
 function enquiries(){
@@ -63,7 +36,7 @@ function search(){
  const pine='#163e34', paper='#f3f5df', orange='#f7be7d';
  return sheet(paper,pine,'RAG AND CITATIONS',
   text(55,225,'14 days',93,pine)+text(55,327,'or 30?',96,pine)+
-  text(56,407,'Which policy covers',40,pine,500)+text(56,460,'an order from 8 July?',40,pine,500)+
+  text(56,407,'Which policy covers',40,pine,500)+text(56,460,'a log from 8 July?',40,pine,500)+
   box(690,140,435,142,'#dde5d3',20)+label(720,185,'ARCHIVED',pine)+text(718,246,'30 days',48,pine)+
   draw('M711 229H895','#993e1c',5)+
   box(638,300,487,195,pine,20)+label(670,355,'FROM 1 JULY',cream)+text(668,442,'14 days',73,cream)+
@@ -100,8 +73,6 @@ const graphics:Record<ExamplePath,()=>string>={
  '/guides/test-rag-search':search,
  '/guides/financial-data-pipelines':filing,
  '/guides/livekit-sip-voice-agent':voice,
- '/guides/inventory-stock-sync':inventory,
- '/guides/physical-stock-count':timing,
  '/guides/website-enquiries-to-crm':enquiries,
 };
 export const diagramFor=(path:ExamplePath)=>graphics[path]();

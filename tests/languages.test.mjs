@@ -45,8 +45,9 @@ for(const [code,t] of Object.entries(translations)){
    for(const phrase of [key,name,summary,example,'href="#svc-'+s.topic+'"','id="svc-'+s.topic+'"','href="/services/'+s.slug+'" hreflang="en"'])assert.ok(html.includes(phrase),phrase);
   }
   assert.ok(html.includes('href="/freelance"'));
-  assert.ok(html.includes('datetime="2027-03-06">'+t.original));
-  assert.ok(html.includes('datetime="2027-03-04">'+t.earlier));
+  assert.ok(html.includes('<strong>'+t.original+'</strong>'));
+  assert.ok(html.includes('<strong>'+t.earlier+'</strong>'));
+  assert.ok(html.includes('52')&&html.includes('Precision@5')&&html.includes('/guides/hybrid-search-precision'));
   assert.ok(html.indexOf('id="software"')<html.indexOf('id="hire"'));
   assert.doesNotMatch(html,/Anand|388001|5267\b|customer case study|<form\b/);
  });

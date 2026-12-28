@@ -1,290 +1,824 @@
-
-export type Guide={slug:string;category:string;title:string;meta:string;intro:string;sections:string[][];checklist:string[];sources:string[][];topic:string;screen:string;graphic?:'search'|'filing'|'voice';prompt?:{heading:string;body:string}};
+export type Guide={slug:string;category:string;title:string;meta:string;intro:string;sections:string[][];checklist:string[];sources:string[][];topic:string;screen:string;proof?:'corpus'|'ranking'|'agent'|'workspace'|'release'|'migration';graphic?:'search'|'filing'|'voice';prompt?:{heading:string;body:string}};
 export const guides:Guide[]=[
  {
- slug:'test-rag-search',category:'Search quality',topic:'ai',screen:'ai',
- title:'Did your AI find the right document?',
- meta:'How to test RAG search and citations | Aresyn',
- intro:'Test retrieval and the final answer separately. Six questions about a fictional returns policy show how to find a missed source or an unsupported promise.',
- graphic:'search',prompt:{heading:'Where did your search go wrong?',body:'Describe a question, the kind of document that should answer it and what the system returned. Substitute invented details for private content.'},
- sections:[
- ['Build a tiny set of documents','Imagine a shop with two return policies. The archived edition gives customers 30 days to return an unopened item. The edition effective 1 July gives them 14 days for orders from that date. A separate note says damaged items must go to a person. Neither policy says who pays for pickup.','Retrieval-augmented generation (RAG) supplies selected passages to a language model before it writes an answer. Save those passages in rank order during a test. An accurate sentence can still cite the wrong edition.'],
- ['Write six questions before running the search','For a purchase on 8 July, how long is the return window? Expect 14 days and the July edition. Ask the same question about 25 June and look for 30 days with the older source. Then ask about 1 July itself. That boundary case should use the new edition.','Try a paraphrase, “I bought it on 8 July and never opened it. When can I send it back?” The date rule still applies. Ask about a cracked item and expect the damage note with a handoff. Finally ask who covers pickup. The answer should say that the supplied documents do not specify it.'],
- ['Score the retrieved passages','For the five questions with a source, mark the edition and passage you expect. Run keyword search and a hybrid search that also uses embeddings. Mix the results and hide which system returned them while reviewers judge relevance.','If the correct passage appears in the first three results on four of those five questions, the top-three hit rate is 80%. Keep the unanswered pickup question separate. Returning a loosely related passage cannot turn that into a correct answer.'],
- ['Fix the failure you actually found','If the June order finds only the new policy, inspect version filters and effective dates. If the old policy appears but the answer still says 14 days, inspect the instructions and the source excerpts given to the model. If the text is right but the citation opens the wrong page, fix the reference mapping.','A six-question check helps diagnose a failure. Before release, repeat it on a larger held-out set and include accounts with different access rights. An unauthorised document must stay out of the retrieved passages even if the final answer omits it.']
- ],
- checklist:['Both policy editions have effective dates','Five questions have a known source','One question has no answer in the documents','A reviewer can open the cited page','The same query is tested under different permissions'],
- sources:[['Microsoft Learn · Evaluating retrieval and groundedness','https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators'],['Elastic · How keyword and vector search work together','https://www.elastic.co/what-is/hybrid-search/']]
+   "slug": "financial-document-corpus",
+   "category": "Document engineering",
+   "topic": "data",
+   "screen": "data",
+   "proof": "corpus",
+   "title": "Building a searchable corpus of 12 million filings",
+   "meta": "30 TB+ financial document corpus architecture | Aresyn",
+   "intro": "How a 30 TB+ platform turned filings from 31 official sources into searchable records, with a path from a result back to the original page.",
+   "checklist": [
+     "Keep the original file and its revision",
+     "Separate a filing from its attachments",
+     "Give each job a recoverable state",
+     "Compare source totals after a backfill",
+     "Open a citation after reprocessing"
+   ],
+   "prompt": {
+     "heading": "What’s in your document archive?",
+     "body": "Tell us the file types, languages and one question your team needs to answer. A public sample or fictional description is enough."
+   },
+   "sections": [
+     [
+       "A filing is more than a file",
+       "One company can publish a report, attach tables and later issue a correction. Treating every file as another report would inflate the count. The platform covered more than 12 million regulatory filings, 40 million files and 38,000 companies in 13 markets. Those are three different units of work.",
+       "Our engineer designed and built the corpus from 31 official sources, including SEC EDGAR, EDINET in Japan, HKEXnews and BSE and NSE in India. Each adapter preserves the source ID and publication history so it can recognise a revision without overwriting the original."
+     ],
+     [
+       "Give a failed worker a way back",
+       "A PostgreSQL queue assigned work for a limited time. A controller compared outstanding work with active workers, so an interrupted task could be picked up again. The fleet grew to 700 workers across 80 servers.",
+       "The historical loads included 3.3 million filings for China and 1.66 million for India. Each took about a day. For a new archive, measure source limits and file sizes before estimating how much concurrency helps."
+     ],
+     [
+       "Make a citation inspectable",
+       "A GPU processing run using vLLM and MinerU covered 3.66 million documents and 88.6 million pages in 5.6 days. Page numbers and bounding boxes stayed with the extracted text. When a table contains two years of figures, a reviewer can inspect the column and its heading together.",
+       "These figures describe a processing run within the wider archive. A single document may generate many searchable passages."
+     ],
+     [
+       "Find changes the next-ID query misses",
+       "A newly added file can be detected by its identifier. Running a better parser on an old file may leave that identifier unchanged. The index refresh therefore tracked new documents and reprocessing separately, with a periodic comparison of stored identifiers and content hashes.",
+       "For each source, track when its latest document arrived, when the text became searchable and whether a vector is present. A headline count can look healthy even when a single market has stopped updating."
+     ],
+     [
+       "Start with a failure you can reproduce",
+       "Try a short report, a scan, a corrected filing and a file with an empty page. Stop one worker during extraction. Run the batch twice, then compare the expected filing count, attachment count and citations. Ask a reviewer to find a corrected figure and reopen the previous version."
+     ]
+   ],
+   "sources": [
+     [
+       "SEC · How to access submissions and company facts",
+       "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
+     ],
+     [
+       "PostgreSQL · Locking clauses for consumers of a queue",
+       "https://www.postgresql.org/docs/current/sql-select.html"
+     ],
+     [
+       "Design a reproducible point-in-time report",
+       "/guides/financial-data-pipelines"
+     ],
+     [
+       "Test extracted values against their pages",
+       "/guides/test-ai-document-extraction"
+     ]
+   ]
  },
  {
- slug:'financial-data-pipelines',category:'Financial data',topic:'data',screen:'data',
- title:'Can you reproduce a report after a filing changes?',
- meta:'Point-in-time financial data pipelines for SEC filings | Aresyn',
- intro:'Keep the original filing and its correction. A fictional quarterly report shows how dates, source IDs and an as-of query keep later facts out of an earlier run.',
- graphic:'filing',prompt:{heading:'Which report is hard to reproduce?',body:'Name the public source, the date of the original run and the kind of correction that changed it. Keep portfolio details and private datasets out of the enquiry.'},
- sections:[
- ['Start with one changing fact','A fictional company reports 120 staff for the quarter ending 31 March. The filing becomes available on 8 May. A correction on 20 May gives the count as 125. A report run on 12 May should still show 120 when repeated with its original cutoff. A report using all information through 21 May can show 125.','Using the quarter end as the availability date would make the number appear before anybody could have read the filing. Overwriting the original value would also change the 12 May report. A point-in-time pipeline needs to guard against both errors.'],
- ['Keep three clocks','Record the reporting period, when the source made the submission available and when your system ingested it. Use a consistent time zone for comparisons. Decide with the report owner whether a replay means what was public then or what the system actually held at that instant.','Suppose the correction arrived at your warehouse on 22 May. A reconstruction of public information on 21 May could show 125, while a replay of the stored report should still show 120. Keep the input snapshot and transformation version with the run.'],
- ['Store revisions as distinct records','The SEC provides submission histories and XBRL financial facts through EDGAR APIs. Keep the company identifier, accession number, source document and ingestion time. For a tagged fact, retain the concept, unit, period and relevant dimensions. An accession number identifies a submission, so you still need those details to locate a particular fact.','Link amendments to affected facts. An amendment may change only one section. Preserve the other facts and flag inconsistent units or reporting scopes for review.'],
- ['Replay the cutoff before publishing','Limit the eligible versions to the chosen cutoff before picking the latest applicable revision for each comparable fact. Check the output just before the first filing, between versions and after the correction. Expect a missing value, then 120, then 125. A missing value should never silently become zero.','Run the same file twice. The row count and the report should stay the same. Finally, follow each changed value back to the source and show a reviewer why it changed.']
- ],
- checklist:['Reporting period and availability are separate','The replay uses an explicit cutoff and time zone','Original and amended submissions are linked','Units and reporting scopes agree','A repeated import leaves the same report'],
- sources:[['SEC · EDGAR submissions and XBRL data APIs','https://www.sec.gov/search-filings/edgar-application-programming-interfaces'],['SEC · Accession numbers and filing terminology','https://www.sec.gov/submit-filings/filer-support-resources/edgar-glossary'],['SEC · Accessing EDGAR data','https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data']]
+   "slug": "hybrid-search-precision",
+   "category": "Search evaluation",
+   "topic": "ai",
+   "screen": "ai",
+   "proof": "ranking",
+   "title": "When does hybrid search improve precision?",
+   "meta": "Hybrid search precision, ranking and RAG evaluation | Aresyn",
+   "intro": "One company search went from 53.1% to 90.8% precision in the first five results. Here is what changed and how to tell if the same idea helps your data.",
+   "checklist": [
+     "Choose the unit being ranked",
+     "Define what counts as relevant",
+     "Compare against the same questions",
+     "Separate exact matches and paraphrases",
+     "Check answer quality independently"
+   ],
+   "prompt": {
+     "heading": "Which result should have ranked first?",
+     "body": "Describe one search and the evidence you expected. We can plan an evaluation without access to private records."
+   },
+   "sections": [
+     [
+       "Rank a company differently from a paragraph",
+       "Search for a company that manufactures a component and you may find customers who simply mentioned the component. A text match is useful evidence, but the question is about the company’s business.",
+       "In prior engineering work, the ranking combined a company’s business profile with evidence from filings. On 52 graded questions, precision@5 rose from 53.1% to 90.8%. For each question, this metric counts relevant companies among the first five results and averages that fraction over the set. The change was 37.7 percentage points."
+     ],
+     [
+       "Choose how to search for each question",
+       "For a separate evaluation, the task was to retrieve passages. An exact filing code benefits from a keyword index. A question written in different words, or a different language from the filing, may benefit from vector search. A routing rule can choose how to search depending on the query.",
+       "On 119 queries spanning seven markets, a model graded pooled results from the search methods. A passage counted if it addressed the question even partially. Precision@10 rose from 76.3% for the earlier routing to 91.6% for the revised routing. Keyword search alone scored 72.3% and vector search alone scored 89.7% on that set."
+     ],
+     [
+       "Keep ranking quality separate from answer quality",
+       "Precision counts relevant results in a fixed window. Normalised discounted cumulative gain (nDCG) also rewards placing more useful results nearer the top. A separate blind evaluation of hybrid retrieval recorded an increase in nDCG@10 from 0.69 to 0.84.",
+       "A good source can still be quoted incorrectly. Review the answer, the highlighted page, the date and any claim for which the supplied text gives no evidence. These results measure retrieval on specific evaluations. They cannot predict accuracy for a new archive."
+     ],
+     [
+       "Scale the index after measuring the change",
+       "One seven-market run embedded 223.7 million distinct texts, representing 83.5 billion tokens, in 23 hours and 5 minutes. The next batch was prepared before the previous market finished. That kept the embedding workers busy while allowing each index to be checked separately.",
+       "A separate 17-million-row test compared indexed search with exact retrieval, including narrow filters. A total of 113 checks exercised filters, search modes, grouping and facets. Test an individual document family as well as the entire collection."
+     ],
+     [
+       "Try this with your own queries",
+       "Choose questions from different tasks. Keep a set aside for a final check. Compare exact terms, semantic search and a combined approach against the same documents and permissions. Shuffle the pooled results before grading. Look at the questions that got worse before making a change permanent."
+     ]
+   ],
+   "sources": [
+     [
+       "LanceDB · Combining text and vector search",
+       "https://docs.lancedb.com/search/hybrid-search"
+     ],
+     [
+       "scikit-learn · Normalised discounted cumulative gain",
+       "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ndcg_score.html"
+     ],
+     [
+       "Test the answer and the citation separately",
+       "/guides/test-rag-search"
+     ],
+     [
+       "How the underlying documents reach the index",
+       "/guides/financial-document-corpus"
+     ]
+   ]
  },
  {
- slug:'livekit-sip-voice-agent',category:'Voice AI',topic:'ai',screen:'ai',
- title:'Why did my LiveKit phone agent answer with silence?',
- meta:'Test a LiveKit SIP voice agent on inbound calls | Aresyn',
- intro:'Follow one inbound test call from the SIP provider to the room, agent and first audible reply. Check each step before changing your speech model.',
- graphic:'voice',prompt:{heading:'Where does the call stop?',body:'Tell us which stage works, which stage fails and whether the agent should run on your own infrastructure. Please omit recordings, phone numbers and access details.'},
- sections:[
- ['Start with a test line','Use a number you control, a consenting tester and a fictional request. Keep the line separate from live calls. Start with a fixed greeting so that a database query or a slow language model cannot delay the first reply.','For a third-party SIP provider, check that it routes the number to your LiveKit SIP endpoint. Compare the inbound trunk and the dispatch rule with your test number. In the LiveKit CLI, lk sip inbound list and lk sip dispatch list show the configuration to check. Keep the output private.'],
- ['Find the caller in the room','On an inbound call, a matching dispatch rule puts the caller into a LiveKit room as a SIP participant. If no participant appears, check the number routing, allowed source and rule match first. Keep the test reference and time so the operator can find the right call.','For a private conversation, give each caller a separate room. Place two test calls at once. Verify that each person hears only their own agent and that both rooms clear when the callers hang up.'],
- ['Find the agent and its audio','A caller can be in the room without an agent. If your setup uses explicit agent dispatch, compare the configured agent name with the running worker. Look for an accepted job and the agent joining that same room.','If both participants appear, test audio in each direction. Can the caller hear the fixed greeting? Does the agent receive audio when the caller speaks? Track speech detection, the first transcript, the first model response and the first synthesised audio separately. The first missing event narrows the fault.'],
- ['Run a short acceptance call','Try “Can I move my appointment to Thursday?” Interrupt the reply with “Actually, Friday.” Check that the old audio stops, the agent confirms Friday and no booking changes before the caller agrees. Then disable the test calendar and ask for a person. Verify where the call lands and what the caller hears if the transfer fails.','Start with stage timings and non-identifying test references. You can diagnose many failures without saving audio or transcripts. Agree on storage, access and retention before enabling any recording.']
- ],
- checklist:['The test number reaches the intended trunk','Each call gets a separate room','The caller and agent join the same room','Audio works in both directions','Interruption and human handoff are tested'],
- sources:[['LiveKit · Inbound SIP call workflow','https://docs.livekit.io/telephony/accepting-calls/workflow-setup/'],['LiveKit · Agent dispatch','https://docs.livekit.io/agents/server/agent-dispatch/'],['LiveKit · Testing a telephony setup','https://docs.livekit.io/telephony/testing/']]
+   "slug": "ai-research-agents",
+   "category": "Agent architecture",
+   "topic": "ai",
+   "screen": "ai",
+   "proof": "agent",
+   "title": "How to check an AI research report before sharing it",
+   "meta": "AI research agents, controlled SQL and source checks | Aresyn",
+   "intro": "A research agent can draft a convincing paragraph from the wrong reporting period. Follow the path from the analyst’s question to a figure that can be checked.",
+   "checklist": [
+     "Define the question and the cutoff date",
+     "Constrain the data each tool can read",
+     "Require a traceable source for each claim",
+     "Ask a second model to identify disagreements",
+     "Let a person resolve uncertain values"
+   ],
+   "prompt": {
+     "heading": "Which part of research takes the longest?",
+     "body": "Tell us what you need to check, the sources available and what must stay with a human reviewer."
+   },
+   "sections": [
+     [
+       "Give the agent a specific task",
+       "A research platform our engineer led supported 31 analyst workflows, including company reports and discounted cash flow analysis. A lead agent divided work among models, with separate steps for collecting evidence, drafting and checking the result.",
+       "For a question about a change in headcount, start with the two reporting dates and the company scope. A group figure for one year and a subsidiary figure for another cannot answer it."
+     ],
+     [
+       "Split numerical data from written evidence",
+       "A DuckDB warehouse held 10 years of fundamentals and five years of daily prices across 96,000 symbols in 108 countries. A restricted SQL tool let agents query that data. A Model Context Protocol (MCP) server provided a separate path to filings.",
+       "A numeric tool should return the unit, reporting period, identifier and source with each value. A search tool should return a passage and a link to its original page. Make missing fields explicit before a model drafts the answer."
+     ],
+     [
+       "Check the draft against the record",
+       "The research workflow compared outputs across model families and checked quoted prices, sources and plausibility before releasing a report. Agreement between models can still reflect the same bad input. Recompute important differences from the source values.",
+       "When a table says 120 and the draft says 125, look for a later revision first. If the later document falls outside the research cutoff, the draft needs a correction even though 125 is valid today."
+     ],
+     [
+       "Keep long tasks under control",
+       "In a screening workflow, an analyst’s description became a checklist. Several rounds narrowed the candidate list before deeper research. Usage tracking, limits and provider failover kept long runs manageable. The platform also supported pausing work and reviewing progress.",
+       "Start a pilot with one decision and a few approved sources. Test a missing document, a disagreement and an unavailable model. A useful report shows what remains unknown and where a reviewer can resolve it."
+     ]
+   ],
+   "sources": [
+     [
+       "Model Context Protocol · Defining and calling tools",
+       "https://modelcontextprotocol.io/specification/2025-06-18/server/tools"
+     ],
+     [
+       "SEC · Company facts and filing data",
+       "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
+     ],
+     [
+       "Check the date of a revised financial fact",
+       "/guides/financial-data-pipelines"
+     ],
+     [
+       "Test a search result before using it",
+       "/guides/hybrid-search-precision"
+     ]
+   ]
  },
  {
- slug:'inventory-stock-sync',category:'Inventory management',topic:'integrations',screen:'integrations',
- title:'Why does my shop show more stock than my warehouse can sell?',
- meta:'Inventory sync check for online stores and ERPs | Aresyn',
- intro:'How can an online shop stop overselling? Compare warehouse stock with the pieces you can ship. Here the shop offers 96, but only 90 are available.',
- sections:[
- ['Compare the same item at the same time','An Indian supplier keeps blue towels at two warehouses. Only the Anand warehouse fulfils orders from this store. The warehouse has 120 pieces on hand. Take a snapshot of one item at that site. Use pieces on both sides, even if the supplier ships by the carton.','Of the 120 pieces on hand, 24 are committed to existing orders and another six have damaged labels. That leaves 90 available. A delivery of 36 is still in transit. The six-piece gap suggests a hold worth tracing. The arithmetic alone cannot tell us who made a mistake.'],
- ['Check what each system subtracts','Shopify separates available, committed and unavailable quantities within on-hand stock. Incoming goods sit outside that total. Zoho ERP’s inventory report uses the selected tracking method to calculate what is available. Check your own settings before matching fields across the two systems.','If your ERP already exports the quantity available for sale, subtracting reservations again can hide good stock. For this check, start from physical stock and count each reserved or unavailable piece just once. Backorders, bundles and stock shared across stores need separate rules.'],
- ['When is a lower shop count correct?','Suppose 90 pieces are available, but this marketplace has an allocation of 30 left. A listing of 30 is correct under that rule. Once the warehouse receives and clears the 36 incoming pieces, it has 126 available. The shop can still sell only 30 under its allocation.','Use the lower of the available stock and the remaining allowance. An exhausted allowance means zero pieces for that shop. If the shop can list every available piece, record that as a separate rule. Count the allowance separately from holds.','Check the dates and the rule that takes over after a sale. EasyEcom, for example, can resume an earlier percentage allocation. This exercise covers a fixed number of pieces for a single shop. It does not model percentage rules or reserve stock for other shops.'],
- ['Follow one change through the connection','With the shop and warehouse both at 90 available, reserve two pieces in a test order. Both should show 88. Deliver the same order event again. The count should stay at 88. Cancel before dispatch and release the two pieces once. Both should return to 90.','Now receive the 36 pieces into inspection. While all 36 are on hold, availability stays at 90. Release them after inspection and check for 126. Keep receipt and inspection as separate events so you can locate a mismatch.'],
- ['Agree when a person should step in','Record the warehouse code, product variant, units, time zone and last processed change. If the difference survives the agreed update interval, ask the stock owner to check the movement history before changing a total. For an initial integration review, we can compare two fictional exports without access to the live store.']
- ],
- checklist:['The variant, warehouse, unit and snapshot time match','On-hand and available quantities have separate definitions','Orders and other holds do not overlap','The shop allocation and its end date have been checked','Unreceived and uninspected stock stays out of availability','A duplicate, cancellation and delivery have been checked','A named person can resolve a persistent difference'],
- sources:[['Shopify · Inventory states','https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states'],['Zoho ERP · Inventory reports and committed stock','https://www.zoho.com/en-in/erp/help/analytic-reports/inventory-reports.html'],['EasyEcom · Dedicated marketplace inventory','https://support.easyecom.io/portal/en/kb/articles/add-dedicated-inventory-for-different-marketplaces']],
+   "slug": "isolated-ai-workspaces",
+   "category": "Cloud systems",
+   "topic": "cloud",
+   "screen": "cloud",
+   "proof": "workspace",
+   "title": "Resuming an isolated AI workspace in 616 milliseconds",
+   "meta": "Rust microVMs and persistent AI workspaces | Aresyn",
+   "intro": "How snapshots and lazy restore reduced median virtual machine resume time from 1.24 seconds to 616 milliseconds in a research workspace.",
+   "checklist": [
+     "Define when the workspace is actually usable",
+     "Separate persistent files from temporary state",
+     "Keep jobs independent of a browser tab",
+     "Test an interrupted restore",
+     "Verify a small rollout before wider release"
+   ],
+   "prompt": {
+     "heading": "What happens when a user closes the tab?",
+     "body": "Describe a long-running task and what the user needs to find when they return. Leave credentials and infrastructure details out of your message."
+   },
+   "sections": [
+     [
+       "Give each person a persistent environment",
+       "An analyst starts a long job, closes the laptop and returns later. They need their files, progress and results in the same place. Our engineer designed a platform with a separate Cloud Hypervisor virtual machine for each workspace.",
+       "A router sent a request to the right environment. A Rust service handled the machine lifecycle. A small service inside the guest signalled readiness and restored the parts of the environment that needed to be reconnected."
+     ],
+     [
+       "Restore what is needed first",
+       "A snapshot preserves machine state. Lazy restore brings parts of that state back as the running program needs them. The measured median resume time fell from 1,240 ms to 616 ms, a reduction of about 50%.",
+       "That measurement covers VM resume. The time to open a report also includes request routing, application startup and the first read. Track those separately, including slower cases, to find out what a user will feel."
+     ],
+     [
+       "Keep jobs and credentials separate",
+       "Long work ran independently of the browser session. The platform handled access to approved services outside the user environment so provider credentials did not have to be placed inside each workspace.",
+       "To test recovery, pause the job, resume the workspace and inspect a previously written file. Interrupt the same task after it saves a result and verify that retrying does not publish a second copy."
+     ],
+     [
+       "Release changes in stages",
+       "The research platform went through 25 gated releases across roughly 100 production computers. A small release group makes it possible to check resume, file access and active tasks before moving a change to the wider fleet.",
+       "A snapshot helps a machine start quickly. A separate restore rehearsal tests whether the team can recover after losing a machine or a copy of its data. Both exercises matter."
+     ]
+   ],
+   "sources": [
+     [
+       "Cloud Hypervisor · Snapshot and restore",
+       "https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/snapshot_restore.md"
+     ],
+     [
+       "Test an application backup",
+       "/guides/test-a-backup-restore"
+     ],
+     [
+       "What a research agent needs from a workspace",
+       "/guides/ai-research-agents"
+     ]
+   ]
  },
  {
- slug:'physical-stock-count',category:'Stock counting',topic:'data',screen:'data',
- title:'Why does my physical stock count differ from the ERP?',
- meta:'Physical stock count and ERP reconciliation | Aresyn',
- intro:'The ERP shows 120 pieces. You count 108. Before changing the balance, check when a dispatch of 12 left the shelf and when the system recorded it.',
- sections:[
- ['Compare the same shelf at the same time','At 09:10 a storekeeper counts 108 pieces in bin B4. A signed pick slip shows that 12 pieces left at 09:06. The dispatch reached the ERP at 09:18. The snapshot at count time still showed 120. Those 12 could explain the entire difference.'],
- ['What if the goods left after the count?','Move the departure to 09:14 and keep the posting at 09:18. Both events now fall after the 09:10 count. The expected shelf quantity stays at 120. The 12 missing pieces still need a recount. Comparing the shelf with the later ERP balance of 108 would hide the problem.'],
- ['Check the evidence before correcting stock','Use the item code, warehouse, bin, unit and effective time on the stock ledger. Compare physical movements with the dispatch reference. Check whether a scan means picked, packed or handed to a carrier in your process. A reservation can affect availability while the goods are still on the shelf.',
- 'Use the same time zone for both records. If the count took ten minutes and stock moved during that window, check the order of events with the counter. If you cannot establish that order, recount during a quiet period.'],
- ['What should inventory management software do?','First check what your current system supports. Zoho Inventory lets an approver review transactions during a count. ERPNext lets you reconcile a warehouse at a specific date and time. Test those features with a fictional item before planning custom software.',
- 'If the pick list and ERP live in different systems, Aresyn can connect the two histories in a read-only view. Ask for a test where the same dispatch arrives twice, a time is missing and one shelf is still short. A reviewer should see which record explains each quantity and which cases need a second count.']
- ],
- checklist:['The item, bin, unit and time zone match','The ERP figure is on-hand stock at count time','We know when the pieces physically left','We checked whether the ERP had already deducted them','An independent recount covers any unexplained gap'],
- sources:[['Zoho Inventory · Count and approve stock','https://www.zoho.com/inventory/help/items/stock-counting.html'],['ERPNext · Stock reconciliation','https://docs.frappe.io/erpnext/stock-reconciliation'],['Microsoft Dynamics 365 Business Central · Physical inventory and bin counts','https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-count-adjust-reclassify']],
+   "slug": "mobile-release-recovery",
+   "category": "Mobile engineering",
+   "topic": "mobile",
+   "screen": "mobile",
+   "proof": "release",
+   "title": "Can a mobile update keep an unfinished draft?",
+   "meta": "React Native, Expo and AWS Lambda release testing | Aresyn",
+   "intro": "Trace a note from a phone to a Node.js API. Two interruptions reveal whether the next iOS or Android release will lose a draft or save a duplicate.",
+   "checklist": [
+     "Save a draft before asking the server",
+     "Test a dropped response after a write",
+     "Try the old and new app against the same API",
+     "Restore from a failed rollout",
+     "Watch for crashes and duplicate records"
+   ],
+   "prompt": {
+     "heading": "Which release is coming up?",
+     "body": "Tell us which devices need support and the first failure you want to test. A description of the screen is enough."
+   },
+   "sections": [
+     [
+       "Start with a saved note",
+       "Our engineer led React Native and Expo apps through release on iOS and Android, with Node.js services, Firebase and AWS. A practical release test starts with an unfinished task in the previous build.",
+       "Save a fictional note offline. Close the app, install the new build on a test device and reopen it. The content should survive, and the screen should still show that the server has yet to confirm it."
+     ],
+     [
+       "Lose the reply on purpose",
+       "Let the API accept the note, then interrupt the connection before the phone receives confirmation. When the phone retries with the same reference, it should receive the saved record. Test a different edit with the same reference separately so that a conflict cannot overwrite an earlier change."
+     ],
+     [
+       "Move the backend in small steps",
+       "In a production serverless migration, our engineer moved more than ten AWS Lambda functions from JavaScript to TypeScript and upgraded Node.js 14 to 22. Those were the versions in that migration. Check the supported runtime for your own release.",
+       "Replay saved, sanitised requests against each version. Compare the response shape and database changes for both mobile builds. Keep an older client in the test because app updates reach users at different times."
+     ],
+     [
+       "Check both release channels",
+       "Run the same draft and retry tests through TestFlight and a Google Play test track. Include a slow connection, a signed-out user and a device with little space. Track crashes, rejected writes and duplicate records by app version without recording the text of the note."
+     ]
+   ],
+   "sources": [
+     [
+       "Expo · Build for Android and iOS",
+       "https://docs.expo.dev/build/introduction/"
+     ],
+     [
+       "Expo · Distributing an app",
+       "https://docs.expo.dev/distribution/introduction/"
+     ],
+     [
+       "AWS · Supported Lambda runtimes",
+       "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html"
+     ],
+     [
+       "Amazon Builders’ Library · Making retries safe",
+       "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+     ],
+     [
+       "Specify an offline task",
+       "/guides/how-to-write-a-software-project-brief"
+     ]
+   ]
  },
  {
- slug:'website-enquiries-to-crm',category:'CRM integration',topic:'integrations',screen:'integrations',
- title:'How to test website enquiries in your CRM',
- meta:'Website form to CRM integration test | Aresyn',
- intro:'One person asks two questions. One submission arrives twice. Check that a retry is ignored while both enquiries reach your team.',
- sections:[
- ['Follow one question from the form to the team','Start in a test environment with fictional details. Give each submission a reference and record which form sent it. Find the matching activity in the customer relationship management system (CRM). Check who can see it, who owns the next action and whether any notification arrived.','Now send the same submission again with the same reference. Then send a different question from the same contact with a new reference. The person should have one contact history and two open requests. Try changing the two rules below.'],
- ['Tell a repeat delivery from a new request','A customer can ask about a portal in the morning and an integration in the afternoon. If the system drops everything after the first matching email address, the second question disappears. Keep the submission history separate from the contact details.','Use the reference your source actually provides. For example, Google Ads lead forms provide a lead_id to identify repeats and can send a test marked is_test. A website form you control may need its own reference. Keep that reference stable when retrying the same submission. If a reference is missing or the question changes under the same reference, ask someone to check.'],
- ['Look for the missing record before changing the form','In Zoho CRM a webform submission that matches a unique field can move into Approve Leads. Look in Duplicate Leads and Invalid Entries before asking the customer to submit again. If the record exists but the email alert is missing, check the notification settings separately.','Try a subject that matches no routing rule. Give those questions to a named person or a monitored queue. Ask who checks it when the usual owner is away or the enquiry arrives after hours.'],
- ['Check the first reply','Open the assigned task as the person who will answer it. Use a test inbox you control to verify a reply from start to finish. Record the first human response separately from the automatic receipt. Keep sales follow-up about the original request separate from any marketing preferences.']
- ],
- checklist:['Every submission has a source and reference','A repeated delivery creates one task','Two questions from one contact both survive','Tests and conflicts stay out of the sales queue','A person receives an uncategorised question and can reply'],
- sources:[['Google Ads · Handling lead form submissions','https://developers.google.com/google-ads/webhook/docs/implementation'],['Google Ads · Send a test lead','https://developers.google.com/google-ads/webhook/docs/testing'],['Zoho CRM · Troubleshoot webforms','https://help.zoho.com/portal/en/kb/crm/troubleshooting/articles/troubleshooting-webforms'],['HubSpot · Form submission notifications','https://knowledge.hubspot.com/forms/set-up-your-form-submission-notifications']],
+   "slug": "object-storage-migration",
+   "category": "Data migration",
+   "topic": "cloud",
+   "screen": "cloud",
+   "proof": "migration",
+   "title": "How do you verify 38.8 million files after a move?",
+   "meta": "Object storage migration with checksums and live reads | Aresyn",
+   "intro": "An earlier 14.1 TB migration moved 38.8 million objects in 14 hours with no downtime. A practical cutover plan starts by defining what must match.",
+   "checklist": [
+     "Give each source version a stable identity",
+     "Compare object contents and metadata separately",
+     "Capture changes while the first copy runs",
+     "Read through the real application",
+     "Agree how to reverse the switch"
+   ],
+   "prompt": {
+     "heading": "What must keep working during the move?",
+     "body": "Describe the dataset, the applications reading it and the interruption you can tolerate. Leave account details and bucket names private."
+   },
+   "sections": [
+     [
+       "Set two separate targets",
+       "A copy can finish while a file is still missing. An application can also keep running while opening the wrong version. Our engineer verified a 14.1 TB move with file hashes and kept the application available during the 14-hour transfer. Here is a way to plan a similar check."
+     ],
+     [
+       "Start with a manifest",
+       "List the logical file ID, version, size and a comparable checksum for each file. Record which version a reader should see. Check content type, permissions and retention settings separately. A match on file contents cannot verify those settings."
+     ],
+     [
+       "Catch changes during the copy",
+       "Use a small first batch with a tiny file, a large file and a file updated mid-copy. Keep new writes and removals in a change log, then reconcile that log against a fresh listing. Mark an object complete only after checking the intended version."
+     ],
+     [
+       "Rehearse the switch",
+       "Read a sample through the application, including an old report and a recent upload. Check permissions with two different roles. If a required file is missing, keep the old read path available and replay the affected records.",
+       "Once the new path is serving traffic, compare missing-file errors and read times. Keep the ability to reverse the switch until every exception is resolved and the data owner signs off."
+     ]
+   ],
+   "sources": [
+     [
+       "Amazon S3 · Checking object integrity",
+       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html"
+     ],
+     [
+       "Amazon S3 · Object versioning",
+       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+     ],
+     [
+       "Test a restore with an application user",
+       "/guides/test-a-backup-restore"
+     ]
+   ]
  },
  {
- slug:'test-ai-document-extraction',category:'AI automation',topic:'ai',screen:'ai',
- title:'How to test AI document extraction',
- meta:'Test AI document extraction on real tasks | Aresyn',
- intro:'An order says 6 March. The covering email asks for 4 March. A useful test checks whether the software reads both dates and asks the right person to decide.',
- sections:[
- ['Write the answer key first','Choose a small set of authorised, redacted orders covering the layouts, languages and scans your team receives. Keep some documents aside until the final check. Ask two people to mark the correct values independently and resolve disagreements.','Decide what a delivery date means. In this example the order date stays at 6 March, the request for 4 March goes into a separate field and dispatch waits for a decision. Record the source page or email for each answer.'],
- ['Measure a single field at a time','Imagine 20 orders with a known delivery date. The reader returns 19 dates. Eighteen match the answer key, one is wrong and one order has no answer. Of its 19 predictions, 18 are correct. That gives 94.7% precision. Of the 20 dates it needed to find, 18 are correct. That gives 90% recall.','The wrong prediction counts twice in different ways. It adds a wrong value and leaves a correct value missing. Count the unanswered order as another miss. These figures are fictional. In this batch, precision alone would hide the missing answer.'],
- ['Ask what could pass unnoticed','Separate incorrect answers that reached the next system from cases a reviewer caught. Check quantities, item codes and dates independently. A good order number cannot compensate for an incorrect carton count.','Test a missing attachment, a repeated line and two dates with conflicting labels. When a field is uncertain, the reviewer should see the relevant part of the source and be able to leave the work on hold.'],
- ['Decide what to release','Run the same work manually and with the proposed tool. Compare review time and corrections. Decide which fields need a person every time, which can use exact checks and what would cause the team to stop the import. Repeat the exercise after changes to templates or extraction rules.']
- ],
- checklist:['A reviewer has agreed on the meaning of each field','A separate set of examples is ready for the final test','Correct, incorrect and missing values are counted per field','Conflicts stop the update until someone decides','The team can compare review time with today’s process'],
- sources:[['Google Cloud · Evaluate Document AI predictions','https://docs.cloud.google.com/document-ai/docs/evaluate'],['Microsoft Learn · Content Understanding best practices','https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices']],
+   "slug": "test-rag-search",
+   "category": "Search quality",
+   "topic": "ai",
+   "screen": "ai",
+   "title": "Did your AI find the right document?",
+   "meta": "How to test RAG search and citations | Aresyn",
+   "intro": "Separate a search failure from an answer failure. Six questions about a fictional log retention policy show how to spot an outdated source or unsupported claim.",
+   "graphic": "search",
+   "prompt": {
+     "heading": "Where did your search go wrong?",
+     "body": "Describe a question, the kind of document that should answer it and what the system returned. Substitute invented details for private content."
+   },
+   "sections": [
+     [
+       "Prepare three short sources",
+       "A software firm used to retain application logs for 30 days. The policy effective 1 July shortens this to 14 days for new logs. A separate incident procedure says to ask a reviewer before removing flagged records. None of the documents discusses backups.",
+       "Retrieval-augmented generation (RAG) gives a language model a set of passages to use in its answer. Record which passages it saw, their rank and the document version. A correct number with the wrong citation is still a problem."
+     ],
+     [
+       "Write six questions before the run",
+       "Ask how long to keep a log created on 8 July. Expect 14 days and a citation to the July edition. Move the date to 25 June and expect 30 days from the earlier version. On 1 July itself, the new rule applies.",
+       "Try a paraphrase such as “When will my 8 July logs expire?” Ask what should happen to a log flagged for investigation. Expect a reference to the incident procedure and a review. Finally, ask how long backups last. A good answer should tell you that the documents do not say."
+     ],
+     [
+       "Score the retrieved passages",
+       "For the five questions with a source, mark the edition and passage you expect. Run keyword and hybrid search. Pool the results and hide which system produced each passage before reviewers grade relevance.",
+       "If the right passage appears in the first three results for four of the five answerable questions, the top-three hit rate is 80%. Test the unanswered question separately. A loosely related passage cannot supply a missing rule."
+     ],
+     [
+       "Fix the failed step",
+       "If a June question only returns the July policy, inspect effective dates and version filters. If the June passage is available but the answer says 14 days, check the model input. If the wording is right but the citation opens another page, inspect how page references are stored.",
+       "Repeat with a larger set of questions the team did not use during tuning. Include two users with different access rights and check the passages each one received, even when the final answer omits the restricted text."
+     ]
+   ],
+   "checklist": [
+     "Both policy editions have effective dates",
+     "Five questions have a known source",
+     "One question has no answer in the documents",
+     "A reviewer can open the cited page",
+     "The same query is tested under different permissions"
+   ],
+   "sources": [
+     [
+       "Microsoft Learn · Evaluating retrieval and groundedness",
+       "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators"
+     ],
+     [
+       "Elastic · How keyword and vector search work together",
+       "https://www.elastic.co/what-is/hybrid-search/"
+     ]
+   ]
  },
  {
- slug:'how-to-write-a-software-project-brief',category:'Software planning',topic:'software',screen:'mobile',
- title:'How to write a software project brief',
- meta:'Software project brief with an example | Aresyn',
- intro:'Start with one person doing one job. Name the tools they use, the outcome they need and a test that would convince them it works.',
- sections:[
- ['Give the engineer a starting point','“Build an inventory app” leaves most of the decisions open. Try this instead. A receiving clerk unloads cartons in a warehouse with patchy mobile coverage. They write down carton IDs and type them into a stock register later. A second clerk sometimes enters the same carton.','Include who can approve a change and which parts of the current process must stay. A short description of a typical shift helps an engineer understand where the time goes.'],
- ['Name the systems that have to agree','The clerk uses an Android phone. The warehouse system owns the stock count. A receipt has a reference, a site and a carton ID. The phone needs to show which entries have reached the register and which are still waiting.','List any existing export or connection the team controls. Keep passwords, customer records and live system access out of the brief. An invented row with the right columns is enough to start.'],
- ['Describe one test and one failure','Scan three cartons without a connection. Close and reopen the app. Restore the connection and check that all three reach the same receipt exactly once. Send the last scan again. The stock count must stay at three.','Ask what happens if two clerks scan the same carton on different receipts. The warehouse lead may need to resolve that conflict. Record it as an open question instead of silently choosing a rule.'],
- ['Decide what belongs in the first release','For this example, one receiving site, one device type and a test register are enough to learn whether the approach works. Put transfers and dispatch on a later list. Agree who will try it, which records they will compare and when you will decide whether to extend it.']
- ],
- checklist:['A named role and a specific task','The existing device, system and record owner','A success test with a measurable outcome','One failure case and a person who can resolve it','The first release and a review date'],
- sources:[['GOV.UK Service Manual · Writing user stories','https://www.gov.uk/service-manual/agile-delivery/writing-user-stories'],['Amazon Builders’ Library · Making retries safe','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
+   "slug": "financial-data-pipelines",
+   "category": "Financial data",
+   "topic": "data",
+   "screen": "data",
+   "title": "Can you reproduce a report after a filing changes?",
+   "meta": "Point-in-time financial data pipelines for SEC filings | Aresyn",
+   "intro": "Keep the original filing and its correction. A fictional quarterly report shows how dates, source IDs and an as-of query keep later facts out of an earlier run.",
+   "graphic": "filing",
+   "prompt": {
+     "heading": "Which report is hard to reproduce?",
+     "body": "Name the public source, the date of the original run and the kind of correction that changed it. Keep portfolio details and private datasets out of the enquiry."
+   },
+   "sections": [
+     [
+       "Start with one changing fact",
+       "A fictional company reports 120 staff for the quarter ending 31 March. The filing becomes available on 8 May. A correction on 20 May gives the count as 125. A report run on 12 May should still show 120 when repeated with its original cutoff. A report using all information through 21 May can show 125.",
+       "Using the quarter end as the availability date would make the number appear before anybody could have read the filing. Overwriting the original value would also change the 12 May report. A point-in-time pipeline needs to guard against both errors."
+     ],
+     [
+       "Keep three clocks",
+       "Record the reporting period, when the source made the submission available and when your system ingested it. Use a consistent time zone for comparisons. Decide with the report owner whether a replay means what was public then or what the system actually held at that instant.",
+       "Suppose the correction reached your database on 22 May. A reconstruction of public information on 21 May could show 125, while a replay of the stored report should still show 120. Keep the input snapshot and transformation version with the run."
+     ],
+     [
+       "Store revisions as distinct records",
+       "The SEC provides submission histories and XBRL financial facts through EDGAR APIs. Keep the company identifier, accession number, source document and ingestion time. For a tagged fact, retain the concept, unit, period and relevant dimensions. An accession number identifies a submission, so you still need those details to locate a particular fact.",
+       "Link amendments to affected facts. An amendment may change only one section. Preserve the other facts and flag inconsistent units or reporting scopes for review."
+     ],
+     [
+       "Replay the cutoff before publishing",
+       "Limit the eligible versions to the chosen cutoff before picking the latest applicable revision for each comparable fact. Check the output just before the first filing, between versions and after the correction. Expect a missing value, then 120, then 125. A missing value should never silently become zero.",
+       "Run the same file twice. The row count and the report should stay the same. Finally, follow each changed value back to the source and show a reviewer why it changed."
+     ]
+   ],
+   "checklist": [
+     "Reporting period and availability are separate",
+     "The replay uses an explicit cutoff and time zone",
+     "Original and amended submissions are linked",
+     "Units and reporting scopes agree",
+     "A repeated import leaves the same report"
+   ],
+   "sources": [
+     [
+       "SEC · EDGAR submissions and XBRL data APIs",
+       "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
+     ],
+     [
+       "SEC · Accession numbers and filing terminology",
+       "https://www.sec.gov/submit-filings/filer-support-resources/edgar-glossary"
+     ],
+     [
+       "SEC · Accessing EDGAR data",
+       "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data"
+     ]
+   ]
  },
  {
- slug:'custom-software-vs-saas',category:'Choosing software',topic:'software',screen:'integrations',
- title:'Custom software or SaaS for your team?',
- meta:'Custom software vs SaaS for business workflows | Aresyn',
- intro:'Try the same difficult task in your current system, a ready-made product and a small custom solution. The point at which each one needs a workaround often settles the decision.',
- sections:[
- ['Start with a task worth improving','Suppose a buyer changes a confirmed order from 96 pieces to 112. The shop sees the change. The warehouse still has 96 on its pick list. Can a supervisor review the extra 16 pieces and leave a record of the decision?','Write down how often it happens, who has to stop work and what must remain unchanged. Test one normal case and one exception with invented data.'],
- ['When a ready-made product fits','SaaS is software a provider runs for you. Try the built-in settings and permissions with someone who actually does the work. If they can handle the ordinary change, find the history and resolve the exception without extra spreadsheets, the existing product may be sufficient.','Ask how you can export records, remove access for a former user and check a change after an update. Give the team a task to complete during the demonstration.'],
- ['When to connect two systems','The shop and warehouse may both work well. If a changed quantity gets lost between them, check whether an existing connector handles amendments. Test what happens when the shop retries the same update. The final quantity must still be 112.','If the connector cannot handle the exception, a small integration can send just those cases to a supervisor. Agree which system owns the accepted quantity before enabling writes.'],
- ['When a custom application makes sense','An unusual approval path, a field workflow that must run offline or a specialist calculation may justify dedicated software. Ask for a small working test of the hardest part first. Confirm who will maintain it, where records live and how your team can take over.','Compare the options against the same tests. Record each pass, each manual step and each unresolved risk. If every option struggles with the same decision, settle the operating rule with the team before commissioning more work.']
- ],
- checklist:['One normal task and one awkward exception','The current tool tested with its built-in options','An existing connector tested against a repeated change','Data exports, permissions and support checked','A person responsible for approving and maintaining the choice'],
- sources:[['GOV.UK · Define your purchasing strategy','https://www.gov.uk/guidance/define-your-purchasing-strategy'],['GOV.UK Service Standard · Choose the right tools and technology','https://www.gov.uk/service-manual/service-standard/point-11-choose-the-right-tools-and-technology'],['Amazon Builders’ Library · Safe retries','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
+   "slug": "livekit-sip-voice-agent",
+   "category": "Voice AI",
+   "topic": "ai",
+   "screen": "ai",
+   "title": "Why did my LiveKit phone agent answer with silence?",
+   "meta": "Test a LiveKit SIP voice agent on inbound calls | Aresyn",
+   "intro": "Follow one inbound test call from the SIP provider to the room, agent and first audible reply. Check each step before changing your speech model.",
+   "graphic": "voice",
+   "prompt": {
+     "heading": "Where does the call stop?",
+     "body": "Tell us which stage works, which stage fails and whether the agent should run on your own infrastructure. Please omit recordings, phone numbers and access details."
+   },
+   "sections": [
+     [
+       "Start with a test line",
+       "Use a number you control, a consenting tester and a fictional request. Keep the line separate from live calls. Start with a fixed greeting so that a database query or a slow language model cannot delay the first reply.",
+       "For a third-party SIP provider, check that it routes the number to your LiveKit SIP endpoint. Compare the inbound trunk and the dispatch rule with your test number. In the LiveKit CLI, lk sip inbound list and lk sip dispatch list show the configuration to check. Keep the output private."
+     ],
+     [
+       "Find the caller in the room",
+       "On an inbound call, a matching dispatch rule puts the caller into a LiveKit room as a SIP participant. If no participant appears, check the number routing, allowed source and rule match first. Keep the test reference and time so the operator can find the right call.",
+       "For a private conversation, give each caller a separate room. Place two test calls at once. Verify that each person hears only their own agent and that both rooms clear when the callers hang up."
+     ],
+     [
+       "What an on-premises prototype taught us",
+       "In an earlier prototype, our engineer connected a physical GSM gateway to LiveKit SIP. A Python service managed rooms and streamed speech into Faster-Whisper. Ollama handled local model inference and Piper produced the spoken reply. The system ran on site.",
+       "That separation makes a silent call easier to trace. Mark when the first speech arrives, the transcript stabilises, text generation starts and audio reaches the caller. A fast language model cannot compensate for a room with no incoming audio."
+     ],
+     [
+       "Find the agent and its audio",
+       "A caller can be in the room without an agent. If your setup uses explicit agent dispatch, compare the configured agent name with the running worker. Look for an accepted job and the agent joining that same room.",
+       "If both participants appear, test audio in each direction. Can the caller hear the fixed greeting? Does the agent receive audio when the caller speaks? Track speech detection, the first transcript, the first model response and the first synthesised audio separately. The first missing event narrows the fault."
+     ],
+     [
+       "Run a short acceptance call",
+       "Try “Can I move my appointment to Thursday?” Interrupt the reply with “Actually, Friday.” Check that the old audio stops, the agent confirms Friday and no booking changes before the caller agrees. Then disable the test calendar and ask for a person. Verify where the call lands and what the caller hears if the transfer fails.",
+       "Start with stage timings and non-identifying test references. You can diagnose many failures without saving audio or transcripts. Agree on storage, access and retention before enabling any recording."
+     ]
+   ],
+   "checklist": [
+     "The test number reaches the intended trunk",
+     "Each call gets a separate room",
+     "The caller and agent join the same room",
+     "Audio works in both directions",
+     "Interruption and human handoff are tested"
+   ],
+   "sources": [
+     [
+       "LiveKit · Inbound SIP call workflow",
+       "https://docs.livekit.io/telephony/accepting-calls/workflow-setup/"
+     ],
+     [
+       "LiveKit · Agent dispatch",
+       "https://docs.livekit.io/agents/server/agent-dispatch/"
+     ],
+     [
+       "LiveKit · Testing a telephony setup",
+       "https://docs.livekit.io/telephony/testing/"
+     ]
+   ]
  },
-{
- slug: "check-erp-import-files",
- category: "ERP data migration",
- topic: "data",
- screen: "data",
- title: "How to check a spreadsheet before an ERP import",
- meta: "ERP data import checklist for Excel and CSV files | Aresyn",
- intro: "Two suppliers both use item 0041. One means twill, the other linen. Use the supplier and warehouse to decide which receipts need a review before import.",
- sections: [
-  [
-   "Identify the record you intend to change",
-   "A receipt line tells you what arrived. A row in an item list tells you what the product is. Keep the receipt number and line number as one reference, and use a separate rule to find the right product.",
-   "In this example the supplier, item number and warehouse together identify a catalogue entry. In your system the warehouse may belong on a stock movement instead. Check the rule with whoever maintains the item list. Preserve leading zeros when opening the file."
-  ],
-  [
-   "Separate a correction from a guess",
-   "Receipt GR-214.2 says CT-024. The only catalogue row for supplier FL-01, item 0042 and warehouse AMD says CT-042. Ask the record owner which code to use. A second receipt has two possible codes. Even a careful reviewer cannot resolve that one from the spreadsheet alone."
-  ],
-  [
-   "Check how your ERP recognises an update",
-   "TallyPrime’s Excel import templates let you choose which values distinguish records. Its default for transactions combines voucher type, date and number. In ERPNext, the data import tool uses the exported ID when updating existing entries. Keep it intact.",
-   "Download a template from your own version and label the batch as new records or changes. Map the columns to your ERP before use."
-  ],
-  [
-   "Reconcile the first batch",
-   "Work on a test copy. Compare the number of lines and the pieces on those lines. Reconcile by supplier and unit of measure before checking a grand total. This example uses pieces throughout. The same arithmetic would be misleading if one row counted cartons.",
-   "Run the same small batch twice in the test copy. Check which rows would be created again, which would be updated and which would be skipped. Record a recovery step and the person who can stop the live import."
-  ]
- ],
- checklist: [
-  "New entries are separate from updates",
-  "The identifier and the unit are clear for each row",
-  "The item owner has resolved ambiguous or missing codes",
-  "Line counts and quantities agree by supplier and unit",
-  "A repeat run on a test copy has the expected effect"
- ],
- sources: [
-  [
-   "TallyHelp · Unique values in TallyPrime mapping templates",
-   "https://help.tallysolutions.com/set-up-unique-values-in-mapping-templates/"
-  ],
-  [
-   "ERPNext · Inserting and updating data from a template",
-   "https://docs.frappe.io/erpnext/data-import"
-  ]
- ],
-},
-{
- slug: "customer-portal-requirements",
- category: "Web applications",
- topic: "web",
- screen: "web",
- title: "What belongs in a customer portal?",
- meta: "Customer portal requirements and access checklist | Aresyn",
- intro: "Start with one status question your team answers by email. Decide which record proves the answer and what the customer can do next.",
- sections: [
-  [
-   "Write down the last question a customer asked",
-   "“Has the mill accepted our new sample size?” is a better first test than “Can we have a dashboard?” The first question tells you who needs an answer, what changed and which team can confirm it.",
-   "Check your current software first. Shopify customer accounts can show orders and support returns. ERPNext’s customer portal includes order details and issue conversations. Try the exact task with a test account before commissioning a new screen."
-  ],
-  [
-   "Show the request and the decision separately",
-   "A buyer asked for a different size after a sample was approved. The current approval should still be visible, alongside the proposed change and the next person responsible. The buyer needs to know whether to wait or approve a new specification."
-  ],
-  [
-   "Choose the source of the status",
-   "Decide whether the order system, sample team or courier can confirm each stage. If dispatch needs an actual handover, a label by itself cannot prove the parcel has left. If updates stop, show the time of the last confirmed event and a way to ask for help."
-  ],
-  [
-   "Test the boundaries with fictional accounts",
-   "Prepare two test customers and a member of staff. Give each a list of the records and actions they should have. Ask each person to complete one normal request. Check that the service enforces those boundaries on documents and downloads as well as screens.",
-   "Have someone request the same change twice and then withdraw it. A good first release leaves a clear history, shows which version is in force and gives the team a way to resolve a mistake."
-  ]
- ],
- checklist: [
-  "One recurring customer question is clear",
-  "The existing portal has been checked against the same task",
-  "Each status has a source, owner and last update",
-  "Customer and staff views reflect their agreed permissions",
-  "Repeat requests and withdrawals leave a readable history"
- ],
- sources: [
-  [
-   "Shopify Help Center · Customer accounts",
-   "https://help.shopify.com/en/manual/customers/customer-accounts/index"
-  ],
-  [
-   "ERPNext · Orders and issues in the customer portal",
-   "https://docs.frappe.io/erpnext/customer-portal"
-  ]
- ],
-},
-{
- slug: "test-a-backup-restore",
- category: "Cloud and IT support",
- topic: "cloud",
- screen: "cloud",
- title: "How to test a backup restore",
- meta: "Backup restore test with RTO and RPO examples | Aresyn",
- intro: "A backup finished overnight. Could the dispatch desk find this morning’s orders if the application stopped now? Check two separate limits in a rehearsal.",
- sections: [
-  [
-   "Agree on two limits with the team",
-   "Ask the dispatch lead how long work can pause. That maximum interruption is the recovery time objective (RTO). Then ask how far back they could reconstruct missing orders. The maximum tolerable gap in the data is the recovery point objective (RPO).",
-   "For this fictional order desk, work needs to resume in 60 minutes. Staff can reconstruct no more than 15 minutes of entries. Use the same time zone for every timestamp."
-  ],
-  [
-   "Measure until someone can finish the job",
-   "In a rehearsal, the interruption starts at 09:00. The restored application opens at 09:38. The desk confirms the first correct order at 09:52. Recovery took 52 minutes for this workflow. The last verified data is from 08:40, leaving a 20-minute gap."
-  ],
-  [
-   "Restore into an isolated environment",
-   "Ask the system owner to approve a test location with no live delivery, billing or email actions. Restore the necessary data and application settings there. Use authorised test records and verify that the people performing the check can follow the instructions.",
-   "Choose one older order and one near the recovery point. Check the quantities, linked documents and status history. A successful sign-in alone says little about whether dispatch can restart."
-  ],
-  [
-   "Close the gaps and repeat",
-   "Write down the time of interruption, the recovered point, the first completed task and every failed check. Assign each gap to an owner. Repeat the rehearsal after the correction and when a significant change affects recovery.",
-   "If the latest deployment caused the trouble, reverting the application may restore service. Recovering missing records is a separate decision. Check the data before deciding which action is necessary."
-  ]
- ],
- checklist: [
-  "The team agreed how long work can pause",
-  "The maximum acceptable data gap is recorded",
-  "The rehearsal is isolated from real customers and payments",
-  "A business user verified a recent record and its attachments",
-  "The owner recorded results and a date to retest"
- ],
- sources: [
-  [
-   "AWS Well-Architected · Periodic recovery and backup checks",
-   "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html"
-  ],
-  [
-   "Microsoft Azure Well-Architected · Reliability testing strategy",
-   "https://learn.microsoft.com/en-us/azure/well-architected/reliability/Testing-strategy"
-  ]
- ],
-},
  {
- slug:'when-to-automate-order-entry',category:'Operations software',topic:'ai',screen:'ai',
- title:'When is emailed order entry worth automating?',
- meta:'Testing purchase order automation for wholesalers | Aresyn',
- intro:'Measure handling time and critical mistakes on real work before building an integration. A small trial should make it easy for an operator to say exactly where the system fails.',
- sections:[
- ['Choose a repeated task','Identify the layouts that take most of the team’s time. Map one incoming item code, quantity, unit, requested date and delivery location to the fields the operator actually enters. Check the current system’s import and matching features first.'],
- ['Design a difficult test','Use approved redacted examples or synthetic records. Include a pack of twelve ordered in cases, an obsolete code and a date that could be read two ways. A good result may be a request for review. Guessing the unit can change a shipment twelvefold.'],
- ['Keep the test set separate','In a 50-document pilot, set aside 20 examples before anyone configures the tool. Agree on correct entries with the operator. Measure the time from opening the email to final approval, including exceptions and corrections. Compare with the existing process for similar orders.'],
- ['Make the release decision explicit','Stop if the pilot silently changes a critical item, unit, quantity or delivery instruction. Review why it happened and retest on fresh cases. Export a draft to a separate file before considering any production integration. Keep the operator responsible for approval.']
- ],
- checklist:['Measured baseline and agreed reference records','Approved inputs with identifiers removed','Exception queue with a named reviewer','Held-out results, correction time and a rollback plan'],
- sources:[['Orderlion · existing order management features','https://www.orderlion.com/en/faq']]
+   "slug": "website-enquiries-to-crm",
+   "category": "CRM integration",
+   "topic": "integrations",
+   "screen": "integrations",
+   "title": "How to test website enquiries in your CRM",
+   "meta": "Website form to CRM integration test | Aresyn",
+   "intro": "One person asks two questions. One submission arrives twice. Check that a retry is ignored while both enquiries reach your team.",
+   "sections": [
+     [
+       "Follow one question from the form to the team",
+       "Start in a test environment with fictional details. Give each submission a reference and record which form sent it. Find the matching activity in the customer relationship management system (CRM). Check who can see it, who owns the next action and whether any notification arrived.",
+       "Now send the same submission again with the same reference. Then send a different question from the same contact with a new reference. The person should have one contact history and two open requests."
+     ],
+     [
+       "Tell a repeat delivery from a new request",
+       "A customer can ask about a portal in the morning and an integration in the afternoon. If the system drops everything after the first matching email address, the second question disappears. Keep the submission history separate from the contact details.",
+       "Use the reference your source actually provides. For example, Google Ads lead forms provide a lead_id to identify repeats and can send a test marked is_test. A website form you control may need its own reference. Keep that reference stable when retrying the same submission. If a reference is missing or the question changes under the same reference, ask someone to check."
+     ],
+     [
+       "Look for the missing record before changing the form",
+       "In Zoho CRM a webform submission that matches a unique field can move into Approve Leads. Look in Duplicate Leads and Invalid Entries before asking the customer to submit again. If the record exists but the email alert is missing, check the notification settings separately.",
+       "Try a subject that matches no routing rule. Give those questions to a named person or a monitored queue. Ask who checks it when the usual owner is away or the enquiry arrives after hours."
+     ],
+     [
+       "Check the first reply",
+       "Open the assigned task as the person who will answer it. Use a test inbox you control to verify a reply from start to finish. Record the first human response separately from the automatic receipt. Keep sales follow-up about the original request separate from any marketing preferences."
+     ]
+   ],
+   "checklist": [
+     "Every submission has a source and reference",
+     "A repeated delivery creates one task",
+     "Two questions from one contact both survive",
+     "Tests and conflicts stay out of the sales queue",
+     "A person receives an uncategorised question and can reply"
+   ],
+   "sources": [
+     [
+       "Google Ads · Handling lead form submissions",
+       "https://developers.google.com/google-ads/webhook/docs/implementation"
+     ],
+     [
+       "Google Ads · Send a test lead",
+       "https://developers.google.com/google-ads/webhook/docs/testing"
+     ],
+     [
+       "Zoho CRM · Troubleshoot webforms",
+       "https://help.zoho.com/portal/en/kb/crm/troubleshooting/articles/troubleshooting-webforms"
+     ],
+     [
+       "HubSpot · Form submission notifications",
+       "https://knowledge.hubspot.com/forms/set-up-your-form-submission-notifications"
+     ]
+   ]
+ },
+ {
+   "slug": "test-ai-document-extraction",
+   "category": "AI automation",
+   "topic": "ai",
+   "screen": "ai",
+   "title": "Can your document AI extract a figure and prove it?",
+   "meta": "Testing document AI, OCR accuracy and page citations | Aresyn",
+   "intro": "A report repeats the same figure for a group and a subsidiary. Test whether extraction found the correct row, period, unit and page.",
+   "sections": [
+     [
+       "Build an answer key",
+       "Choose a small set of authorised examples across languages, PDF layouts, tables and scans. Include one document with no matching value. Record the company, period, column heading, unit, page and rectangle that support each answer.",
+       "Reserve a set of documents for the final test. Keep different versions of a single document together so the team cannot tune on one and score on a nearly identical copy."
+     ],
+     [
+       "Calculate precision and recall",
+       "Imagine 20 reports containing the field. The system returns 19 values. Eighteen are correct, one is wrong and one is missing. Precision is 18 out of 19, or 94.7%. Recall is 18 out of 20, or 90%. Both numbers describe this fictional batch.",
+       "Run a separate check on documents where the field is absent. Count invented values even if a person would spot them immediately."
+     ],
+     [
+       "Open the evidence",
+       "Select a few results and open their source pages. Can a reviewer see the heading, the figure and its unit? Highlighting a number without its column label can conceal a year mismatch.",
+       "An earlier processing run by our engineer covered 3.66 million documents and 88.6 million pages in 5.6 days. Keeping page coordinates with extracted text gave reviewers a way to inspect an individual citation after the batch finished."
+     ],
+     [
+       "Decide what to release",
+       "Run the same work manually and with the proposed tool. Compare review time and corrections. Decide which fields need a person every time, which can use exact checks and what would cause the team to stop the import. Repeat the exercise after changes to templates or extraction rules."
+     ]
+   ],
+   "checklist": [
+     "Keep test documents separate from tuning examples",
+     "Label the period, unit, scope and source page",
+     "Count both wrong and missing values",
+     "Inspect empty fields and unsupported extractions",
+     "Open the highlighted evidence before approving the result"
+   ],
+   "sources": [
+     [
+       "Google Cloud · Evaluate Document AI predictions",
+       "https://docs.cloud.google.com/document-ai/docs/evaluate"
+     ],
+     [
+       "Microsoft Learn · Content Understanding best practices",
+       "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices"
+     ]
+   ]
+ },
+ {
+   "slug": "how-to-write-a-software-project-brief",
+   "category": "Software planning",
+   "topic": "software",
+   "screen": "mobile",
+   "title": "How to write a software project brief",
+   "meta": "Software project brief with an example | Aresyn",
+   "intro": "Specify one thing a user must be able to do, even when their connection drops. A short test can settle more questions than a long list of features.",
+   "sections": [
+     [
+       "Start with one person",
+       "A researcher records a field note on an Android phone. The connection drops when they tap Save. They should be able to reopen the note, edit it and know whether their colleagues can see it."
+     ],
+     [
+       "Give each record a stable identity",
+       "The phone creates a reference for a new note and saves it locally. The API uses that reference to recognise a retry. The interface distinguishes a local draft from a confirmed update. Name the person who should resolve conflicting edits."
+     ],
+     [
+       "Describe success and one failure",
+       "Save three notes offline. Restart the app, then reconnect. Expect the same three notes on the server and the phone. Next, interrupt the reply after the server saves a note. Retrying should return the existing result."
+     ],
+     [
+       "Draw the boundary of the first release",
+       "Include sign-in, notes, offline saving and one shared review screen. Defer voice input and automatic summaries until the note reliably reaches the reviewer. Ask one user to run the test on a real device before rollout."
+     ]
+   ],
+   "checklist": [
+     "A named role and a specific task",
+     "The existing device, system and record owner",
+     "A success test with a measurable outcome",
+     "One failure case and a person who can resolve it",
+     "The first release and a review date"
+   ],
+   "sources": [
+     [
+       "GOV.UK Service Manual · Writing user stories",
+       "https://www.gov.uk/service-manual/agile-delivery/writing-user-stories"
+     ],
+     [
+       "Amazon Builders’ Library · Making retries safe",
+       "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+     ]
+   ]
+ },
+ {
+   "slug": "custom-software-vs-saas",
+   "category": "Choosing software",
+   "topic": "software",
+   "screen": "integrations",
+   "title": "Custom software or SaaS for your team?",
+   "meta": "Custom software vs SaaS for business workflows | Aresyn",
+   "intro": "Run the same research task in your current software, a hosted product and a small custom prototype. Compare how each handles a revised source.",
+   "sections": [
+     [
+       "Choose a task you can repeat",
+       "An analyst searches a collection of reports and saves a quote. Next week, a publisher replaces the PDF. Can the analyst reopen the exact passage they relied on? Try a blank page and an amended report as well as a clean one."
+     ],
+     [
+       "Use the existing product first",
+       "Check whether the software already supports version history, page links, access control and export. Test with the same two users who would work together. A good built-in feature can remove an entire development task."
+     ],
+     [
+       "When an integration is enough",
+       "If your repository already keeps immutable versions but search always opens the latest file, the missing step may be a version-aware link. Try a connector with a stable document identifier, a revision key and a page number."
+     ],
+     [
+       "When to build",
+       "Custom development becomes more useful if the information must stay inside your environment or the retrieval rules need to handle particular languages and document structures. Test one collection before deciding. Agree who owns monitoring, releases and recovery."
+     ],
+     [
+       "Write down what decided it",
+       "Record which option passed each test, what could be exported and which decisions still require a person. Include a second run with the same file to check repeated updates."
+     ]
+   ],
+   "checklist": [
+     "One normal task and one awkward exception",
+     "The current tool tested with its built-in options",
+     "An existing connector tested against a repeated change",
+     "Data exports, permissions and support checked",
+     "A person responsible for approving and maintaining the choice"
+   ],
+   "sources": [
+     [
+       "GOV.UK Service Standard · Choose the right tools and technology",
+       "https://www.gov.uk/service-manual/service-standard/point-11-choose-the-right-tools-and-technology"
+     ],
+     [
+       "Amazon Builders’ Library · Safe retries",
+       "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+     ]
+   ]
+ },
+ {
+   "slug": "customer-portal-requirements",
+   "category": "Web applications",
+   "topic": "web",
+   "screen": "web",
+   "title": "What belongs in a customer portal?",
+   "meta": "Customer portal requirements and access checklist | Aresyn",
+   "intro": "A client asks which version of a report has been approved. Design the portal around that question, then check what each person can read and change.",
+   "sections": [
+     [
+       "Look at the current workflow",
+       "Ask someone to show you how they share a report and handle a correction. Try the task with the tools already in place. Note every step that requires a private message, a file copy or a manual check."
+     ],
+     [
+       "Separate the working draft from the published version",
+       "A researcher starts version three. A reviewer asks for a change. Until the reviewer approves it, the client should still see version two. Preserve the approval time, the reviewer and the source of each version."
+     ],
+     [
+       "Test three views",
+       "Give a fictional analyst, a reviewer and a client different permissions in a test workspace. Open the same report as each one. Check the search results, download and share link as well as the document page.",
+       "Try a second client whose team has no access to this report. Enforce the decision on the server for every file and operation. Hiding a link in the browser is only a visual cue."
+     ],
+     [
+       "Test withdrawal and retry",
+       "Approve a draft twice and confirm the client sees one release. Withdraw that release. Check existing links, cached previews and notification text. Decide what the client sees while the reviewer prepares a correction."
+     ]
+   ],
+   "checklist": [
+     "One recurring customer question is clear",
+     "The existing portal has been checked against the same task",
+     "Each status has a source, owner and last update",
+     "Customer and staff views reflect their agreed permissions",
+     "Repeat requests and withdrawals leave a readable history"
+   ],
+   "sources": [
+     [
+       "GOV.UK Service Manual · Writing user stories",
+       "https://www.gov.uk/service-manual/agile-delivery/writing-user-stories"
+     ],
+     [
+       "Auth0 · Access, scopes and roles",
+       "https://auth0.com/blog/auth0-authorization-guide-scopes-roles-client-grants/"
+     ]
+   ]
+ },
+ {
+   "slug": "test-a-backup-restore",
+   "category": "Cloud and IT support",
+   "topic": "cloud",
+   "screen": "cloud",
+   "title": "How to test a backup restore",
+   "meta": "Backup restore test with RTO and RPO examples | Aresyn",
+   "intro": "A backup ran overnight. Could your team open a current report, check its source files and carry on after an outage? Test the whole workflow in isolation.",
+   "sections": [
+     [
+       "Agree on two limits",
+       "Recovery time objective (RTO) is the longest acceptable interruption. Recovery point objective (RPO) describes how far back the restored data may fall. A team may have different limits for original files and an index that can be rebuilt."
+     ],
+     [
+       "Rehearse with a clock",
+       "In a fictional test the team sets an RTO of 60 minutes and an RPO of 15 minutes. The interruption begins at 09:00. The app opens at 09:38. At 09:52 an analyst confirms a report against its source. Recovery took 52 minutes.",
+       "The newest complete record is from 08:38. That leaves a 22-minute gap. The team met its time objective and missed its data objective by seven minutes. Record both results."
+     ],
+     [
+       "Verify the parts together",
+       "Restore in an isolated environment with real notifications and external writes disabled. Check access permissions, original files, database references and the index version. Open a recent PDF from a search result to confirm the citation still points to the right page."
+     ],
+     [
+       "Repeat the failed check",
+       "If the source is present but missing from search, inspect the last successful index run. If the source itself is missing, check the backup schedule and retention. Assign an owner to the change and repeat the rehearsal."
+     ]
+   ],
+   "checklist": [
+     "The team agreed how long work can pause",
+     "The maximum acceptable data gap is recorded",
+     "The rehearsal is isolated from real customers and payments",
+     "A business user verified a recent record and its attachments",
+     "The owner recorded results and a date to retest"
+   ],
+   "sources": [
+     [
+       "AWS Well-Architected · Periodic recovery and backup checks",
+       "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html"
+     ],
+     [
+       "Microsoft Azure Well-Architected · Reliability testing strategy",
+       "https://learn.microsoft.com/en-us/azure/well-architected/reliability/Testing-strategy"
+     ]
+   ]
  }
 ];

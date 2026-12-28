@@ -56,9 +56,9 @@ test('all six services share their own illustrated preview image with an accessi
 });
 
 test('hiring and software guides use the correct sharing image',async()=>{
- for(const path of ['index','about','contact','services','guides/when-to-automate-order-entry'])card(path,'aresyn');
+ for(const path of ['index','about','contact','services','guides/test-ai-document-extraction'])card(path,'aresyn');
  card('freelance','aresyn');
- assert.ok(page('guides/when-to-automate-order-entry').includes('"image":"'+base+'/aresyn-card.jpg"'));
+ assert.ok(page('guides/test-ai-document-extraction').includes('"image":"'+base+'/aresyn-card.jpg"'));
  for(const name of ['aresyn']){
    const {width,height,format}=await sharp('dist/'+name+'-card.jpg').metadata();
    assert.deepEqual([width,height,format],[1200,630,'jpeg']);

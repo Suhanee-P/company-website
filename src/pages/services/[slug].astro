@@ -22,8 +22,8 @@ const details={
 };
 const guide:Record<string,[string,string]>={
  ai:['test-ai-document-extraction','Check extraction results'],
- integrations:['check-erp-import-files','Check files before an ERP import'],
- data:['check-erp-import-files','Reconcile a first batch'],
+ integrations:['financial-document-corpus','Recover a failed ingestion job'],
+ data:['financial-document-corpus','Explore a 30 TB+ document pipeline'],
  web:['customer-portal-requirements','Compare customer and staff views'],
  cloud:['test-a-backup-restore','Plan a recovery test'],
  mobile:['how-to-write-a-software-project-brief','Write a mobile app brief']
@@ -50,8 +50,11 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     {s.topic==='ai'&&<a class="link" href="/guides/test-rag-search">Check a RAG citation <Arrow/></a>}
     {s.topic==='ai'&&<a class="link" href="/guides/livekit-sip-voice-agent">Trace a silent voice call <Arrow/></a>}
     {s.topic==='data'&&<a class="link" href="/guides/financial-data-pipelines">Replay a report after a filing changes <Arrow/></a>}
-    {s.topic==='mobile'&&<a class="link" href="/guides/physical-stock-count">Check when a stock scan reaches the ERP <Arrow/></a>}
-    {(s.topic==='data'||s.topic==='integrations')&&<a class="link" href="/guides/inventory-stock-sync">Compare shop and warehouse stock <Arrow/></a>}
+    {s.topic==='cloud'&&<a class="link" href="/guides/object-storage-migration">Verify a data migration <Arrow/></a>}
+    {s.topic==='mobile'&&<a class="link" href="/guides/mobile-release-recovery">Test a mobile release <Arrow/></a>}
+    {(s.topic==='data'||s.topic==='ai')&&<a class="link" href="/guides/hybrid-search-precision">How we measured search precision <Arrow/></a>}
+    {(s.topic==='cloud'||s.topic==='web')&&<a class="link" href="/guides/isolated-ai-workspaces">How a workspace resumes <Arrow/></a>}
+    {(s.topic==='ai'||s.topic==='integrations')&&<a class="link" href="/guides/ai-research-agents">Trace a research agent’s answer <Arrow/></a>}
     {(s.topic==='web'||s.topic==='integrations')&&<a class="link" href="/guides/website-enquiries-to-crm">Test how enquiries reach your CRM <Arrow/></a>}
     {s.topic==='integrations'&&<a class="link" href="/guides/custom-software-vs-saas">Compare software options <Arrow/></a>}</div>
     <a class="link indent" href={family.href}>All software and IT services <Arrow/></a></div></section>

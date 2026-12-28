@@ -12,7 +12,7 @@ const read=path=>readFileSync('dist/'+path+'.html','utf8');
 const nav={'Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'};
 const go=(url,headers={},method='GET',status=200)=>worker.fetch(new Request(root+url,{headers,method}),{ASSETS:{fetch:async()=>new Response(null,{status})}});
 test('quick contact links address only approved channels and pass fixed introductions',async()=>{
- for(const key of [...artKeys,'home','software','freelance','stock','crm','count','other']){
+ for(const key of [...artKeys,'home','software','freelance','ranking','crm','corpus','other']){
   const contact=firstContact(key);
   assert.ok(contact);
   assert.ok(contact.mail.startsWith('mailto:'+site.email+'?'));
@@ -39,8 +39,8 @@ test('counts use only fixed labels and distinguish page opens from WhatsApp hand
  await go('/contact?topic=freelance&question=example',headers);
  await go('/talk/whatsapp/freelance?text=example',headers);
  await go('/services/erp-api-integration',headers);
- await go('/guides/inventory-stock-sync?hand=123',headers);
- await go('/talk/whatsapp/stock?incoming=9',headers);
+ await go('/guides/hybrid-search-precision?hand=123',headers);
+ await go('/talk/whatsapp/ranking?incoming=9',headers);
  for(const silent of [{},{...nav,'Sec-Fetch-User':'?0'},{...nav,'Sec-Fetch-Dest':'image'},
    {...nav,'sec-purpose':'prefetch'},{...nav,'user-agent':'ExampleBot'}])await go('/talk/whatsapp/freelance',silent);
  await go('/services',headers,'HEAD');await go('/freelance',headers,'GET',404);
@@ -49,8 +49,8 @@ test('counts use only fixed labels and distinguish page opens from WhatsApp hand
   {event:'aresyn_navigation',step:'page',topic:'contact'},
   {event:'aresyn_navigation',step:'open_whatsapp',topic:'freelance'},
   {event:'aresyn_navigation',step:'page',topic:'integrations'},
-  {event:'aresyn_navigation',step:'page',topic:'stock'},
-  {event:'aresyn_navigation',step:'open_whatsapp',topic:'stock'}
+  {event:'aresyn_navigation',step:'page',topic:'ranking'},
+  {event:'aresyn_navigation',step:'open_whatsapp',topic:'ranking'}
  ]);
 });
 test('automated navigations keep full search and contact access without adding enquiry signals',async t=>{
@@ -62,14 +62,14 @@ test('automated navigations keep full search and contact access without adding e
  ]){
    const h={...nav,'user-agent':'Ordinary Browser',...metadata};
    assert.equal((await go('/contact',h)).status,200);
-   assert.equal((await go('/talk/whatsapp/stock',h)).headers.get('location'),firstContact('stock').chat);
+   assert.equal((await go('/talk/whatsapp/ranking',h)).headers.get('location'),firstContact('ranking').chat);
  }
  assert.deepEqual(records,[]);
  await go('/contact',nav);
  assert.deepEqual(records,[{event:'aresyn_navigation',step:'page',topic:'contact'}]);
 });
 test('one selectable email address and copy option appear in the page content before the footer',()=>{
- for(const path of ['index','contact','services','freelance','guides/inventory-stock-sync','guides/physical-stock-count','guides/website-enquiries-to-crm',...technology.map(s=>'services/'+s.slug)]){
+ for(const path of ['index','contact','services','freelance','guides/hybrid-search-precision','guides/financial-document-corpus','guides/website-enquiries-to-crm',...technology.map(s=>'services/'+s.slug)]){
   const page=read(path).split('<footer')[0];
   for(const id of ['address','copy-email','email-result']){
    assert.equal(page.split('id="'+id+'"').length,2,path+' · '+id);

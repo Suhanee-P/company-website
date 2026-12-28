@@ -5,6 +5,8 @@ import Arrow from '../../components/Arrow.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
 import {technology} from '../../data/technology';
+import {studies} from '../../data/engineering';
+import StudyFigure from '../../components/StudyFigure.astro';
 import GuideDiagram from '../../components/GuideDiagram.astro';
 import QuickContact from '../../components/QuickContact.astro';
 import {revisions} from '../../data/revisions';
@@ -13,21 +15,21 @@ export function getStaticPaths(){return guides.map(g=>({params:{slug:g.slug},pro
 import {examplePreview} from '../../data/exampleLinks';
 const {g}=Astro.props;
 const path='/guides/'+g.slug;
-const preview=examplePreview(path);
+const note=g.proof?studies[g.proof]:null;
+const preview=note?{ogImage:'/previews/engineering/'+note.slug+'.jpg',ogAlt:note.label+' · '+note.metric+' · '+note.scale}:examplePreview(path);
 const related=technology.find(s=>s.topic===g.topic);
 const link=related?'/services/'+related.slug:'/services';
-const stock=g.slug==='inventory-stock-sync';
-const count=g.slug==='physical-stock-count';
+const fastContact:Record<string,string>={'financial-document-corpus':'corpus','hybrid-search-precision':'ranking','website-enquiries-to-crm':'crm'};
 const publishedTime=new Date(revisions[path].published);
 const updatedTime=new Date(revisions[path].updated);
 const updateLabel=updatedTime.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
 const prompts: Record<string, {heading:string;body:string}>={
  integrations:{heading:'Where does a question go missing?',body:'Name your form, the CRM and who should answer. An invented example is enough. Keep customer records and sign-in details private.'},
- data:{heading:'Which items are hard to match?',body:'Describe the two systems and the identifiers on each side. Leave out real supplier files and stock records.'},
+ data:{heading:'Which figures need a source?',body:'Describe the inputs and the report you need to verify. Use invented data in your first message.'},
  web:{heading:'What do customers ask most often?',body:'Give us one recurring question, who answers it today and which system holds the answer.'},
  cloud:{heading:'Which task needs to work first?',body:'Tell us what the team needs to do after an interruption. Leave access details and private system records out of the first message.'},
  software:{heading:'Which task should we test first?',body:'Tell us what you use today and the result you want to see. Use a fictional example to explain where the work gets stuck.'},
- ai:{heading:'Which fields should a reviewer check?',body:'Describe a recurring document and an error that matters. Leave real orders and customer details out of the first message.'},
+ ai:{heading:'Which fields should a reviewer check?',body:'Describe a recurring document and an error that matters. Leave confidential files and personal details out of the first message.'},
 };
 ---
 <Base {...preview} title={g.meta} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={updatedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,dateModified:updatedTime,path,image:abs(preview?.ogImage??'/aresyn-card.jpg'),type:'TechArticle' as const}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
@@ -38,17 +40,19 @@ const prompts: Record<string, {heading:string;body:string}>={
     <h2>What to check</h2>
     <ul>{g.checklist.map(x=><li>{x}</li>)}</ul>
     <a class="link" href={link}>{related?.short??'Software services'} <Arrow/></a>
-    {(stock||count||g.slug==='website-enquiries-to-crm')&&<QuickContact topic={stock?'stock':count?'count':'crm'} caption="Have a question about your setup?"/>}
+    {fastContact[g.slug]&&<QuickContact topic={fastContact[g.slug]} caption="Have a question about your setup?"/>}
    </aside>
    <article class="prose">
+    {g.proof&&<StudyFigure id={g.proof}/>}
     {g.graphic&&<GuideDiagram type={g.graphic}/>}
     {g.sections.map(([title,...paras])=><section><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}</section>)}
+    {g.proof&&<p class="scope">Measurements refer to prior work by an engineer on our team. The public references below explain the methods and software involved. Results depend on the workload and test conditions.</p>}
     <h2>Sources and further reading</h2>
     <ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul>
     <a href="/guides" class="link">All engineering guides <Arrow/></a>
    </article>
  </div>
- {count?<Cta topic="data" heading="What happens when a bin is short?" body="Tell us how your staff count stock and where dispatches are recorded. Please leave out actual inventory records."/>:stock?<Cta topic="integrations" heading="Does your shop promise the wrong quantity?" body="Name the store, warehouse system and change that causes a difference. An invented quantity is enough for a first conversation."/>:<Cta topic={g.topic} {...(g.prompt??prompts[g.topic])}/>}
+ <Cta topic={g.topic} {...(g.prompt??prompts[g.topic])}/>
 </Base>
 <style>
 .split{grid-template-columns:minmax(300px,.85fr) 1.5fr;align-items:start;padding-bottom:0}
@@ -56,6 +60,7 @@ const prompts: Record<string, {heading:string;body:string}>={
 .checklist h2{font-size:1.7rem}.checklist ul{padding-left:1.15em;margin-block:18px}
 .checklist li{margin-block:10px;line-height:1.5}.checklist li::marker{color:var(--green)}
 .checklist :global(.channels){flex-wrap:wrap}.checklist :global(.quick a.btn){font-size:.9rem;padding:12px 16px}
+.scope{font-size:.93rem;border-left:3px solid var(--line);padding-left:16px;margin:28px 0}
 .prose{max-width:720px;min-width:0}.prose section+section{margin-top:2.1rem}
 @media(max-width:820px){.split{grid-template-columns:1fr}.prose{font-size:1.04rem;grid-row:1}}
 </style>

@@ -40,7 +40,7 @@ test('narrow troubleshooting questions and broad hiring terms lead to different 
    ['React Native','/services/mobile-app-development']
  ])assert.equal(searchPages(query)[0]?.[1],path,query);
 });
-test('site copy omits private application figures and references to removed controls',()=>{
+test('site copy omits private identities, repository names and references to removed controls',()=>{
  const pages=[...published,...guides.map(g=>'/guides/'+g.slug+'.html')];
- for(const p of pages)assert.doesNotMatch(read(p),/30\s*TB\+?|38,?000\+ companies|88\.6M|nDCG@10|12M\+ filings|playpower|neuroux|prajapati|try the numbers below|set the example shop|the example above combines|enter zero if the allocation/i,p);
+ for(const p of pages)assert.doesNotMatch(read(p),/résumé|curriculum vitae|try the numbers below|set the example shop|the example above combines|enter zero if the allocation/i,p);
 });

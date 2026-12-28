@@ -30,7 +30,7 @@ export function organization() {
       telephone: site.phoneE164,
       availableLanguage: ['English', 'Hindi', 'Gujarati'],
     }],
-    knowsAbout: ['AI workflow automation','ERP and API integration','Custom web applications','Mobile application development','Data analytics','Cloud maintenance','RAG evaluation','LiveKit SIP voice agents','Financial data pipelines','PostgreSQL','React Native'],
+    knowsAbout: ['AI agents','Document processing','Hybrid search','Corpus engineering','API integration','Custom web applications','Mobile application development','Data analytics','Cloud maintenance','RAG evaluation','LiveKit SIP voice agents','Financial data pipelines','PostgreSQL','React Native','DuckDB','Distributed systems','Cloud Hypervisor','Model Context Protocol'],
   };
 }
 

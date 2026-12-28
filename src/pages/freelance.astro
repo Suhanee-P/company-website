@@ -2,14 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
 import QuickContact from '../components/QuickContact.astro';
+import Experience from '../components/Experience.astro';
 import Cta from '../components/Cta.astro';
 import {breadcrumb, service} from '../lib/seo';
 const path='/freelance';
 const description='Hire Aresyn for a freelance software project or ongoing part-time development. Work with our engineers in India on a feature, integration or release.';
 const tasks=[
  {area:'Web application',task:'Add an approval step',body:'A customer changes a request. Keep the last approved version visible while a member of staff reviews the new one.',check:'Sign in as a second customer. Neither version should be visible to that account.',href:'/guides/customer-portal-requirements',link:'Plan a customer portal'},
- {area:'Backend and APIs',task:'Fix a duplicate update',body:'A connection drops after the database saves an update. The client sends the same request again.',check:'Repeat the request and check the saved record. The quantity should only change once.',href:'/services/erp-api-integration',link:'Explore API integrations'},
- {area:'AI and data',task:'Check an AI answer',body:'An assistant quotes an outdated returns policy. Can it find the correct edition for the order date?',check:'Try the day before the new policy, the first day it applies and a question neither edition answers.',href:'/guides/test-rag-search',link:'Test search and citations'}
+ {area:'Backend and APIs',task:'Fix a duplicate update',body:'A connection drops after the database saves an update. The client sends the same request again.',check:'Repeat the request and check the saved record. There should be one revision.',href:'/services/erp-api-integration',link:'Explore API integrations'},
+ {area:'AI and data',task:'Check an AI answer',body:'An assistant uses an outdated log retention policy. Can it find the edition that applied on a particular date?',check:'Try the day before the new policy, the first day it applies and a question neither edition answers.',href:'/guides/test-rag-search',link:'Test search and citations'}
 ];
 ---
 <Base title="Freelance and part-time software development | Aresyn" description={description} path={path} schema={[service({name:'Freelance and part-time software development',description,path}),breadcrumb([{name:'Home',href:'/'},{name:'Hire a developer',href:path}])]}>
@@ -22,16 +23,17 @@ const tasks=[
   </div>
   <aside class="project">
    <div class="eyebrow">Example brief</div>
-   <h2>“Can you stop duplicate orders?”</h2>
+   <h2>“Why is our search missing pages?”</h2>
    <dl>
-    <div><dt>Problem</dt><dd>A customer taps twice when the page is slow. Two orders appear.</dd></div>
-    <div><dt>First task</dt><dd>Trace what happens between the checkout and order history.</dd></div>
-    <div><dt>Acceptance test</dt><dd>Send the same request twice. Both replies should show the same order number.</dd></div>
+    <div><dt>Problem</dt><dd>A report was corrected yesterday. An analyst still sees the earlier text.</dd></div>
+    <div><dt>First task</dt><dd>Follow one revised PDF from its source through extraction, indexing and retrieval.</dd></div>
+    <div><dt>Acceptance test</dt><dd>An analyst can find the correction, open the cited page and reproduce the earlier result.</dd></div>
     <div><dt>Handover</dt><dd>Code, tests and release instructions for your team.</dd></div>
    </dl>
    <a class="link" href="/contact?topic=freelance#call-options">Suggest a time in your time zone <Arrow diagonal/></a>
   </aside>
  </section>
+ <Experience/>
  <section class="pale"><div class="wrap section">
   <div class="eyebrow">Example tasks</div>
   <h2>What could we start with?</h2>

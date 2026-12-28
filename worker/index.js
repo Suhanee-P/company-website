@@ -34,6 +34,12 @@ export const retired=new Set([
  '/guides/india-eu-origin-records',
  '/guides/finland-textiles-distribution',
  '/guides/india-supplier-rfq',
+ '/guides/inventory-stock-sync',
+ '/guides/physical-stock-count',
+ '/guides/when-to-automate-order-entry',
+ '/guides/check-erp-import-files',
+ '/previews/examples/inventory-stock-sync.jpg',
+ '/previews/examples/physical-stock-count.jpg',
 ]);
 
 function excluded(request){

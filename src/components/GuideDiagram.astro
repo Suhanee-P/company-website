@@ -2,7 +2,7 @@
 interface Props { type:'search'|'filing'|'voice'; compact?:boolean }
 const {type,compact=false}=Astro.props;
 const examples={
- search:{label:'A question about an order on 8 July',explanation:'The July policy gives 14 days. A citation to the archived 30-day policy would fail this test.'},
+ search:{label:'A question about a log created on 8 July',explanation:'The July policy keeps logs for 14 days. Citing the archived 30-day policy would fail the test.'},
  filing:{label:'A headcount reported in May',explanation:'On 12 May the latest public count was 120. The correction to 125 only became available on 20 May.'},
  voice:{label:'An incoming test call',explanation:'Find the caller in the room, check that the agent joined, then test whether the caller hears the reply.'}
 };
