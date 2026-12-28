@@ -2,10 +2,10 @@
 export const technology = [
   {
     slug:'ai-solutions',topic:'ai',key:'AI',short:'AI automation',icon:'spark',
-    meta:'AI agents, document processing and search | Aresyn',
-    title:'AI tools that show their sources',
-    summary:'Turn emails and PDFs into structured records, search internal documents and check AI answers against their sources.',
-    intro:'An order says one date and the covering email asks for another. We can show both passages, flag the difference and prepare a reply for approval. We also build search and AI agents for larger document collections.',
+    meta:'AI agents, RAG search and voice AI development | Aresyn',
+    title:'AI agents and document search',
+    summary:'Search documents with citations, turn scans into structured records and build voice agents that can hand a call to a person.',
+    intro:'When a customer calls about a delivery, an agent can find the order and read back a confirmed date. If an email and the order disagree, we can show a reviewer both sources and pass the question to them.',
     bring:'Describe one recurring email, document or question. Tell us which fields matter, which mistakes are costly and who can confirm the right answer. Invented examples work for the first discussion.',
     steps:[
       ['Identify the decisions','We separate exact checks, such as a valid date, from tasks like interpreting a buyer’s wording. We agree when the software should stop and ask for help.'],
@@ -36,10 +36,10 @@ export const technology = [
   },
   {
     slug:'data-analytics',topic:'data',key:'Data',short:'Data and reporting',icon:'chart',
-    meta:'Business dashboards, data pipelines and reporting | Aresyn',
+    meta:'Financial data pipelines, dashboards and reporting | Aresyn',
     title:'Trace a report back to each record',
-    summary:'Bring records together, flag mismatches and build dashboards for decisions your team makes every day.',
-    intro:'Sales, production and dispatch may each have a different answer to “How many orders are open?” We help define that number, connect the source records and show the exceptions behind it.',
+    summary:'Bring financial filings, business records and spreadsheets into a reliable pipeline. Follow each dashboard total back to its source.',
+    intro:'If a total changed overnight, was it a new record, a correction or a duplicate? We build data pipelines that keep versions, check for missing records and explain the numbers on a dashboard.',
     bring:'Name one report your team prepares regularly, which systems feed it and the decision that depends on it. Describe one case where the totals disagreed.',
     steps:[
       ['Agree on definitions','We document how the business treats returns, cancelled lines, partial orders, units and reporting time zones.'],
@@ -53,7 +53,7 @@ export const technology = [
   },
   {
     slug:'custom-web-applications',topic:'web',key:'Web',short:'Web apps and portals',icon:'browser',
-    meta:'Custom web apps, websites and customer portals | Aresyn',
+    meta:'React and Next.js web apps and customer portals | Aresyn',
     title:'Build a portal that works for both sides',
     summary:'Build business websites, product configurators, ordering portals and internal tools that work on any screen.',
     intro:'Customers can configure a product, send a request and follow its progress. Your team can review the details, assign the work and keep the customer informed in the same application.',
@@ -70,7 +70,7 @@ export const technology = [
   },
   {
     slug:'cloud-it-support',topic:'cloud',key:'Cloud',short:'Cloud and IT support',icon:'cloud',
-    meta:'Cloud deployment, software maintenance and IT support | Aresyn',
+    meta:'Cloud migration, AWS Lambda and IT support | Aresyn',
     title:'Keep your software running through every release',
     summary:'Move applications to the cloud, improve release reliability and maintain software you already use.',
     intro:'We can take on an existing application, understand its dependencies and make changes easier to test, deploy and reverse. You keep control of the service accounts.',
@@ -87,7 +87,7 @@ export const technology = [
   },
   {
     slug:'mobile-app-development',topic:'mobile',key:'Mobile',short:'Mobile apps',icon:'phone',
-    meta:'Mobile app development for Android and iOS | Aresyn',
+    meta:'React Native app development for Android and iOS | Aresyn',
     title:'Keep field teams working offline',
     summary:'Create iOS and Android apps for customers and field teams, including offline work and barcode scanning.',
     intro:'A team member can scan a label, record a quantity and save a note in a warehouse with a weak signal. The app shows which records are saved and which still need to sync.',

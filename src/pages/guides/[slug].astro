@@ -5,6 +5,7 @@ import Arrow from '../../components/Arrow.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
 import {technology} from '../../data/technology';
+import GuideDiagram from '../../components/GuideDiagram.astro';
 import QuickContact from '../../components/QuickContact.astro';
 import {revisions} from '../../data/revisions';
 import {abs,article,breadcrumb} from '../../lib/seo';
@@ -40,13 +41,14 @@ const prompts: Record<string, {heading:string;body:string}>={
     {(stock||count||g.slug==='website-enquiries-to-crm')&&<QuickContact topic={stock?'stock':count?'count':'crm'} caption="Have a question about your setup?"/>}
    </aside>
    <article class="prose">
+    {g.graphic&&<GuideDiagram type={g.graphic}/>}
     {g.sections.map(([title,...paras])=><section><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}</section>)}
     <h2>Sources and further reading</h2>
     <ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul>
     <a href="/guides" class="link">All engineering guides <Arrow/></a>
    </article>
  </div>
- {count?<Cta topic="data" heading="What happens when a bin is short?" body="Tell us how your staff count stock and where dispatches are recorded. Please leave out actual inventory records."/>:stock?<Cta topic="integrations" heading="Does your shop promise the wrong quantity?" body="Name the store, warehouse system and change that causes a difference. An invented quantity is enough for a first conversation."/>:<Cta topic={g.topic} {...prompts[g.topic]}/>}
+ {count?<Cta topic="data" heading="What happens when a bin is short?" body="Tell us how your staff count stock and where dispatches are recorded. Please leave out actual inventory records."/>:stock?<Cta topic="integrations" heading="Does your shop promise the wrong quantity?" body="Name the store, warehouse system and change that causes a difference. An invented quantity is enough for a first conversation."/>:<Cta topic={g.topic} {...(g.prompt??prompts[g.topic])}/>}
 </Base>
 <style>
 .split{grid-template-columns:minmax(300px,.85fr) 1.5fr;align-items:start;padding-bottom:0}

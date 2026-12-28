@@ -52,10 +52,20 @@ const faqs=[
     <a class="link" href="/guides/website-enquiries-to-crm">Read the CRM guide <Arrow diagonal/></a>
   </div>
  </section>
+ <section class="wrap section split reads" aria-labelledby="guide-heading">
+  <div><div class="eyebrow">Engineering guides</div><h2 id="guide-heading">How would you <em>test it?</em></h2></div>
+  <div class="read-list">
+   <a href="/guides/test-rag-search"><span>Check whether AI found the right document</span> <Arrow diagonal/></a>
+   <a href="/guides/financial-data-pipelines"><span>Reproduce a report after a filing changes</span> <Arrow diagonal/></a>
+   <a href="/guides/livekit-sip-voice-agent"><span>Trace a silent call through a voice agent</span> <Arrow diagonal/></a>
+  </div>
+ </section>
  <section class="wrap section split questions"><div><div class="eyebrow">Working together</div><h2>Common questions</h2></div><div>{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
  <Cta topic="software" heading="What would you like to build?" body="Tell us who will use it, what you have now and the first change you want to see."/>
 </Base>
 <style>
+.reads{align-items:start;padding-bottom:0}.read-list a{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);font-weight:600;line-height:1.35;font-size:clamp(1.05rem,1.5vw,1.35rem);padding:21px 0;color:var(--green)}
+.read-list a:hover span,.read-list a:focus-visible span{text-decoration:underline;text-underline-offset:4px}.read-list a:first-child{padding-top:7px}.read-list :global(svg){flex-shrink:0}
 .front{grid-template-columns:1fr 1fr;gap:5%;padding-block:clamp(45px,5.2vw,86px) clamp(54px,6.2vw,96px)}
 .front h1{font-size:clamp(2.7rem,5.26vw,5.05rem)}
 .front .lead{max-width:43ch}

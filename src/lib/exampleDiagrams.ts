@@ -59,7 +59,47 @@ function enquiries(){
   text(951,189,'Portal',36,marine)+text(951,326,'Repeat',36,red)+text(951,463,'ERP',36,blue));
 }
 
+function search(){
+ const pine='#163e34', paper='#f3f5df', orange='#f7be7d';
+ return sheet(paper,pine,'RAG AND CITATIONS',
+  text(55,225,'14 days',93,pine)+text(55,327,'or 30?',96,pine)+
+  text(56,407,'Which policy covers',40,pine,500)+text(56,460,'an order from 8 July?',40,pine,500)+
+  box(690,140,435,142,'#dde5d3',20)+label(720,185,'ARCHIVED',pine)+text(718,246,'30 days',48,pine)+
+  draw('M711 229H895','#993e1c',5)+
+  box(638,300,487,195,pine,20)+label(670,355,'FROM 1 JULY',cream)+text(668,442,'14 days',73,cream)+
+  circle(1042,395,48,orange)+draw('M1019 396l16 15 30-34',pine,9));
+}
+
+function filing(){
+ const ink='#141f32', blue='#a7d8ff',orange='#ffc892';
+ return sheet(ink,cream,'FINANCIAL DATA',
+  text(54,226,'Replay the',79,cream)+text(54,320,'12 May report.',75,blue)+
+  text(56,410,'Which value was',40,cream,500)+text(56,464,'available then?',40,cream,500)+
+  draw('M625 438H1138','#899eb7',2)+
+  draw('M681 326H1010',blue,7)+draw('M1010 326V215H1128',orange,6)+
+  circle(681,326,12,blue)+circle(1010,215,12,orange)+
+  text(635,290,'120',57,blue)+text(1054,188,'125',57,orange,700,'middle')+
+  many(9,i=>draw('M843 '+(238+i*23)+'v9',cream,2.5))+
+  box(771,167,144,58,blue,29)+center(843,207,'12 May',33,ink)+
+  center(681,486,'8 May',32,cream)+center(1010,486,'20 May',32,cream));
+}
+
+function voice(){
+ const plum='#362046',orange='#f8bb89',paper='#fbeddf';
+ const wave=[13,27,48,22,60,90,49,31,13,7,19,42,75,60,38,21,9,6,5];
+ return sheet(plum,paper,'LIVEKIT AND SIP',
+  text(55,225,'The call',86,paper)+text(55,314,'connected.',84,paper)+
+  text(56,412,'Why is the voice',41,orange,500)+text(56,463,'agent silent?',41,orange,500)+
+  box(618,152,519,340,paper,35)+
+  label(656,212,'CALLER',plum)+label(1097,212,'AGENT',plum,'end')+
+  wave.map((a,i)=>draw('M'+(663+i*24)+' '+(315-a)+'v'+(2*a),i<10?plum:'#a34818',10)).join('')+
+  draw('M1080 440H673l20-16m-20 16 20 16',plum,4));
+}
+
 const graphics:Record<ExamplePath,()=>string>={
+ '/guides/test-rag-search':search,
+ '/guides/financial-data-pipelines':filing,
+ '/guides/livekit-sip-voice-agent':voice,
  '/guides/inventory-stock-sync':inventory,
  '/guides/physical-stock-count':timing,
  '/guides/website-enquiries-to-crm':enquiries,

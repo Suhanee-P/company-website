@@ -47,6 +47,9 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     <a class="link indent" href="/guides/how-to-write-a-software-project-brief">How to scope a project <Arrow/></a></div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
   <section class="wrap split section"><h2>What you receive</h2><div><p class="lead">{s.output}</p><p class="note">{s.limit}</p>
     <div class="actions"><a class="link" href={'/guides/'+guide[s.topic][0]}>{guide[s.topic][1]} <Arrow/></a>
+    {s.topic==='ai'&&<a class="link" href="/guides/test-rag-search">Check a RAG citation <Arrow/></a>}
+    {s.topic==='ai'&&<a class="link" href="/guides/livekit-sip-voice-agent">Trace a silent voice call <Arrow/></a>}
+    {s.topic==='data'&&<a class="link" href="/guides/financial-data-pipelines">Replay a report after a filing changes <Arrow/></a>}
     {s.topic==='mobile'&&<a class="link" href="/guides/physical-stock-count">Check when a stock scan reaches the ERP <Arrow/></a>}
     {(s.topic==='data'||s.topic==='integrations')&&<a class="link" href="/guides/inventory-stock-sync">Compare shop and warehouse stock <Arrow/></a>}
     {(s.topic==='web'||s.topic==='integrations')&&<a class="link" href="/guides/website-enquiries-to-crm">Test how enquiries reach your CRM <Arrow/></a>}

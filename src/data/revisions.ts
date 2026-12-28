@@ -58,6 +58,12 @@ const changes: [string, string[]][] = [
     '/guides/how-to-write-a-software-project-brief', '/guides/customer-portal-requirements',
     '/guides/when-to-automate-order-entry', '/guides/custom-software-vs-saas',
   ]],
+  ['2026-12-28T14:02:00+05:30', [
+    '/', '/services', '/freelance', '/guides', '/guides/inventory-stock-sync', '/guides/test-ai-document-extraction',
+    '/services/ai-solutions', '/services/erp-api-integration', '/services/data-analytics',
+    '/services/custom-web-applications', '/services/cloud-it-support', '/services/mobile-app-development',
+    '/guides/test-rag-search', '/guides/financial-data-pipelines', '/guides/livekit-sip-voice-agent',
+  ]],
 ];
 export const revisions: Record<string, { published: string; updated: string }> = {};
 for (const [stamp, routes] of changes) {

@@ -9,7 +9,7 @@ const description='Hire Aresyn for a freelance software project or ongoing part-
 const tasks=[
  {area:'Web application',task:'Add an approval step',body:'A customer changes a request. Keep the last approved version visible while a member of staff reviews the new one.',check:'Sign in as a second customer. Neither version should be visible to that account.',href:'/guides/customer-portal-requirements',link:'Plan a customer portal'},
  {area:'Backend and APIs',task:'Fix a duplicate update',body:'A connection drops after the database saves an update. The client sends the same request again.',check:'Repeat the request and check the saved record. The quantity should only change once.',href:'/services/erp-api-integration',link:'Explore API integrations'},
- {area:'AI and data',task:'Check an AI answer',body:'A PDF lists one delivery date. A later email requests an earlier one. Which date should the operator see?',check:'Trace both values to their sources. Ask a reviewer before changing the original date.',href:'/guides/test-ai-document-extraction',link:'Read the evaluation guide'}
+ {area:'AI and data',task:'Check an AI answer',body:'An assistant quotes an outdated returns policy. Can it find the correct edition for the order date?',check:'Try the day before the new policy, the first day it applies and a question neither edition answers.',href:'/guides/test-rag-search',link:'Test search and citations'}
 ];
 ---
 <Base title="Freelance and part-time software development | Aresyn" description={description} path={path} schema={[service({name:'Freelance and part-time software development',description,path}),breadcrumb([{name:'Home',href:'/'},{name:'Hire a developer',href:path}])]}>
@@ -43,7 +43,12 @@ const tasks=[
   </article>)}</div>
  </div></section>
  <section class="wrap split section">
-  <div><div class="eyebrow">Working together</div><h2>From a first task to a reviewed change</h2></div>
+  <div><div class="eyebrow">Working together</div><h2>From a first task to a reviewed change</h2>
+   <p class="lead">Work with us on a React or Next.js product, a Python API or a React Native release. For data teams, we can build a PostgreSQL pipeline or test an AI assistant.</p>
+   <div class="actions">
+    <a class="link" href="/guides/financial-data-pipelines">Check a financial data pipeline <Arrow/></a>
+    <a class="link" href="/guides/livekit-sip-voice-agent">Debug an inbound voice agent <Arrow/></a>
+   </div></div>
   <div class="steps">
    <article><span class="num">01</span><h3>Share the problem</h3><p>A short description of the issue, your stack and the result you expect is enough. Leave credentials and customer data out of the message.</p></article>
    <article><span class="num">02</span><h3>Agree on a small piece of work</h3><p>We’ll confirm scope, availability and how your team reviews changes. We can take responsibility for one release or agree on regular hours with your team.</p></article>

@@ -3,6 +3,9 @@ import type {Language} from './homeLanguages.ts';
 // Use the public page path as the key so reordering results cannot swap translations.
 // Each pair is Hindi followed by Gujarati. The example pages themselves are English.
 export const names:Readonly<Record<string,readonly [string,string]>>={
+ '/guides/test-rag-search':['RAG खोज के स्रोत जाँचें','RAG શોધના સ્રોત તપાસો'],
+ '/guides/financial-data-pipelines':['पुरानी वित्तीय रिपोर्ट दोबारा बनाएँ','જૂનો નાણાકીય અહેવાલ ફરી બનાવો'],
+ '/guides/livekit-sip-voice-agent':['LiveKit पर कॉल की आवाज़ जाँचें','LiveKit પર કૉલનો અવાજ તપાસો'],
  '/guides/inventory-stock-sync':['दुकान और गोदाम के स्टॉक का मिलान करें','દુકાન અને ગોડાઉનનો સ્ટૉક સરખાવો'],
  '/guides/physical-stock-count':['गिने हुए स्टॉक का ERP से मिलान करें','ગણેલા સ્ટૉકને ERP સાથે સરખાવો'],
  '/guides/website-enquiries-to-crm':['वेबसाइट से आई पूछताछ CRM में भेजें','વેબસાઇટની પૂછપરછ CRMમાં મોકલો'],

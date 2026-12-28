@@ -1,0 +1,84 @@
+---
+interface Props { type:'search'|'filing'|'voice'; compact?:boolean }
+const {type,compact=false}=Astro.props;
+const examples={
+ search:{label:'A question about an order on 8 July',explanation:'The July policy gives 14 days. A citation to the archived 30-day policy would fail this test.'},
+ filing:{label:'A headcount reported in May',explanation:'On 12 May the latest public count was 120. The correction to 125 only became available on 20 May.'},
+ voice:{label:'An incoming test call',explanation:'Find the caller in the room, check that the agent joined, then test whether the caller hears the reply.'}
+};
+---
+<figure class:list={['sketch',{compact}]} aria-hidden={compact?'true':undefined}>
+ {!compact&&<div class="label">{examples[type].label}</div>}
+ <svg viewBox="0 0 400 172" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ {type==='search'?
+  <g>
+   <path d="M31 68 C54 12 115 18 121 56 S189 114 226 62" stroke="#aebdaf" stroke-width="2.6" stroke-dasharray="3 8"/>
+   <g transform="translate(28 46) rotate(-8 45 48)">
+    <path d="M0 0h65l20 20v84H0Z" fill="#f8f7f2" stroke="#78877c" stroke-width="2.2"/>
+    <path d="M65 0v20h20M13 30h38M13 44h53M13 58h39M13 72h44M13 86h49" stroke="#94a497" stroke-width="3"/>
+   </g>
+   <g transform="translate(104 17) rotate(6 45 53)">
+    <path d="M0 0h68l21 21v89H0Z" fill="#fffdf7" stroke="#245a43" stroke-width="2.7"/>
+    <path d="M68 0v21h21M13 23h36M13 35h61M13 48h52M13 76h56M13 89h43" stroke="#245a43" stroke-width="3"/>
+    <path d="M13 61h48" stroke="#f6ba79" stroke-width="11"/>
+   </g>
+   <circle cx="151" cy="81" r="31" fill="#fdfbf4" stroke="#18221e" stroke-width="4"/>
+   <path d="m174 104 34 34" stroke="#18221e" stroke-width="10"/>
+   <path d="M132 81h38" stroke="#f6ba79" stroke-width="14"/>
+   <path d="M133 81h32" stroke="#8b330e" stroke-width="3"/>
+   <path d="M192 81H243" stroke="#245a43" stroke-width="2.5" stroke-dasharray="4 7" class="travel"/>
+   <path d="m232 73 12 8-12 8" stroke="#245a43" stroke-width="3"/>
+   <circle cx="312" cy="82" r="56" fill="#245a43"/>
+   <text x="312" y="86" font-size="42" font-weight="650" text-anchor="middle" fill="#fffdf7">14</text>
+   <text x="312" y="110" font-size="19" text-anchor="middle" fill="#fffdf7">days</text>
+   <circle cx="351" cy="40" r="18" fill="#f9c188" stroke="#e8eee4" stroke-width="4"/>
+   <path d="m344 40 5 5 10-11" stroke="#18221e" stroke-width="3"/>
+  </g>
+ :type==='filing'?
+  <g text-anchor="middle">
+   <path d="M32 124H368" stroke="#97ab9d" stroke-width="2"/>
+   <path d="M56 123V87L281 87V123Z" fill="#d0e1d2"/>
+   <path d="M281 123V31H359V123Z" fill="#f7debc"/>
+   <path d="M56 87H281" stroke="#245a43" stroke-width="4"/>
+   <path d="M281 87V31" stroke="#b43f0b" stroke-width="2.5" stroke-dasharray="4 6"/>
+   <path d="M281 31H359" stroke="#b43f0b" stroke-width="4"/>
+   <path d="M158 42V124" stroke="#245a43" stroke-width="2.4" stroke-dasharray="4 6"/>
+   <g stroke="#f8f7f2" stroke-width="3"><circle cx="56" cy="87" r="7" fill="#245a43"/><circle cx="158" cy="87" r="8" fill="#245a43"/><circle cx="281" cy="31" r="7" fill="#b43f0b"/></g>
+   <g font-size="25" font-weight="680" fill="#245a43">
+    <text x="56" y="69">120</text>
+    <rect x="112" y="7" width="92" height="36" rx="18" fill="#245a43"/>
+    <text x="158" y="34" fill="#fffdf7">120</text>
+    <text x="326" y="64" fill="#983607">125</text>
+   </g>
+   <g fill="#18221e" font-size="18"><text x="56" y="151">8 May</text><text x="158" y="151">12 May</text><text x="281" y="151">20 May</text></g>
+  </g>
+ :
+  <g>
+   <path d="M87 62H289" stroke="#245a43" stroke-width="3" stroke-dasharray="6 7" class="travel"/>
+   <path d="m129 52 13 10-13 10m143-20 13 10-13 10" stroke="#245a43" stroke-width="3"/>
+   <circle cx="58" cy="62" r="40" stroke="#245a43" stroke-width="2" fill="#fffdf7"/>
+   <path d="M38 43q1-4 9-4l9 13q2 3-6 9 3 7 10 11 7-8 10-5l11 8q1 8-7 10C56 84 34 61 38 43Z" fill="#245a43"/>
+   <rect x="156" y="20" rx="15" width="88" height="84" fill="#245a43"/>
+   <path d="M174 89V39h52v50M200 43v44" stroke="#fdfbf4" stroke-width="2" opacity=".45"/>
+   <circle cx="187" cy="57" r="7" fill="#fffdf7"/>
+   <circle cx="213" cy="57" r="7" fill="#ffd2a3"/>
+   <path d="M176 78c1-14 21-14 22 0" stroke="#fffdf7" stroke-width="4"/>
+   <path d="M202 78c1-14 21-14 22 0" stroke="#ffd2a3" stroke-width="4"/>
+   <circle cx="341" cy="62" r="40" fill="#f7cd9d"/>
+   {[14,26,42,22,32,16].map((h,i)=><path d={'M'+(318+i*9)+' '+(62-h/2)+'v'+h} stroke="#813409" stroke-width="4"/>)}
+   <g fill="#18221e" font-size="18" text-anchor="middle"><text x="58" y="125">Caller</text><text x="200" y="125">Room</text><text x="341" y="125">Agent</text></g>
+   <path d="M341 145C283 171 133 171 58 145m14-4-15 4 9 12" stroke="#b43f0b" stroke-width="2.6"/>
+  </g>}
+ </svg>
+ {!compact&&<figcaption>{examples[type].explanation}</figcaption>}
+</figure>
+<style>
+.sketch{margin:0 0 2.25rem;padding:clamp(16px,3vw,28px);background:var(--sage);border-radius:var(--r)}
+.label{color:var(--green);font-weight:680;font-size:clamp(1rem,2vw,1.22rem);line-height:1.32}
+svg{width:100%;height:auto;display:block;max-width:470px;margin:10px auto 14px}
+figcaption{color:var(--ink);font-size:1rem;line-height:1.48;max-width:58ch}
+.compact{padding:5px;margin:0;border-radius:10px;width:36%;max-width:140px;align-self:flex-start}
+.compact svg{margin:0;width:100%}
+@media(prefers-reduced-motion:no-preference){.sketch:not(.compact) .travel{animation:trace 2.4s ease-out 1}}
+@keyframes trace{from{stroke-dashoffset:52}to{stroke-dashoffset:0}}
+</style>
