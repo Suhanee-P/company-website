@@ -30,7 +30,7 @@ export function organization() {
       telephone: site.phoneE164,
       availableLanguage: ['English', 'Hindi', 'Gujarati'],
     }],
-    knowsAbout: ['AI workflow automation','ERP and API integration','Custom web applications','Mobile development','Data analytics','Cloud maintenance'],
+    knowsAbout: ['AI workflow automation','ERP and API integration','Custom web applications','Mobile application development','Data analytics','Cloud maintenance'],
   };
 }
 

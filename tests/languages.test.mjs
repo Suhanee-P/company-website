@@ -30,7 +30,7 @@ test('home languages have reciprocal links, individual canonicals and the right 
   for(const s of ['llms.txt','llms-full.txt'])assert.ok(read(s).includes(abs(path)+')'));
   assert.ok(page('/contact').includes('href="'+path+'#contact"'));
  }
- for(const path of ['/guides','/contact','/services','/services/ai-solutions','/tools/order-reader'])assert.doesNotMatch(page(path),/<link rel="alternate" hreflang=/);
+ for(const path of ['/guides','/contact','/services','/services/ai-solutions','/freelance'])assert.doesNotMatch(page(path),/<link rel="alternate" hreflang=/);
 });
 
 for(const [code,t] of Object.entries(translations)){
@@ -44,7 +44,7 @@ for(const [code,t] of Object.entries(translations)){
    const [key,name,summary,example]=t.topics[s.topic];
    for(const phrase of [key,name,summary,example,'href="#svc-'+s.topic+'"','id="svc-'+s.topic+'"','href="/services/'+s.slug+'" hreflang="en"'])assert.ok(html.includes(phrase),phrase);
   }
-  assert.ok(html.includes('href="/tools/order-reader"'));
+  assert.ok(html.includes('href="/freelance"'));
   assert.ok(html.includes('datetime="2027-03-06">'+t.original));
   assert.ok(html.includes('datetime="2027-03-04">'+t.earlier));
   assert.ok(html.indexOf('id="software"')<html.indexOf('id="hire"'));

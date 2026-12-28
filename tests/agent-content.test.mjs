@@ -18,15 +18,8 @@ test('every listed page keeps its heading and an introduction when headers and n
   assert.ok(intro?.length>40,path+' needs a readable introduction');
  }
 });
-test('key tasks have an explanation outside the interactive workspace',()=>{
- const field=content('/tools/field-notes');
- assert.match(field.split('class="fn-app"')[0],/SRT or WebVTT/);
- assert.match(field.split('class="fn-app"')[1],/<\/div>\s*<details class="fn-about"/);
- assert.match(field,/text classifier/);
- assert.match(content('/tools/software-brief'),/Change one order from 96 to 112 pieces/);
+test('visitors and agents can read about the available services and handover',()=>{
  assert.match(content('/freelance'),/Acceptance test/);
  assert.match(content('/services'),/We work from Gujarat/);
- assert.match(content('/resources'),/Software examples and downloads/);
- assert.match(content('/tools/match-records'),/Compare two CSV files/);
- assert.match(content('/tools/order-reader'),/PDF purchase order line/);
+ for(const path of ['/','/services','/freelance','/contact'])assert.doesNotMatch(content(path),/href="\/(?:tools|resources)\b/);
 });

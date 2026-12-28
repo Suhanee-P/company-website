@@ -12,7 +12,7 @@ const read=path=>readFileSync('dist/'+path+'.html','utf8');
 const nav={'Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'};
 const go=(url,headers={},method='GET',status=200)=>worker.fetch(new Request(root+url,{headers,method}),{ASSETS:{fetch:async()=>new Response(null,{status})}});
 test('quick contact links address only approved channels and pass fixed introductions',async()=>{
- for(const key of [...artKeys,'home','software','freelance','packs','stock','trim','materials','crm','matching','count','other']){
+ for(const key of [...artKeys,'home','software','freelance','stock','crm','count','other']){
   const contact=firstContact(key);
   assert.ok(contact);
   assert.ok(contact.mail.startsWith('mailto:'+site.email+'?'));
@@ -69,7 +69,7 @@ test('automated navigations keep full search and contact access without adding e
  assert.deepEqual(records,[{event:'aresyn_navigation',step:'page',topic:'contact'}]);
 });
 test('one selectable email address and copy option appear in the page content before the footer',()=>{
- for(const path of ['index','contact','services','freelance','resources','tools/trim-planner','tools/material-stock','tools/case-packs','guides/inventory-stock-sync','guides/physical-stock-count','guides/website-enquiries-to-crm','tools/match-records',...technology.map(s=>'services/'+s.slug)]){
+ for(const path of ['index','contact','services','freelance','guides/inventory-stock-sync','guides/physical-stock-count','guides/website-enquiries-to-crm',...technology.map(s=>'services/'+s.slug)]){
   const page=read(path).split('<footer')[0];
   for(const id of ['address','copy-email','email-result']){
    assert.equal(page.split('id="'+id+'"').length,2,path+' · '+id);
@@ -84,7 +84,7 @@ test('one selectable email address and copy option appear in the page content be
  }
 });
 test('contact choices precede an optional draft and work on home, services, freelance and contact',()=>{
- for(const [name,topic] of [['index','home'],['services','software'],['freelance','freelance'],['contact','other'],['tools/case-packs','packs'],['tools/trim-planner','trim'],['tools/material-stock','materials']]){
+ for(const [name,topic] of [['index','home'],['services','software'],['freelance','freelance'],['contact','other']]){
   const html=read(name);
   assert.ok(html.includes('href="/talk/whatsapp/'+topic+'"'),name);
   assert.ok(html.includes('href="mailto:'+site.email+'?subject='),name);

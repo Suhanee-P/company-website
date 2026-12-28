@@ -12,7 +12,7 @@ import worker,{retired} from '../worker/index.js';
 const read=path=>readFileSync('dist/'+path,'utf8');
 const root='https://aresyntechnologies.com';
 test('retired destinations cannot be reached through contact, search, profiles or discovery documents',()=>{
- assert.equal(retired.size,18);
+ assert.equal(retired.size,29);
  for(const p of retired){
   assert.ok(!existsSync('dist'+p+'.html'));
   assert.ok(!Object.hasOwn(revisions,p));
@@ -23,7 +23,7 @@ test('retired destinations cannot be reached through contact, search, profiles o
   assert.equal(firstContact(k),null);
   assert.ok(!topics.includes(k));
  }
- const banned=/Aresyn Trade|India\s*(?:and the |–|-|\/)\s*(?:EU|European Union)|trade services|trade research|buyer research|supplier research|european buyers|India sourcing|cotton-(?:lot|bedding)|[\/"]trade(?:\b|_)|\/research\b|વેપાર સેવાઓ|व्यापार सेवाएँ/i;
+ const banned=/\/(?:tools|resources)\b|Aresyn Trade|India\s*(?:and the |–|-|\/)\s*(?:EU|European Union)|trade services|trade research|buyer research|supplier research|european buyers|India sourcing|cotton-(?:lot|bedding)|[\/"]trade(?:\b|_)|\/research\b|વેપાર સેવાઓ|व्यापार सेवाएँ/i;
  for(const file of readdirSync('dist',{recursive:true})){
   if(/\.(?:txt|vcf|js|html|xml|svg)$/.test(file)&&!file.includes('license'))assert.doesNotMatch(read(file),banned,file);
   assert.doesNotMatch(file,/^(?:trade|cotton-|sample-box|linen-samples|data\/india-import-shares)/);
@@ -45,7 +45,7 @@ test('retired bookmarks and queries show a navigable 410, never a redirect to th
 });
 test('hiring page has business details, structured data, direct enquiry and clear examples',()=>{
  const html=read('freelance.html');
- for(const phrase of ['Our engineers in India','Acceptance test','Handover','fictional data','/talk/whatsapp/freelance','/contact?topic=freelance#call-options','"@type":"Service"'])assert.ok(html.includes(phrase),phrase);
+ for(const phrase of ['Our engineers in India','Acceptance test','Handover','fictional examples','/talk/whatsapp/freelance','/contact?topic=freelance#call-options','"@type":"Service"'])assert.ok(html.includes(phrase),phrase);
  for(const entry of ['index.html','about.html','services.html','gu.html','hi.html','llms.txt','llms-full.txt','sitemap-0.xml'])assert.ok(read(entry).includes('/freelance'),entry);
  assert.ok(read('contact.html').includes('option value="freelance"'));
  for(const name of ['index.html','about.html','freelance.html','hi.html','gu.html','llms.txt','llms-full.txt'])assert.doesNotMatch(read(name),/JobPosting|four years|résumé|curriculum vitae|"@type":"Person"|LinkedIn|github\.com\/|employment history|चार साल|ચાર વર્ષ/i,name);

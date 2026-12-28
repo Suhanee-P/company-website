@@ -71,12 +71,9 @@ test('original vectors have limited, optional movement and unique statically ren
  }
  assert.equal(titles.size,6);assert.equal(silhouettes.size,6);
 });
-test('resources have searchable HTML context and live alternatives to downloads',()=>{
- const html=read('resources.html');
- for(const path of ['/aresyn-software-and-it.pdf','/order-review-pilot.pdf']){
-  assert.ok(html.includes('href="'+path+'"')&&existsSync('dist'+path));
-  assert.ok(html.includes('"contentUrl":"https://aresyntechnologies.com'+path+'"'));
+test('services and discovery documents link directly to published content',()=>{
+ for(const file of ['services.html','llms.txt','llms-full.txt','sitemap-0.xml']){
+   assert.doesNotMatch(read(file),/\/(?:resources|tools|downloads)\b/);
+   assert.ok(read(file).includes('/services/ai-solutions'));
  }
- for(const phrase of ['SO-1042','320 kg','96 pieces','/tools/order-reader','/tools/material-stock#equal-totals','/tools/field-notes'])assert.ok(html.includes(phrase));
- for(const file of ['llms.txt','llms-full.txt','sitemap-0.xml'])assert.ok(read(file).includes('aresyntechnologies.com/resources'));
 });

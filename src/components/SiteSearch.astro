@@ -2,9 +2,9 @@
 import type {Language} from '../data/homeLanguages';
 const {lang}=Astro.props as {lang:Language};
 const words={
- en:{name:'Search Aresyn',find:'Find a service, tool or guide',example:'Stock, mobile apps, ERP…',close:'Close search',start:'Try a task',match:'Best matches',empty:'No match yet. Try a shorter phrase or ask Hardik.',note:'Your search stays on this device.',contact:'Ask Hardik'},
- hi:{name:'Aresyn में खोजें',find:'सेवा, टूल या गाइड खोजें',example:'स्टॉक, ऐप या ERP',close:'खोज बंद करें',start:'कुछ उदाहरण',match:'खोज के नतीजे',empty:'कोई नतीजा नहीं मिला। कम शब्दों में खोजें या हार्दिक से पूछें।',note:'खोज इसी डिवाइस पर रहती है। ज़्यादातर पेज अंग्रेज़ी में हैं।',contact:'हार्दिक से पूछें'},
- gu:{name:'Aresynમાં શોધો',find:'સેવા, ટૂલ કે માર્ગદર્શિકા શોધો',example:'સ્ટોક, ઍપ કે ERP',close:'શોધ બંધ કરો',start:'થોડાં ઉદાહરણો',match:'શોધનાં પરિણામો',empty:'કોઈ પરિણામ મળ્યું નથી. ઓછા શબ્દોમાં શોધો અથવા હાર્દિકને પૂછો.',note:'શોધ આ જ ઉપકરણ પર રહે છે. મોટાભાગનાં પાનાં અંગ્રેજીમાં છે.',contact:'હાર્દિકને પૂછો'}
+ en:{name:'Search Aresyn',find:'Find a service or guide',example:'Stock, mobile apps, ERP…',close:'Close search',start:'Try a task',match:'Best matches',empty:'No match yet. Try a shorter phrase or ask Hardik.',note:'Your search stays on this device.',contact:'Ask Hardik'},
+ hi:{name:'Aresyn में खोजें',find:'सेवा या गाइड खोजें',example:'स्टॉक, ऐप या ERP',close:'खोज बंद करें',start:'कुछ उदाहरण',match:'खोज के नतीजे',empty:'कोई नतीजा नहीं मिला। कम शब्दों में खोजें या हार्दिक से पूछें।',note:'खोज इसी डिवाइस पर रहती है। ज़्यादातर पेज अंग्रेज़ी में हैं।',contact:'हार्दिक से पूछें'},
+ gu:{name:'Aresynમાં શોધો',find:'સેવા કે માર્ગદર્શિકા શોધો',example:'સ્ટોક, ઍપ કે ERP',close:'શોધ બંધ કરો',start:'થોડાં ઉદાહરણો',match:'શોધનાં પરિણામો',empty:'કોઈ પરિણામ મળ્યું નથી. ઓછા શબ્દોમાં શોધો અથવા હાર્દિકને પૂછો.',note:'શોધ આ જ ઉપકરણ પર રહે છે. મોટાભાગનાં પાનાં અંગ્રેજીમાં છે.',contact:'હાર્દિકને પૂછો'}
 }[lang];
 ---
 <button class="find-page" type="button" aria-label={words.name} title={words.name} aria-haspopup="dialog" aria-controls="directory" hidden>

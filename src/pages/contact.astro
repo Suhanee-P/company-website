@@ -7,14 +7,13 @@ import HomeLanguages from '../components/HomeLanguages.astro';
 import DraftChannels from '../components/DraftChannels.astro';
 import CallOptions from '../components/CallOptions.astro';
 import Base from '../layouts/Base.astro';
-import Arrow from '../components/Arrow.astro';
 import {site} from '../data/site';
 import {technology} from '../data/technology';
 const greeting='Hello Hardik, I have a question about Aresyn’s services.';
 ---
-<Base path="/contact" title="Contact Aresyn Technologies | Software development" description="Discuss software development, part-time engineering, integration or cloud support with Hardik Prajapati in Gujarat. Ask online, by email or on WhatsApp." pageType="ContactPage">
+<Base path="/contact" title="Contact Aresyn Technologies | Software development" description="Discuss software development, part-time engineering, integration or cloud support with Hardik in Gujarat. Ask online, by email or on WhatsApp." pageType="ContactPage">
 <section class="wrap split section">
-  <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to <span>Hardik Prajapati</span></h1>
+  <div><div class="eyebrow">Contact Aresyn</div><h1>Talk to <span>our team</span></h1>
     <p class="lead">Discuss a project or ask about part-time development in English, Hindi or Gujarati. Hardik will reply with a practical next step.</p>
     <QuickContact topic="other" showAddress={false} caption=""/>
     <OnlineQuestion/>
@@ -29,7 +28,6 @@ const greeting='Hello Hardik, I have a question about Aresyn’s services.';
       <div><div class="tag">Based in</div><p>Gujarat, India · IST (UTC+5:30)</p></div>
     </div>
     <a href="#call-options" class="link call-link">Suggest a call <span aria-hidden="true">↓</span></a>
-    <a class="link indent" id="brief-link" href="/tools/software-brief">Build a software brief <Arrow/></a>
     <p class="small indent">For general enquiries, email <a data-contact-action="email" href={'mailto:'+site.general}>{site.general}</a>.</p>
   </div>
   <div class="tool">
@@ -74,9 +72,6 @@ const copyOnline=document.querySelector<HTMLButtonElement>('#copy-online')!;
 const setDraft=mountDraftLinks();
 function update(){
  const item=topic.selectedOptions[0].text;
- const build=document.querySelector<HTMLAnchorElement>('#brief-link')!;
- build.hidden=!topic.selectedOptions[0].dataset.hint&&topic.value!=='software';
- build.href='/tools/software-brief'+(topic.selectedOptions[0].dataset.hint?'?topic='+topic.value:'');
  question.placeholder=topic.selectedOptions[0].dataset.hint||examples[topic.value]||examples.other;
  const msg=['Hello Aresyn,', [val('name'),val('org')].filter(Boolean).join(' · '),topic.value==='other'?'I have a project enquiry.':'I’d like to discuss '+({software:'a software or IT requirement',freelance:'a freelance project or part-time development'}[topic.value]||item)+'.',val('question'),val('times')?'Could you confirm whether one of these times works?\n'+val('times'):null].filter(Boolean).join('\n\n');
  preview.textContent=setDraft('Aresyn enquiry — '+item,msg);status.textContent='';

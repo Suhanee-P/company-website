@@ -6,7 +6,6 @@ export const names:Readonly<Record<string,readonly [string,string]>>={
  '/guides/inventory-stock-sync':['दुकान और गोदाम के स्टॉक का मिलान करें','દુકાન અને ગોડાઉનનો સ્ટૉક સરખાવો'],
  '/guides/physical-stock-count':['गिने हुए स्टॉक का ERP से मिलान करें','ગણેલા સ્ટૉકને ERP સાથે સરખાવો'],
  '/guides/website-enquiries-to-crm':['वेबसाइट से आई पूछताछ CRM में भेजें','વેબસાઇટની પૂછપરછ CRMમાં મોકલો'],
- '/tools/order-reader':['खरीद ऑर्डर की PDF और ईमेल मिलाएँ','ખરીદ ઑર્ડરની PDF અને ઈમેઇલ સરખાવો'],
  '/freelance':['फ़्रीलांस डेवलपर के साथ काम करें','ફ્રીલાન્સ ડેવલપર સાથે કામ કરો'],
  '/contact':['हार्दिक से संपर्क करें','હાર્દિકનો સંપર્ક કરો'],
  '/services/erp-api-integration':['ERP और API को जोड़ें','ERP અને API જોડો'],
@@ -15,14 +14,6 @@ export const names:Readonly<Record<string,readonly [string,string]>>={
  '/services/mobile-app-development':['मोबाइल ऐप बनवाएँ','મોબાઇલ ઍપ બનાવડાવો'],
  '/services/data-analytics':['डेटा और रिपोर्ट','ડેટા અને રિપોર્ટ'],
  '/services/cloud-it-support':['क्लाउड और आईटी सहायता','ક્લાઉડ અને આઇટી સપોર્ટ'],
- '/tools/order-changes':['पुराने और बदले हुए ऑर्डर मिलाएँ','જૂના અને બદલાયેલા ઑર્ડર સરખાવો'],
- '/tools/case-packs':['कार्टन और पैलेट में कितने पीस आएँगे?','કાર્ટન અને પૅલેટમાં કેટલા નંગ સમાશે?'],
- '/tools/trim-planner':['गत्ते की कटाई की योजना बनाएँ','કોરુગેટેડ બોર્ડના કાપની ગોઠવણ કરો'],
- '/tools/material-stock':['कच्चे माल के स्टॉक का मिलान करें','કાચા માલના સ્ટૉકનો હિસાબ મેળવો'],
- '/tools/match-records':['दो CSV सूचियों का मिलान करें','બે CSV યાદી સરખાવો'],
- '/tools/order-check':['सिस्टम में डालने से पहले ऑर्डर जाँचें','સિસ્ટમમાં દાખલ કરતાં પહેલાં ઑર્ડર તપાસો'],
- '/tools/field-notes':['अगली शिफ़्ट के लिए ऑफ़लाइन नोट्स','પછીની શિફ્ટ માટે ઑફલાઇન નોંધો'],
- '/tools/software-brief':['अपने सॉफ़्टवेयर की ज़रूरत लिखें','સૉફ્ટવેર માટે તમારી જરૂરિયાત લખો'],
  '/guides/check-erp-import-files':['ERP में डालने से पहले फ़ाइल जाँचें','ERPમાં દાખલ કરતાં પહેલાં ફાઇલ તપાસો'],
  '/guides/customer-portal-requirements':['ग्राहक पोर्टल में क्या होना चाहिए?','ગ્રાહક પોર્ટલમાં શું હોવું જોઈએ?'],
  '/guides/test-a-backup-restore':['बैकअप से डेटा वापस लाकर देखें','બૅકઅપમાંથી ડેટા પાછો મેળવીને જુઓ'],
@@ -31,8 +22,6 @@ export const names:Readonly<Record<string,readonly [string,string]>>={
  '/guides/custom-software-vs-saas':['सॉफ़्टवेयर बनवाएँ या तैयार लें?','સૉફ્ટવેર બનાવડાવવું કે તૈયાર લેવું?'],
  '/services':['सॉफ़्टवेयर और आईटी सेवाएँ','સૉફ્ટવેર અને આઇટી સેવાઓ'],
  '/guides/when-to-automate-order-entry':['ऑर्डर एंट्री कब अपने आप होनी चाहिए?','ઑર્ડરની નોંધ ક્યારે આપમેળે કરવી?'],
- '/resources':['हमारी टीम और काम के उदाहरण','અમારી ટીમ અને કામનાં ઉદાહરણો'],
- '/tools':['सभी टूल','બધાં સાધનો'],
  '/guides':['सभी गाइड और जाँच सूचियाँ','બધી માર્ગદર્શિકા અને તપાસ યાદીઓ'],
  '/about':['Aresyn Technologies के बारे में','Aresyn Technologies વિશે'],
  '/privacy':['गोपनीयता और संपर्क के विकल्प','ગોપનીયતા અને સંપર્કના વિકલ્પો'],
@@ -48,15 +37,15 @@ const onPage:Readonly<Record<string,string>>={
  '/services/data-analytics':'#svc-data','/services/cloud-it-support':'#svc-cloud'
 };
 const kinds={
- en:['Tool','Guide','Service','Page','Here'],
- hi:['टूल','गाइड','सेवा','पेज','इसी पेज पर'],
- gu:['સાધન','માર્ગદર્શિકા','સેવા','પાનું','આ જ પાને']
+ en:['Guide','Service','Page','Here'],
+ hi:['गाइड','सेवा','पेज','इसी पेज पर'],
+ gu:['માર્ગદર્શિકા','સેવા','પાનું','આ જ પાને']
 };
 export function searchLink(title:string,destination:string,language:Language){
  const path=destination.split('#')[0];
  const fragment=language!=='en'&&Object.hasOwn(onPage,path)?onPage[path]:null;
- const kind=fragment?4:path.startsWith('/tools/')?0:path.startsWith('/guides/')?1:
-  path.startsWith('/services/')||path==='/freelance'?2:3;
+ const kind=fragment?3:path.startsWith('/guides/')?0:
+  path.startsWith('/services/')||path==='/freelance'?1:2;
  const name=language==='en'?title:names[path]?.[language==='hi'?0:1]??title;
  const hreflang=fragment?language:path==='/hi'?'hi':path==='/gu'?'gu':'en';
  return {name,href:fragment??destination,type:kinds[language][kind],hreflang};

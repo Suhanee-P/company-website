@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import OrderReplay from '../../components/OrderReplay.astro';
 import ServiceDiagram from '../../components/ServiceDiagram.astro';
 import QuickContact from '../../components/QuickContact.astro';
 import {artAlt} from '../../lib/serviceArt';
@@ -26,7 +25,7 @@ const guide:Record<string,[string,string]>={
  integrations:['check-erp-import-files','Check files before an ERP import'],
  data:['check-erp-import-files','Reconcile a first batch'],
  web:['customer-portal-requirements','Compare customer and staff views'],
- cloud:['test-a-backup-restore','Try a recovery test'],
+ cloud:['test-a-backup-restore','Plan a recovery test'],
  mobile:['how-to-write-a-software-project-brief','Write a mobile app brief']
 };
 const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
@@ -36,7 +35,7 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     <h1>{s.title}</h1><p class="lead">{s.intro}</p>
     <QuickContact topic={topic} caption="Ask the engineer who will work on it."/>
     <div class="actions"><a class="link" href={'/contact?topic='+topic+'#call-options'}>Suggest a call <Arrow diagonal/></a>
-    <a class="link" href={s.topic==='integrations'?'#replay':s.topic==='ai'?'/tools/order-reader':'#capabilities'}>{s.topic==='integrations'?'Try a repeat update':s.topic==='ai'?'Try the order reader':'What we build'} {s.topic==='ai'?<Arrow/>:<span aria-hidden="true">↓</span>}</a></div>
+    <a class="link" href="#capabilities">What we build <span aria-hidden="true">↓</span></a></div>
   </div>
   <ServiceDiagram topic={topic}/>
   </section>
@@ -44,20 +43,13 @@ const related=technology.filter(service=>service.topic!==s.topic).slice(0,3);
     <div class="eyebrow">What we build</div><h2>{view.heading}</h2>
     <ol class="offers">{view.includes.map(([label,copy],i)=><li><span class="num">0{i+1}</span><div><h3>{label}</h3><p>{copy}</p></div></li>)}</ol>
   </section>
-  {s.topic==='integrations'&&<OrderReplay/>}
   <div class="pale"><section class="wrap section split" id="approach"><div><div class="eyebrow">Getting started</div><h2>What to bring</h2><p class="lead">{s.bring}</p>
-    <a class="link indent" href={'/tools/software-brief?topic='+s.topic}>Prepare a software brief <Arrow/></a></div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
+    <a class="link indent" href="/guides/how-to-write-a-software-project-brief">How to scope a project <Arrow/></a></div><div class="steps">{s.steps.map(([title,body],i)=><article><span class="num">0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section></div>
   <section class="wrap split section"><h2>What you receive</h2><div><p class="lead">{s.output}</p><p class="note">{s.limit}</p>
-    {s.topic==='ai'&&<div class="actions"><a class="btn" href="/tools/order-check">Check a sample order <Arrow/></a><a class="link" href="/tools/order-changes">Compare two versions <Arrow/></a><a class="link" href="/tools/case-packs">Compare pack sizes <Arrow/></a><a class="link" href="/order-review-pilot.pdf">Order pilot (PDF) ↓</a></div>}
-    {s.topic==='data'&&<a class="link indent" href="/tools/match-records">Match two CSV files and review conflicts <Arrow/></a>}
-    {(s.topic==='ai'||s.topic==='mobile')&&<a class="link indent" href="/tools/field-notes">Try a shift handover in English or German <Arrow/></a>}
     <div class="actions"><a class="link" href={'/guides/'+guide[s.topic][0]}>{guide[s.topic][1]} <Arrow/></a>
-    {s.topic==='mobile'&&<a class="link" href="/guides/physical-stock-count#count-check">Check when a stock scan reaches the ERP <Arrow/></a>}
-    {s.topic==='data'&&<a class="link" href="/tools/material-stock">Check raw material receipts and issues <Arrow/></a>}
-    {s.topic==='web'&&<a class="link" href="/tools/trim-planner">Try a cutting planner for corrugated board <Arrow/></a>}
-    {(s.topic==='data'||s.topic==='integrations')&&<a class="link" href="/guides/inventory-stock-sync#stock-check">Compare shop and warehouse stock <Arrow/></a>}
+    {s.topic==='mobile'&&<a class="link" href="/guides/physical-stock-count">Check when a stock scan reaches the ERP <Arrow/></a>}
+    {(s.topic==='data'||s.topic==='integrations')&&<a class="link" href="/guides/inventory-stock-sync">Compare shop and warehouse stock <Arrow/></a>}
     {(s.topic==='web'||s.topic==='integrations')&&<a class="link" href="/guides/website-enquiries-to-crm">Test how enquiries reach your CRM <Arrow/></a>}
-    {s.topic==='integrations'&&<a class="link" href="/tools/match-records?example=proof">Match proof of delivery to the right stop <Arrow/></a>}
     {s.topic==='integrations'&&<a class="link" href="/guides/custom-software-vs-saas">Compare software options <Arrow/></a>}</div>
     <a class="link indent" href={family.href}>All software and IT services <Arrow/></a></div></section>
   <aside class="wrap related"><h3>Related capabilities</h3>{related.map(other=><a class="link" href={'/services/'+other.slug}>{other.short} <Arrow diagonal/></a>)}</aside>

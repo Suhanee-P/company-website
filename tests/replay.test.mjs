@@ -1,6 +1,5 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {approve,decide,messages,newOrder,receive,runTryout,testNote} from '../src/lib/orderReplay.ts';
 const cases={repeat:'repeat',earlier:'older',conflict:'conflict',later:'gap'};
 const sample=(id,revision,pieces)=>({id,snapshot:{order:'SO-1042',revision,pieces}});
@@ -52,16 +51,4 @@ test('deliveries with new message IDs for the same order and version are still r
  let {saved}=runTryout('repeat');
  for(let i=0;i<100;i++)saved=approve(receive(saved,sample('repeat-'+i,2,112)));
  assert.equal(saved.writes,1);assert.equal(saved.saved.pieces,112);assert.equal(saved.received,101);
-});
-test('the replay is reachable on the intended service and needs no account or live request',()=>{
- const read=f=>readFileSync(f,'utf8');
- const page=read('dist/services/erp-api-integration.html');
- assert.match(page,/id="replay"/);assert.match(page,/href="#replay"/);
- assert.match(page,/SO-1042/);assert.match(page,/No live system/);
- for(const key of Object.keys(cases))assert.ok(page.includes('data-try="'+key+'"'));
- assert.doesNotMatch(read('dist/services/ai-solutions.html'),/id="replay"/);
- for(const f of ['dist/llms.txt','dist/llms-full.txt'])assert.match(read(f),/order replay check/);
- for(const f of ['src/components/OrderReplay.astro','src/lib/orderReplay.ts']){
-  assert.doesNotMatch(read(f),/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|sendBeacon|<form/);
- }
 });

@@ -6,8 +6,8 @@ import {site} from '../../data/site';
 export const GET:APIRoute=()=>{
   const fields=[
     'BEGIN:VCARD','VERSION:3.0',
-    'N:Prajapati;Hardik;;;','FN:Hardik Prajapati',
-    'ORG:'+site.name,'TITLE:Software Engineer',
+    'N:Aresyn Technologies;;;;','FN:Aresyn Technologies',
+    'ORG:'+site.name,'X-ABShowAs:COMPANY',
     'TEL;TYPE=WORK,CELL:'+site.phoneE164,
     'EMAIL;TYPE=INTERNET,WORK:'+site.email,
     'URL:'+site.url,

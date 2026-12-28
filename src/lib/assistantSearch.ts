@@ -4,11 +4,11 @@ import {objectWith,type PublicTool} from './browserTools.ts';
 
 export const findAresyn={
   name:'search_aresyn',
-  description:'Find Aresyn software and IT services, freelance development, practical examples, guides or contact information in the public site directory.',
+  description:'Find Aresyn software and IT services, freelance development, technical guides or contact information in the public site directory.',
   annotations:{readOnlyHint:true},
   inputSchema:{
     type:'object',additionalProperties:false,required:['query'],
-    properties:{query:{type:'string',minLength:1,maxLength:120,description:'Short topic or task, such as CRM forms, ERP stock or carton quantities. Omit private details.'}}
+    properties:{query:{type:'string',minLength:1,maxLength:120,description:'Short topic or task, such as AI agents, CRM integration or mobile development. Omit private details.'}}
   },
   outputSchema:{
     type:'object',required:['matches'],additionalProperties:false,

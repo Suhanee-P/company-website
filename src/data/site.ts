@@ -9,7 +9,7 @@ export const site = {
   location: {city:'',region:'Gujarat',country:'India',countryCode:'IN'}
 } as const;
 export const nav = [
-  ['/services','Software & IT'], ['/freelance','Hire a developer'], ['/tools','Tools'], ['/guides','Guides'], ['/about','About']
+  ['/services','Software & IT'], ['/freelance','Hire a developer'], ['/guides','Guides'], ['/about','About']
 ] as const;
 // Replace an isolated UTF-16 half without splitting valid characters such as emoji.
 const plain=(text:string)=>text.replace(/[\uD800-\uDFFF]/gu,'�');

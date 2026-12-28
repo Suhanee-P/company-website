@@ -6,13 +6,13 @@ import {site} from '../src/data/site.ts';
 
 const read=path=>readFileSync('dist/'+path,'utf8');
 const html=read('contact.html');
-const file='downloads/hardik-prajapati.vcf';
+const file='downloads/aresyn.vcf';
 
 test('contact file has exactly the approved business details and works without client scripts',()=>{
  const card=read(file);
  assert.deepEqual(card.split('\r\n'),[
-   'BEGIN:VCARD','VERSION:3.0','N:Prajapati;Hardik;;;','FN:Hardik Prajapati',
-   'ORG:Aresyn Technologies','TITLE:Software Engineer','TEL;TYPE=WORK,CELL:+918160772870',
+   'BEGIN:VCARD','VERSION:3.0','N:Aresyn Technologies;;;;','FN:Aresyn Technologies',
+   'ORG:Aresyn Technologies','X-ABShowAs:COMPANY','TEL;TYPE=WORK,CELL:+918160772870',
    'EMAIL;TYPE=INTERNET,WORK:hardik@aresyntechnologies.com','URL:https://aresyntechnologies.com',
    'END:VCARD',''
  ]);
@@ -21,12 +21,12 @@ test('contact file has exactly the approved business details and works without c
  assert.ok(card.includes(':'+site.email+'\r\n'));
  assert.ok(card.includes(':'+site.url+'\r\n'));
  assert.ok(card.includes('ORG:'+site.name+'\r\n'));
- assert.match(html,/<a [^>]*href="\/downloads\/hardik-prajapati\.vcf" download="Hardik-Prajapati\.vcf" type="text\/vcard" rel="nofollow"/);
+ assert.match(html,/<a [^>]*href="\/downloads\/aresyn\.vcf" download="Aresyn-Technologies\.vcf" type="text\/vcard" rel="nofollow"/);
  assert.ok(html.indexOf(file)<html.indexOf('id="composer"'));
  assert.doesNotMatch(read('sitemap-0.xml'),/\.vcf/);
  const headers=read('_headers').split('/'+file+'\n')[1].split('\n/')[0];
  assert.match(headers,/Content-Type: text\/vcard; charset=utf-8/);
- assert.match(headers,/Content-Disposition: attachment; filename="Hardik-Prajapati\.vcf"/);
+ assert.match(headers,/Content-Disposition: attachment; filename="Aresyn-Technologies\.vcf"/);
  assert.match(headers,/X-Robots-Tag: noindex/);
 });
 
@@ -37,7 +37,7 @@ test('the inline WhatsApp QR is a fixed phone link with no draft or tracking fie
  const target='https://wa.me/918160772870';
  assert.equal(site.whatsapp,target);
  assert.ok(html.includes('href="'+target+'"'));
- assert.match(svg,/role="img" aria-label="Scan this code to open a WhatsApp chat with Hardik Prajapati"/);
+ assert.match(svg,/role="img" aria-label="Scan this code to open a WhatsApp chat with Aresyn"/);
  assert.doesNotMatch(svg,/\bhref|<script|<image|data:|https?:\/\//);
  const {size,data}=encode(target,{ecc:'Q',border:4});
  assert.ok(svg.includes('viewBox="0 0 '+size+' '+size+'"'));

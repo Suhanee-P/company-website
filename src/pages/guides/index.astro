@@ -12,7 +12,7 @@ const sections=[
 ];
 ---
 <Base title="Software development guides | Aresyn Technologies" description="Use examples and checklists to plan a software project, test AI document extraction, connect business systems and check a release." path="/guides" pageType="CollectionPage">
-<Intro label="Field guides" title="Software guides" intro="Choose a question, work through an example and save a checklist for your team."/>
+<Intro label="Field guides" title="Software guides" intro="Choose a question, work through an example and use the checklist with your team."/>
 {sections.map(group=><section class="wrap guide-group">
  <h2>{group.label}</h2>
  <div class="cards">{group.items.map(g=><a class="card" href={'/guides/'+g.slug} aria-labelledby={'guide-'+g.slug}>

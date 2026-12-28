@@ -15,11 +15,7 @@ const introductions:Record<string,[string,string]>={
  stock:['Inventory sync','Our shop and warehouse show different stock counts. Could you help us check how the two systems handle orders and holds?'],
  count:['Physical stock count','Could you help us compare warehouse counts with dispatches recorded in our ERP?'],
  crm:['Website forms and CRM','Can you help us check how an enquiry gets from our website to the right person in our CRM?'],
- matching:['Matching two lists','Can we discuss how to match two lists and send uncertain records for review?'],
- materials:['Raw material stock check','Can you help us compare raw material receipts and issues in our spreadsheet and ERP?'],
- trim:['Corrugated board planning','Could we discuss a cutting planner for our box orders, reel stock and production limits?'],
- packs:['Carton quantities','Can you help us check pack sizes and quantities before order entry?'],
- other:['General enquiry','I have a question about Aresyn’s services.']
+ other:['General enquiry','I have a software question for Aresyn.']
 };
 export function firstContact(topic:string){
  if(!Object.hasOwn(introductions,topic))return null;

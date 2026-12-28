@@ -2,16 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Arrow from '../../components/Arrow.astro';
-import FieldScore from '../../components/FieldScore.astro';
-import ImportReview from '../../components/ImportReview.astro';
-import PortalViews from '../../components/PortalViews.astro';
-import RestoreDrill from '../../components/RestoreDrill.astro';
-import CountTiming from '../../components/CountTiming.astro';
-import StockCheck from '../../components/StockCheck.astro';
-import EnquiryCheck from '../../components/EnquiryCheck.astro';
-import FieldChecklist from '../../components/FieldChecklist.astro';
 import Cta from '../../components/Cta.astro';
 import {guides} from '../../data/guides';
+import {technology} from '../../data/technology';
+import QuickContact from '../../components/QuickContact.astro';
 import {revisions} from '../../data/revisions';
 import {abs,article,breadcrumb} from '../../lib/seo';
 export function getStaticPaths(){return guides.map(g=>({params:{slug:g.slug},props:{g}}))}
@@ -19,6 +13,8 @@ import {examplePreview} from '../../data/exampleLinks';
 const {g}=Astro.props;
 const path='/guides/'+g.slug;
 const preview=examplePreview(path);
+const related=technology.find(s=>s.topic===g.topic);
+const link=related?'/services/'+related.slug:'/services';
 const stock=g.slug==='inventory-stock-sync';
 const count=g.slug==='physical-stock-count';
 const publishedTime=new Date(revisions[path].published);
@@ -34,21 +30,30 @@ const prompts: Record<string, {heading:string;body:string}>={
 };
 ---
 <Base {...preview} title={g.meta} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={updatedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,dateModified:updatedTime,path,image:abs(preview?.ogImage??'/aresyn-card.jpg'),type:'TechArticle' as const}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
- <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p>{stock&&<div class="actions jump"><a class="link" href="#stock-check">Check your stock counts <span aria-hidden="true">↓</span></a><a class="link" href="/guides/physical-stock-count">Counting a shelf instead? <Arrow/></a></div>}{count&&<a class="link" href="#count-check">Check a dispatch against the count <span aria-hidden="true">↓</span></a>}{g.slug==='website-enquiries-to-crm'&&<a class="link" href="#route-test">Try the five deliveries <span aria-hidden="true">↓</span></a>}</Intro>
+ <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p></Intro>
  <div class="wrap split rule section">
-   <FieldChecklist brand="Aresyn Technologies" items={g.checklist} heading={g.title} path={path} next={g.next}/>
-   <article class="prose">{g.sections.map(([title,...paras],i)=><><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}{stock&&i===0&&<StockCheck/>}{count&&i===0&&<CountTiming/>}{g.slug==='website-enquiries-to-crm'&&i===0&&<EnquiryCheck/>}{g.slug==='test-ai-document-extraction'&&i===1&&<FieldScore/>}{g.slug==='check-erp-import-files'&&i===1&&<ImportReview/>}{g.topic==='web'&&i===1&&<PortalViews/>}{g.topic==='cloud'&&i===1&&<RestoreDrill/>}</>)}{g.slug==='when-to-automate-order-entry'&&<a class="link" href="/tools/order-check">Check a sample order <Arrow/></a>}
-    {g.topic==='ai'&&<a class="link" href="/services/ai-solutions">See a document review <Arrow/></a>}
-    {g.topic==='ai'&&<a class="link" href="/tools/order-reader">Compare a PDF order and email <Arrow/></a>}
-    {count&&<div class="actions"><a class="link" href="/tools/material-stock">Check a full list of receipts and issues <Arrow/></a><a class="link" href="/guides/inventory-stock-sync#stock-check">Compare what the shop can sell <Arrow/></a></div>}
-    {g.topic==='data'&&<div class="actions"><a class="link" href="/services/data-analytics">Trace figures to their source <Arrow/></a><a class="link" href="/services/erp-api-integration#replay">Try a duplicate update <Arrow/></a></div>}
-    {g.topic==='integrations'&&<div class="actions"><a class="link" href="/services/erp-api-integration">Connect your systems <Arrow/></a>{stock?<a class="link" href="/services/erp-api-integration#replay">Try a repeated update <Arrow/></a>:<a class="link" href="/services/custom-web-applications">Build a customer portal <Arrow/></a>}</div>}
-    {g.topic==='web'&&<a class="link" href="/services/custom-web-applications">Explore customer portals <Arrow/></a>}
-    {g.topic==='cloud'&&<a class="link" href="/services/cloud-it-support">Explore cloud support and recovery <Arrow/></a>}
-    {g.slug==='custom-software-vs-saas'&&<a class="link" href="/services/erp-api-integration">See the repeated update <Arrow/></a>}
-    {g.slug==='how-to-write-a-software-project-brief'&&<a class="link" href="/services/mobile-app-development">Plan an offline mobile app <Arrow/></a>}
-    <h2>Sources and further reading</h2><ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul><a href="/guides" class="link">All field guides <Arrow/></a></article>
+   <aside class="checklist">
+    <div class="eyebrow">Before you start</div>
+    <h2>What to check</h2>
+    <ul>{g.checklist.map(x=><li>{x}</li>)}</ul>
+    <a class="link" href={link}>{related?.short??'Software services'} <Arrow/></a>
+    {(stock||count||g.slug==='website-enquiries-to-crm')&&<QuickContact topic={stock?'stock':count?'count':'crm'} caption="Have a question about your setup?"/>}
+   </aside>
+   <article class="prose">
+    {g.sections.map(([title,...paras])=><section><h2>{title}</h2>{paras.map(para=><p>{para}</p>)}</section>)}
+    <h2>Sources and further reading</h2>
+    <ul>{g.sources.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul>
+    <a href="/guides" class="link">All engineering guides <Arrow/></a>
+   </article>
  </div>
  {count?<Cta topic="data" heading="What happens when a bin is short?" body="Tell us how your staff count stock and where dispatches are recorded. Please leave out actual inventory records."/>:stock?<Cta topic="integrations" heading="Does your shop promise the wrong quantity?" body="Name the store, warehouse system and change that causes a difference. An invented quantity is enough for a first conversation."/>:<Cta topic={g.topic} {...prompts[g.topic]}/>}
 </Base>
-<style>.actions.jump{margin-top:12px;gap:0 21px}.split{grid-template-columns:minmax(316px,.7fr) 1.35fr;align-items:start;padding-bottom:0}.intro .small{margin-top:15px}.prose{max-width:720px;min-width:0}@media(max-width:800px){.split{grid-template-columns:1fr}.prose{font-size:1.04rem}}</style>
+<style>
+.split{grid-template-columns:minmax(300px,.85fr) 1.5fr;align-items:start;padding-bottom:0}
+.checklist{border-radius:var(--r);background:var(--sage);padding:clamp(20px,2.4vw,36px);min-width:0}
+.checklist h2{font-size:1.7rem}.checklist ul{padding-left:1.15em;margin-block:18px}
+.checklist li{margin-block:10px;line-height:1.5}.checklist li::marker{color:var(--green)}
+.checklist :global(.channels){flex-wrap:wrap}.checklist :global(.quick a.btn){font-size:.9rem;padding:12px 16px}
+.prose{max-width:720px;min-width:0}.prose section+section{margin-top:2.1rem}
+@media(max-width:820px){.split{grid-template-columns:1fr}.prose{font-size:1.04rem;grid-row:1}}
+</style>

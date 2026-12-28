@@ -5,6 +5,17 @@ import {contactAction} from '../src/lib/contactActions.ts';
 // Old service and research links have no equivalent. Let search engines remove them.
 // A person following a bookmark still gets the normal navigation on our error page.
 export const retired=new Set([
+ '/tools',
+ '/tools/case-packs',
+ '/tools/field-notes',
+ '/tools/match-records',
+ '/tools/material-stock',
+ '/tools/order-changes',
+ '/tools/order-check',
+ '/tools/order-reader',
+ '/tools/software-brief',
+ '/tools/trim-planner',
+ '/resources',
  '/trade',
  '/research',
  '/research/distribution-requests',

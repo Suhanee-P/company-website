@@ -7,9 +7,9 @@ import {breadcrumb, service} from '../lib/seo';
 const path='/freelance';
 const description='Hire Aresyn for a freelance software project or ongoing part-time development. Work with our engineers in India on a feature, integration or release.';
 const tasks=[
- {area:'Web application',task:'Add an approval step',body:'A customer changes a request. Keep the last approved version visible while a member of staff reviews the new one.',check:'Sign in as a second customer. Neither version should be visible to that account.',href:'/guides/customer-portal-requirements',link:'Compare customer and staff views'},
- {area:'Backend and APIs',task:'Fix a duplicate update',body:'A connection drops after the database saves an update. The client sends the same request again.',check:'Repeat the request and check the saved record. The quantity should only change once.',href:'/services/erp-api-integration#replay',link:'Replay an update'},
- {area:'AI and data',task:'Check an AI answer',body:'A PDF lists one delivery date. A later email requests an earlier one. Which date should the operator see?',check:'Trace both values to their sources. Ask a reviewer before changing the original date.',href:'/tools/order-reader',link:'Compare a PDF and an email'}
+ {area:'Web application',task:'Add an approval step',body:'A customer changes a request. Keep the last approved version visible while a member of staff reviews the new one.',check:'Sign in as a second customer. Neither version should be visible to that account.',href:'/guides/customer-portal-requirements',link:'Plan a customer portal'},
+ {area:'Backend and APIs',task:'Fix a duplicate update',body:'A connection drops after the database saves an update. The client sends the same request again.',check:'Repeat the request and check the saved record. The quantity should only change once.',href:'/services/erp-api-integration',link:'Explore API integrations'},
+ {area:'AI and data',task:'Check an AI answer',body:'A PDF lists one delivery date. A later email requests an earlier one. Which date should the operator see?',check:'Trace both values to their sources. Ask a reviewer before changing the original date.',href:'/guides/test-ai-document-extraction',link:'Read the evaluation guide'}
 ];
 ---
 <Base title="Freelance and part-time software development | Aresyn" description={description} path={path} schema={[service({name:'Freelance and part-time software development',description,path}),breadcrumb([{name:'Home',href:'/'},{name:'Hire a developer',href:path}])]}>
@@ -35,7 +35,7 @@ const tasks=[
  <section class="pale"><div class="wrap section">
   <div class="eyebrow">Example tasks</div>
   <h2>What could we start with?</h2>
-  <p class="lead">Try these examples with fictional data. Each one shows how to check that a change works.</p>
+  <p class="lead">These fictional examples show how we agree on a test for each change.</p>
   <div class="cards three tasks">{tasks.map(t=><article class="card">
    <span class="tag">{t.area}</span><h3>{t.task}</h3>
    <p>{t.body}</p><p><strong>How to test it</strong>{t.check}</p>

@@ -1,5 +1,5 @@
 
-export type Guide={slug:string;category:string;title:string;meta:string;intro:string;sections:string[][];checklist:string[];sources:string[][];next:string[];topic:string;screen:string};
+export type Guide={slug:string;category:string;title:string;meta:string;intro:string;sections:string[][];checklist:string[];sources:string[][];topic:string;screen:string};
 export const guides:Guide[]=[
  {
  slug:'inventory-stock-sync',category:'Inventory management',topic:'integrations',screen:'integrations',
@@ -15,7 +15,6 @@ export const guides:Guide[]=[
  ],
  checklist:['The variant, warehouse, unit and snapshot time match','On-hand and available quantities have separate definitions','Orders and other holds do not overlap','The shop allocation and its end date have been checked','Unreceived and uninspected stock stays out of availability','A duplicate, cancellation and delivery have been checked','A named person can resolve a persistent difference'],
  sources:[['Shopify · Inventory states','https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states'],['Zoho ERP · Inventory reports and committed stock','https://www.zoho.com/en-in/erp/help/analytic-reports/inventory-reports.html'],['EasyEcom · Dedicated marketplace inventory','https://support.easyecom.io/portal/en/kb/articles/add-dedicated-inventory-for-different-marketplaces']],
- next:['Describe a stock integration','/tools/software-brief?topic=integrations']
  },
  {
  slug:'physical-stock-count',category:'Stock counting',topic:'data',screen:'data',
@@ -32,13 +31,12 @@ export const guides:Guide[]=[
  ],
  checklist:['The item, bin, unit and time zone match','The ERP figure is on-hand stock at count time','We know when the pieces physically left','We checked whether the ERP had already deducted them','An independent recount covers any unexplained gap'],
  sources:[['Zoho Inventory · Count and approve stock','https://www.zoho.com/inventory/help/items/stock-counting.html'],['ERPNext · Stock reconciliation','https://docs.frappe.io/erpnext/stock-reconciliation'],['Microsoft Dynamics 365 Business Central · Physical inventory and bin counts','https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-count-adjust-reclassify']],
- next:['Plan an inventory report','/tools/software-brief?topic=data']
  },
  {
  slug:'website-enquiries-to-crm',category:'CRM integration',topic:'integrations',screen:'integrations',
  title:'How to test website enquiries in your CRM',
  meta:'Website form to CRM integration test | Aresyn',
- intro:'One person asks two questions. One submission arrives twice. Try five sample form deliveries and see which enquiries reach your team.',
+ intro:'One person asks two questions. One submission arrives twice. Check that a retry is ignored while both enquiries reach your team.',
  sections:[
  ['Follow one question from the form to the team','Start in a test environment with fictional details. Give each submission a reference and record which form sent it. Find the matching activity in the customer relationship management system (CRM). Check who can see it, who owns the next action and whether any notification arrived.','Now send the same submission again with the same reference. Then send a different question from the same contact with a new reference. The person should have one contact history and two open requests. Try changing the two rules below.'],
  ['Tell a repeat delivery from a new request','A customer can ask about a portal in the morning and an integration in the afternoon. If the system drops everything after the first matching email address, the second question disappears. Keep the submission history separate from the contact details.','Use the reference your source actually provides. For example, Google Ads lead forms provide a lead_id to identify repeats and can send a test marked is_test. A website form you control may need its own reference. Keep that reference stable when retrying the same submission. If a reference is missing or the question changes under the same reference, ask someone to check.'],
@@ -47,7 +45,6 @@ export const guides:Guide[]=[
  ],
  checklist:['Every submission has a source and reference','A repeated delivery creates one task','Two questions from one contact both survive','Tests and conflicts stay out of the sales queue','A person receives an uncategorised question and can reply'],
  sources:[['Google Ads · Handling lead form submissions','https://developers.google.com/google-ads/webhook/docs/implementation'],['Google Ads · Send a test lead','https://developers.google.com/google-ads/webhook/docs/testing'],['Zoho CRM · Troubleshoot webforms','https://help.zoho.com/portal/en/kb/crm/troubleshooting/articles/troubleshooting-webforms'],['HubSpot · Form submission notifications','https://knowledge.hubspot.com/forms/set-up-your-form-submission-notifications']],
- next:['Describe your form and CRM','/tools/software-brief?topic=integrations']
  },
  {
  slug:'test-ai-document-extraction',category:'AI automation',topic:'ai',screen:'ai',
@@ -62,7 +59,6 @@ export const guides:Guide[]=[
  ],
  checklist:['A reviewer has agreed on the meaning of each field','A separate set of examples is ready for the final test','Correct, incorrect and missing values are counted per field','Conflicts stop the update until someone decides','The team can compare review time with today’s process'],
  sources:[['Google Cloud · Evaluate Document AI predictions','https://docs.cloud.google.com/document-ai/docs/evaluate'],['Microsoft Learn · Content Understanding best practices','https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices']],
- next:['Describe a document workflow','/tools/software-brief?topic=ai']
  },
  {
  slug:'how-to-write-a-software-project-brief',category:'Software planning',topic:'software',screen:'mobile',
@@ -77,7 +73,6 @@ export const guides:Guide[]=[
  ],
  checklist:['A named role and a specific task','The existing device, system and record owner','A success test with a measurable outcome','One failure case and a person who can resolve it','The first release and a review date'],
  sources:[['GOV.UK Service Manual · Writing user stories','https://www.gov.uk/service-manual/agile-delivery/writing-user-stories'],['Amazon Builders’ Library · Making retries safe','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
- next:['Write your brief','/tools/software-brief?topic=mobile']
  },
  {
  slug:'custom-software-vs-saas',category:'Choosing software',topic:'software',screen:'integrations',
@@ -92,7 +87,6 @@ export const guides:Guide[]=[
  ],
  checklist:['One normal task and one awkward exception','The current tool tested with its built-in options','An existing connector tested against a repeated change','Data exports, permissions and support checked','A person responsible for approving and maintaining the choice'],
  sources:[['GOV.UK · Define your purchasing strategy','https://www.gov.uk/guidance/define-your-purchasing-strategy'],['GOV.UK Service Standard · Choose the right tools and technology','https://www.gov.uk/service-manual/service-standard/point-11-choose-the-right-tools-and-technology'],['Amazon Builders’ Library · Safe retries','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
- next:['Set out a test for your systems','/tools/software-brief?topic=integrations']
  },
 {
  slug: "check-erp-import-files",
@@ -101,7 +95,7 @@ export const guides:Guide[]=[
  screen: "data",
  title: "How to check a spreadsheet before an ERP import",
  meta: "ERP data import checklist for Excel and CSV files | Aresyn",
- intro: "Two suppliers both use item 0041. One means twill, the other linen. Match five fictional receipts and see which lines should stay out of the import.",
+ intro: "Two suppliers both use item 0041. One means twill, the other linen. Use the supplier and warehouse to decide which receipts need a review before import.",
  sections: [
   [
    "Identify the record you intend to change",
@@ -115,7 +109,7 @@ export const guides:Guide[]=[
   [
    "Check how your ERP recognises an update",
    "TallyPrime’s Excel import templates let you choose which values distinguish records. Its default for transactions combines voucher type, date and number. In ERPNext, the data import tool uses the exported ID when updating existing entries. Keep it intact.",
-   "Download a template from your own version and label the batch as new records or changes. A file from the example needs mapping to your ERP before use."
+   "Download a template from your own version and label the batch as new records or changes. Map the columns to your ERP before use."
   ],
   [
    "Reconcile the first batch",
@@ -140,10 +134,6 @@ export const guides:Guide[]=[
    "https://docs.frappe.io/erpnext/data-import"
   ]
  ],
- next: [
-  "Review the five receipts",
-  "/tools/match-records"
- ]
 },
 {
  slug: "customer-portal-requirements",
@@ -190,10 +180,6 @@ export const guides:Guide[]=[
    "https://docs.frappe.io/erpnext/customer-portal"
   ]
  ],
- next: [
-  "Describe a portal",
-  "/tools/software-brief?topic=web"
- ]
 },
 {
  slug: "test-a-backup-restore",
@@ -241,10 +227,6 @@ export const guides:Guide[]=[
    "https://learn.microsoft.com/en-us/azure/well-architected/reliability/Testing-strategy"
   ]
  ],
- next: [
-  "Plan a recovery check",
-  "/tools/software-brief?topic=cloud"
- ]
 },
  {
  slug:'when-to-automate-order-entry',category:'Operations software',topic:'ai',screen:'ai',
@@ -258,6 +240,6 @@ export const guides:Guide[]=[
  ['Make the release decision explicit','Stop if the pilot silently changes a critical item, unit, quantity or delivery instruction. Review why it happened and retest on fresh cases. Export a draft to a separate file before considering any production integration. Keep the operator responsible for approval.']
  ],
  checklist:['Measured baseline and agreed reference records','Approved inputs with identifiers removed','Exception queue with a named reviewer','Held-out results, correction time and a rollback plan'],
- sources:[['Orderlion · existing order management features','https://www.orderlion.com/en/faq'],['Aresyn · compare revised purchase orders','/tools/order-changes']],next:['Discuss a software pilot','/services/ai-solutions']
+ sources:[['Orderlion · existing order management features','https://www.orderlion.com/en/faq']]
  }
 ];

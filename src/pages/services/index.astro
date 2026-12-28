@@ -18,9 +18,8 @@ import {artAlt} from '../../lib/serviceArt';
  </section>
  <nav class="wrap shelf" aria-label="Other ways to explore">
   <a class="link" href="/freelance">Hire a developer <Arrow/></a>
-  <a class="link" href="/tools/software-brief">Plan a project <Arrow/></a>
-  <a class="link" href="/resources">Read examples <Arrow/></a>
-  <a class="link" download href="/aresyn-software-and-it.pdf">Company profile (PDF) ↓</a>
+  <a class="link" href="/contact?topic=software">Plan a project <Arrow/></a>
+  <a class="link" href="/guides">Read our guides <Arrow/></a>
  </nav>
  <section class="wrap catalog" id="technology" aria-label="Software and IT">
   <div class="cards">{technology.map((s,n)=>{
@@ -33,11 +32,10 @@ import {artAlt} from '../../lib/serviceArt';
     </a>
   })}</div>
  </section>
- <div class="wrap mobile-profile"><a class="link" download href="/aresyn-software-and-it.pdf">Company profile (PDF) ↓</a></div>
  <Cta topic="software" heading="What would you like to change?" body="Tell Hardik about a task that slows your team down, the software you use and what a better result would look like."/>
 </Base>
 <style>
-.mobile-profile{display:none}
+
 .collection{display:grid;grid-template-columns:1.45fr minmax(345px,1fr);gap:5%;align-items:end;padding-top:clamp(38px,5vw,74px)}
 .collection h1{font-size:clamp(2.7rem,4.85vw,4.6rem);letter-spacing:-.053em;line-height:1.04}
 .collection .lead{margin-top:18px;font-size:clamp(1rem,1.32vw,1.17rem);max-width:58ch}
@@ -57,5 +55,5 @@ import {artAlt} from '../../lib/serviceArt';
 @media(prefers-reduced-motion:no-preference) and (hover:hover){.thumbnail img{transition:transform .26s ease-out}.card:hover img{transform:scale(1.04)}}
 @media(max-width:1120px){.cards{gap:16px}}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.collection{grid-template-columns:1fr;gap:20px}.collection :global(.quick){justify-self:start;max-width:none}.shelf{margin:18px auto;gap:0 19px}.shelf a{font-size:.89rem}.collection h1{font-size:clamp(2.5rem,7.3vw,3.8rem)}}
-@media(max-width:600px){.mobile-profile{display:block;margin-top:20px}.cards{grid-template-columns:1fr;gap:21px}.collection .eyebrow{font-size:.69rem;letter-spacing:.081em;margin-bottom:16px}.shelf a{min-height:38px}.shelf a:first-child{flex-basis:100%;justify-content:flex-start}.shelf a[download]{display:none}.shelf{margin-block:14px}.shelf a{font-size:.9rem}.thumbnail{margin-bottom:19px}.card :is(h2,h3){font-size:1.65rem}}
+@media(max-width:600px){.cards{grid-template-columns:1fr;gap:21px}.collection .eyebrow{font-size:.69rem;letter-spacing:.081em;margin-bottom:16px}.shelf a{min-height:38px}.shelf a:first-child{flex-basis:100%;justify-content:flex-start}.shelf a[download]{display:none}.shelf{margin-block:14px}.shelf a{font-size:.9rem}.thumbnail{margin-bottom:19px}.card :is(h2,h3){font-size:1.65rem}}
 </style>

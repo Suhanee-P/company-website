@@ -1,6 +1,6 @@
 # Draft captions for Field notes
 
-This optional local program is independent of the editor. The public [Field notes](https://aresyntechnologies.com/tools/field-notes) download contains HTML and a bilingual readme. The editor works with text alone, and can pair it with the contributor’s existing recording. It never requests microphone, camera or network transcription access.
+This optional program is for local use with an authorised recording. There is no website editor or hosted download.
 
 Use this program on a separate approved machine to prepare a German or English WebVTT draft from an authorised recording, then review it using the editor. A contributor may instead supply captions from another system in standard SRT or WebVTT form. The editorial workflow has no dependency on a specific recogniser.
 
