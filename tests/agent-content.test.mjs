@@ -24,7 +24,7 @@ test('key tasks have an explanation outside the interactive workspace',()=>{
  assert.match(field.split('class="fn-app"')[1],/<\/div>\s*<details class="fn-about"/);
  assert.match(field,/text classifier/);
  assert.match(content('/tools/software-brief'),/Change one order from 96 to 112 pieces/);
- assert.match(content('/freelance'),/React, TypeScript, Next.js/);
+ assert.match(content('/freelance'),/Acceptance test/);
  assert.match(content('/services'),/We work from Gujarat/);
  assert.match(content('/resources'),/Software examples and downloads/);
  assert.match(content('/tools/match-records'),/Compare two CSV files/);

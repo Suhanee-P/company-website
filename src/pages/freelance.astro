@@ -3,34 +3,31 @@ import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
 import QuickContact from '../components/QuickContact.astro';
 import Cta from '../components/Cta.astro';
-import {abs, breadcrumb, ORG_ID, service} from '../lib/seo';
+import {breadcrumb, service} from '../lib/seo';
 const path='/freelance';
-const description='Work directly with Hardik Prajapati, a software engineer in India with four years of experience in React, TypeScript, Next.js, PostgreSQL and Supabase.';
+const description='Hire Aresyn for a freelance software project or ongoing part-time development. Work with our engineers in India on a feature, integration or release.';
 const tasks=[
- {area:'Web application',task:'Add an approval step',stack:'React · TypeScript · Next.js',body:'A customer changes a request. Keep the last approved version visible while a member of staff reviews the new one.',check:'Sign in as a second customer. Neither version should be visible to that account.',href:'/guides/customer-portal-requirements',link:'Compare customer and staff views'},
- {area:'Backend and APIs',task:'Fix a duplicate update',stack:'Next.js · PostgreSQL',body:'A connection drops after the database saves an update. The client sends the same request again.',check:'Repeat the request and check the saved record. The quantity should only change once.',href:'/services/erp-api-integration#replay',link:'Replay an update'},
- {area:'AI and data',task:'Check an AI answer',stack:'Python · Document processing',body:'A PDF lists one delivery date. A later email requests an earlier one. Which date should the operator see?',check:'Trace both values to their sources. Ask a reviewer before changing the original date.',href:'/tools/order-reader',link:'Compare a PDF and an email'}
+ {area:'Web application',task:'Add an approval step',body:'A customer changes a request. Keep the last approved version visible while a member of staff reviews the new one.',check:'Sign in as a second customer. Neither version should be visible to that account.',href:'/guides/customer-portal-requirements',link:'Compare customer and staff views'},
+ {area:'Backend and APIs',task:'Fix a duplicate update',body:'A connection drops after the database saves an update. The client sends the same request again.',check:'Repeat the request and check the saved record. The quantity should only change once.',href:'/services/erp-api-integration#replay',link:'Replay an update'},
+ {area:'AI and data',task:'Check an AI answer',body:'A PDF lists one delivery date. A later email requests an earlier one. Which date should the operator see?',check:'Trace both values to their sources. Ask a reviewer before changing the original date.',href:'/tools/order-reader',link:'Compare a PDF and an email'}
 ];
-const engineer={'@type':'Person','@id':abs(path+'#hardik'),name:'Hardik Prajapati',jobTitle:'Software engineer',url:abs(path),affiliation:{'@id':ORG_ID},knowsAbout:['React','TypeScript','Next.js','PostgreSQL','Supabase','React Native','Python','AI agents','Node.js'],knowsLanguage:['English','Hindi','Gujarati']};
 ---
-<Base title="Freelance React and Next.js developer in India | Hardik Prajapati" description={description} path={path} schema={[engineer,service({name:'Freelance and part-time software development',description,path}),breadcrumb([{name:'Home',href:'/'},{name:'Hire a developer',href:path}])]}>
+<Base title="Freelance and part-time software development | Aresyn" description={description} path={path} schema={[service({name:'Freelance and part-time software development',description,path}),breadcrumb([{name:'Home',href:'/'},{name:'Hire a developer',href:path}])]}>
  <section class="wrap split section start">
   <div>
    <div class="eyebrow">Freelance · Part-time · Remote</div>
    <h1>Bring a developer into <em>your team.</em></h1>
-   <p class="lead">I’m Hardik Prajapati, a software engineer in Gujarat, India. I build web apps, mobile apps and AI systems. I work remotely with businesses and agencies in India and abroad.</p>
-   <QuickContact topic="freelance" caption="What’s the first change you’d like me to make?"/>
+   <p class="lead">Need a new feature, a difficult bug fixed or help with a release? Our engineers in India can take on a defined project or work with your team part-time, wherever you’re based.</p>
+   <QuickContact topic="freelance" caption="What’s the first change you’d like us to make?"/>
   </div>
-  <aside class="profile">
-   <div class="identity"><span aria-hidden="true">HP</span><div><h2>Hardik Prajapati</h2><p>Software engineer at Aresyn</p></div></div>
+  <aside class="project">
+   <div class="eyebrow">Example brief</div>
+   <h2>“Can you stop duplicate orders?”</h2>
    <dl>
-    <div><dt>Experience</dt><dd>Four years in software engineering</dd></div>
-    <div><dt>Web</dt><dd>React, TypeScript, Next.js</dd></div>
-    <div><dt>Backend</dt><dd>Node.js, PostgreSQL, Supabase</dd></div>
-    <div><dt>AI and data</dt><dd>Python, document search, AI agents and evaluation</dd></div>
-    <div><dt>Mobile</dt><dd>React Native, Expo</dd></div>
-    <div><dt>Languages</dt><dd>English, Hindi, Gujarati</dd></div>
-    <div><dt>Time zone</dt><dd>India (UTC+5:30). Tell me which hours you need to overlap.</dd></div>
+    <div><dt>Problem</dt><dd>A customer taps twice when the page is slow. Two orders appear.</dd></div>
+    <div><dt>First task</dt><dd>Trace what happens between the checkout and order history.</dd></div>
+    <div><dt>Acceptance test</dt><dd>Send the same request twice. Both replies should show the same order number.</dd></div>
+    <div><dt>Handover</dt><dd>Code, tests and release instructions for your team.</dd></div>
    </dl>
    <a class="link" href="/contact?topic=freelance#call-options">Suggest a time in your time zone <Arrow diagonal/></a>
   </aside>
@@ -40,7 +37,7 @@ const engineer={'@type':'Person','@id':abs(path+'#hardik'),name:'Hardik Prajapat
   <h2>What could we start with?</h2>
   <p class="lead">Try these examples with fictional data. Each one shows how to check that a change works.</p>
   <div class="cards three tasks">{tasks.map(t=><article class="card">
-   <span class="tag">{t.area}</span><h3>{t.task}</h3><span class="stack">{t.stack}</span>
+   <span class="tag">{t.area}</span><h3>{t.task}</h3>
    <p>{t.body}</p><p><strong>How to test it</strong>{t.check}</p>
    <a class="link" href={t.href}>{t.link} <Arrow diagonal/></a>
   </article>)}</div>
@@ -49,8 +46,8 @@ const engineer={'@type':'Person','@id':abs(path+'#hardik'),name:'Hardik Prajapat
   <div><div class="eyebrow">Working together</div><h2>From a first task to a reviewed change</h2></div>
   <div class="steps">
    <article><span class="num">01</span><h3>Share the problem</h3><p>A short description of the issue, your stack and the result you expect is enough. Leave credentials and customer data out of the message.</p></article>
-   <article><span class="num">02</span><h3>Agree on a small piece of work</h3><p>We’ll confirm scope, availability and how your team reviews changes. If you need help from both engineers at Aresyn, we’ll agree on that first.</p></article>
-   <article><span class="num">03</span><h3>Review it together</h3><p>I’ll share the code, tests and steps to try the change in a test environment. Your team decides when to release it.</p></article>
+   <article><span class="num">02</span><h3>Agree on a small piece of work</h3><p>We’ll confirm scope, availability and how your team reviews changes. We can take responsibility for one release or agree on regular hours with your team.</p></article>
+   <article><span class="num">03</span><h3>Review it together</h3><p>We’ll share the code, tests and steps to try the change in a test environment. Your team decides when to release it.</p></article>
   </div>
  </section>
  <Cta topic="freelance" heading="Have a task in mind?" body="Send the first change you need, your preferred start date and the hours you’d like to work together."/>
@@ -58,11 +55,10 @@ const engineer={'@type':'Person','@id':abs(path+'#hardik'),name:'Hardik Prajapat
 <style>
 .start{align-items:center;grid-template-columns:1.1fr 1fr;gap:6%}
 .start h1{font-size:clamp(2.6rem,5vw,4.8rem)}.lead{margin-top:18px;max-width:54ch}
-.profile{border-radius:var(--r);background:var(--sage);padding:clamp(22px,3.3vw,45px);min-width:0}
-.identity{display:flex;align-items:center;gap:16px}.identity span{background:var(--green);color:white;display:grid;place-items:center;border-radius:50%;font-size:1.35rem;width:62px;height:62px;flex-shrink:0}
-.identity h2{font-size:clamp(1.35rem,2.1vw,1.85rem)}.identity p,.stack{font-size:.93rem;color:var(--muted)}
+.project{border-radius:var(--r);background:var(--sage);padding:clamp(22px,3.3vw,45px);min-width:0}
+.project h2{font-size:clamp(1.6rem,2.5vw,2.3rem)}
 dl{margin:24px 0 12px}dl div{border-top:1px solid #c3cec1;padding-block:12px;display:grid;grid-template-columns:minmax(104px,29%) 1fr;gap:.75em}
 dt{font-weight:650}dd{margin:0}.tasks{margin-top:30px}.tasks h3{margin:12px 0 6px}.tasks strong{display:block;margin-bottom:5px;color:var(--ink)}.tasks p{margin-block:15px 4px}.tasks .link{margin-top:auto;padding-top:18px;justify-content:space-between}
 @media(max-width:960px){.start,.tasks{grid-template-columns:1fr;gap:25px}.tasks .link{justify-content:flex-start}}
-@media(max-width:460px){dl div{grid-template-columns:1fr;gap:3px;padding-block:9px}.identity span{width:45px;height:45px;font-size:1rem}.identity{gap:12px}.profile .link{font-size:.92rem}}
+@media(max-width:460px){dl div{grid-template-columns:1fr;gap:3px;padding-block:9px}.project .link{font-size:.92rem}}
 </style>

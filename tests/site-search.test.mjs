@@ -23,7 +23,7 @@ test('business language leads to an exact example or service',()=>{
   ['compare online shop warehouse stock to stop overselling inventory','/guides/inventory-stock-sync#stock-check'],['stock doesn’t match','/guides/inventory-stock-sync#stock-check'],['shop limit','/guides/inventory-stock-sync#stock-check'],['marketplace allocation','/guides/inventory-stock-sync#stock-check'],['shop stock mismatch','/guides/inventory-stock-sync#stock-check'],
   ['proof of delivery','/tools/match-records'],['consignment POD','/tools/match-records'],['ડિલિવરીનો પુરાવો','/tools/match-records'],['डिलीवरी रसीद','/tools/match-records'],
   ['CRM lost leads','/guides/website-enquiries-to-crm#route-test'],['PDF orders','/tools/order-reader'],
-  ['part time','/freelance'],['hire a developer','/freelance'],['Supabase','/freelance'],
+  ['part time','/freelance'],['hire a developer','/freelance'],['freelancer','/freelance'],
   ['Tally ERP','/services/erp-api-integration#replay'],['waste paper rolls','/tools/trim-planner'],
   ['restore a backup','/guides/test-a-backup-restore'],['write a project brief','/tools/software-brief'],
   ['build a website','/services/custom-web-applications'],['website','/services/custom-web-applications'],
@@ -79,7 +79,7 @@ test('local developer, software and contact questions lead to relevant examples'
    ['contact form','/contact'],['ask a question','/contact'],['online form','/contact'],['send a question','/contact'],
    ['સંપર્ક ફોર્મ','/contact'],['सवाल पूछें','/contact'],
    ['Zoho Forms','/contact'],['ask without an app','/contact'],['website forms CRM','/guides/website-enquiries-to-crm#route-test'],
-   ['sample work','/resources'],['React developer','/freelance'],['work samples','/resources'],
+   ['sample work','/resources'],['freelance developer','/freelance'],['work samples','/resources'],
    ['website fix','/services/cloud-it-support']
  ])assert.equal(searchPages(q)[0]?.[1],expected,q);
 });

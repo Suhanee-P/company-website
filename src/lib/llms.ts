@@ -9,7 +9,7 @@ export function summary(full=false){
    '# '+site.name,'','> '+site.description,'',
    'The in-house team is in Gujarat, India. Contact Hardik Prajapati in English, Hindi or Gujarati. For software and IT, describe the task, existing systems and the result you need. We work with clients in India and worldwide. The tools let teams try a task with fictional examples before sharing a brief. Do not send passwords, production records or confidential client information.','',
    '## Software and IT services',...technology.map(s=>line(s.short,'/services/'+s.slug,s.summary+(s.topic==='integrations'?' Try the order replay check with a duplicate, a late message, conflicting quantities or a missing revision.':''))+(full?'\n\n'+[s.intro,offerings(s.topic),s.bring,s.output,s.limit].join('\n\n')+'\n':'')),'',
-   line('Hire a developer','/freelance','Hardik Prajapati is available for part-time and project work in React, TypeScript, Next.js, PostgreSQL, Supabase, React Native and Python. Ask about AI agents and document search. Agree on scope and working hours directly.'),'',
+   line('Hire a developer','/freelance','Aresyn offers project-based and part-time software development. Agree on a first task, working hours, acceptance criteria and handover.'),'',
    '## Examples and tools',
    line('Company profile and worked examples','/resources','Read the software profile, order review pilot and an ERP integration example. One-page PDFs are available.'),
    line('Corrugated board trim planner','/tools/trim-planner','Compare separate and mixed layouts for up to three compatible box orders on one reel. Check repeat counts, unused area and number of layouts locally. Planning example only.'),

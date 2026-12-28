@@ -43,12 +43,12 @@ test('retired bookmarks and queries show a navigable 410, never a redirect to th
   else assert.match(await response.text(),/href="\/services"/);
  }
 });
-test('hiring page has consistent skills, structured data, direct enquiry and clear examples',()=>{
+test('hiring page has business details, structured data, direct enquiry and clear examples',()=>{
  const html=read('freelance.html');
- for(const phrase of ['Hardik Prajapati','React','TypeScript','Next.js','PostgreSQL','Supabase','Four years','fictional data','/talk/whatsapp/freelance','/contact?topic=freelance#call-options','"@type":"Person"','"@type":"Service"'])assert.ok(html.includes(phrase),phrase);
+ for(const phrase of ['Our engineers in India','Acceptance test','Handover','fictional data','/talk/whatsapp/freelance','/contact?topic=freelance#call-options','"@type":"Service"'])assert.ok(html.includes(phrase),phrase);
  for(const entry of ['index.html','about.html','services.html','gu.html','hi.html','llms.txt','llms-full.txt','sitemap-0.xml'])assert.ok(read(entry).includes('/freelance'),entry);
  assert.ok(read('contact.html').includes('option value="freelance"'));
- assert.ok(!html.includes('JobPosting'));
+ for(const name of ['index.html','about.html','freelance.html','hi.html','gu.html','llms.txt','llms-full.txt'])assert.doesNotMatch(read(name),/JobPosting|four years|résumé|curriculum vitae|"@type":"Person"|LinkedIn|github\.com\/|employment history|चार साल|ચાર વર્ષ/i,name);
 });
 test('call proposals work across continents, including midnight in India and a date change in Auckland',()=>{
  const now=Date.parse('2026-12-25T00:00Z');
