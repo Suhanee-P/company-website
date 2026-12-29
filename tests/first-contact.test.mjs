@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {site} from '../src/data/site.ts';
 import {technology} from '../src/data/technology.ts';
+import {guides} from '../src/data/guides.ts';
+import {guideQuestions} from '../src/data/guideQuestions.ts';
+import {surfaces} from '../src/lib/contactSurfaces.ts';
 import {artKeys} from '../src/lib/serviceArt.ts';
 import {firstContact,whatsappRoute} from '../src/lib/firstContact.ts';
 import worker from '../worker/index.js';
@@ -12,7 +15,7 @@ const read=path=>readFileSync('dist/'+path+'.html','utf8');
 const nav={'Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'};
 const go=(url,headers={},method='GET',status=200)=>worker.fetch(new Request(root+url,{headers,method}),{ASSETS:{fetch:async()=>new Response(null,{status})}});
 test('quick contact links address only approved channels and pass fixed introductions',async()=>{
- for(const key of [...artKeys,'home','software','freelance','ranking','crm','corpus','other']){
+ for(const key of [...artKeys,'home','software','freelance',...guideQuestions.map(q=>q.key),'other']){
   const contact=firstContact(key);
   assert.ok(contact);
   assert.ok(contact.mail.startsWith('mailto:'+site.email+'?'));
@@ -32,6 +35,40 @@ test('quick contact links address only approved channels and pass fixed introduc
  assert.equal((await go('/talk/whatsapp/unknown')).status,404);
  assert.equal((await go('/talk/whatsapp/data',{},'POST')).status,405);
  assert.equal((await go('/api/contact')).status,410);
+});
+test('every guide previews one editable question before the article, with the same text in each channel',async()=>{
+ assert.deepEqual(guideQuestions.map(g=>g.slug).sort(),guides.map(g=>g.slug).sort());
+ assert.equal(new Set(guideQuestions.map(q=>q.key)).size,guideQuestions.length);
+ assert.equal(new Set(guideQuestions.map(q=>q.question)).size,guideQuestions.length);
+ for(const g of guides){
+  const {key,question,label}=guideQuestions.find(q=>q.slug===g.slug);
+  const page='guides/'+g.slug;
+  const html=read(page);
+  const intro=html.split('<article class="prose"')[0];
+  const preview=intro.match(/<details [^>]*data-guide-question[^>]*>([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(preview,page);
+  assert.match(preview,/<summary/);
+  assert.ok(preview.includes(label)&&preview.includes(question),page);
+  assert.ok(preview.includes('href="/talk/whatsapp/'+key+'"'));
+  assert.equal(html.split('id="copy-email"').length,2);
+  assert.equal(surfaces.get('/'+page),key);
+  const example=firstContact(key);
+  assert.equal(example.message,'Hello Hardik,\n\n'+question);
+  const destination=(await go(example.route+'?q=ignore')).headers.get('location');
+  assert.equal(new URL(destination).searchParams.get('text'),example.message);
+  assert.equal(new URL(example.mail).searchParams.get('body').trim(),example.message);
+ }
+});
+test('header sends only the relevant service to the optional contact editor',()=>{
+ for(const {path,topic} of [
+    ...technology.map(s=>({path:'services/'+s.slug,topic:s.topic})),
+    ...guides.map(g=>({path:'guides/'+g.slug,topic:g.topic})),
+    {path:'freelance',topic:'freelance'}
+ ]){
+   const header=read(path).split('</header>')[0];
+   assert.ok(header.includes('href="/contact?topic='+topic+'"'),path);
+   assert.ok(read('contact').includes('value="'+topic+'"'),topic);
+ }
 });
 test('counts use only fixed labels and distinguish page opens from WhatsApp handoffs',async t=>{
  const records=[];t.mock.method(console,'log',message=>records.push(message));

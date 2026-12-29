@@ -1,0 +1,40 @@
+---
+import {guideQuestions} from '../data/guideQuestions';
+import QuickContact from './QuickContact.astro';
+const {slug}=Astro.props as {slug:string};
+const item=guideQuestions.find(q=>q.slug===slug);
+if(!item)throw Error('Missing question for guide '+slug);
+---
+<details class="ask no-print" data-guide-question>
+  <summary>
+    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3zM8 9h8M8 13h5"/>
+    </svg>
+    <span>{item.label}</span>
+    <svg class="more" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+  </summary>
+  <div class="ask-body">
+    <p class="suggestion">{item.question}</p>
+    <p class="hint">Edit this question in your app before you send it.</p>
+    <QuickContact topic={item.key} caption=""/>
+  </div>
+</details>
+<style>
+.ask{border:0;padding:0;margin-top:15px;max-width:36rem}
+.ask summary{display:flex;align-items:center;gap:9px;list-style:none;width:fit-content;max-width:100%;color:var(--green);border-radius:24px;padding:10px 14px;min-height:44px;background:var(--sage);font-size:.97rem;line-height:1.35}
+.ask summary::-webkit-details-marker{display:none}
+.ask summary:hover span,.ask summary:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+.ask svg{flex-shrink:0}
+.ask .more{margin-left:3px}
+.ask[open] .more{transform:rotate(180deg)}
+.ask-body{background:white;border:1px solid var(--line);border-radius:16px;margin-top:12px;padding:clamp(17px,2vw,25px)}
+.ask-body .suggestion{margin:0;color:var(--ink);line-height:1.5;padding-left:14px;border-left:3px solid var(--green)}
+.ask-body .hint{margin:13px 0 0;font-size:.9rem;line-height:1.45}
+.ask-body :global(.quick){margin-top:14px}
+@media(max-width:480px){
+ .ask summary{font-size:.9rem;padding:10px 12px}
+ .ask-body :global(.channels){gap:8px}
+ .ask-body :global(.quick .btn){font-size:.87rem;gap:6px;padding:12px 10px}
+}
+@media(max-width:375px){.ask-body :global(.quick .btn){width:100%}}
+</style>

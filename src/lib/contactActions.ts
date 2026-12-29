@@ -1,7 +1,9 @@
+import {guideQuestions} from '../data/guideQuestions.ts';
+
 // Keep the choices and topics closed on both sides. No arbitrary strings,
 // contact URLs or input fields can become part of an application message.
 export const choices=['email','whatsapp','copy_address','save_contact','online_form'] as const;
-export const topics=['home','software','freelance','contact','corpus','ranking','crm',
+export const topics=['home','software','freelance','contact',...guideQuestions.map(q=>q.key),
  'hi','gu','ai','integrations','web','mobile','data','cloud'] as const;
 export function contactAction(step:unknown,topic:unknown){
  const action=choices.find(k=>k===step);

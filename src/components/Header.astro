@@ -1,5 +1,7 @@
 ---
 import {nav} from '../data/site';
+import {guides} from '../data/guides';
+import {technology} from '../data/technology';
 import SiteSearch from './SiteSearch.astro';
 import Brand from './Brand.astro';
 import Arrow from './Arrow.astro';
@@ -7,6 +9,10 @@ import {anchors,label,type Language} from '../data/homeLanguages';
 const {currentPath,lang='en'}=Astro.props as {currentPath:string;lang?:Language};
 const t=label(lang);
 const menu=t?anchors.map((a,i)=>[a,t.nav[i]] as const):nav;
+const topic=guides.find(g=>currentPath==='/guides/'+g.slug)?.topic
+ ??technology.find(s=>currentPath==='/services/'+s.slug)?.topic
+ ??(currentPath==='/freelance'?'freelance':null);
+const contactHref=t?'#contact':topic?'/contact?topic='+topic:'/contact';
 ---
 <header class="mast wrap">
   <Brand lang={lang}/>
@@ -15,7 +21,7 @@ const menu=t?anchors.map((a,i)=>[a,t.nav[i]] as const):nav;
   </nav>
   <div class="head-actions">
    <SiteSearch lang={lang}/>
-   <a class="btn sm" href={t?'#contact':'/contact'}>{t?.contact??'Get in touch'} <Arrow diagonal/></a>
+   <a class="btn sm" href={contactHref}>{t?.contact??'Get in touch'} <Arrow diagonal/></a>
   </div>
   <button aria-label={t?.open??"Open navigation"} data-open={t?.open} data-close={t?.close} aria-expanded="false" aria-controls="menu" class="menu-toggle"><span></span><span></span></button>
 </header>

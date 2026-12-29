@@ -10,11 +10,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/gu", "/hi", "/services", "/services/*", "/freelance", "/contact", "/guides/financial-document-corpus", "/guides/hybrid-search-precision",
-      "/guides/inventory-stock-sync*", "/guides/physical-stock-count*", "/guides/when-to-automate-order-entry*", "/guides/check-erp-import-files*",
-      "/previews/examples/inventory-stock-sync*", "/previews/examples/physical-stock-count*", "/guides/website-enquiries-to-crm", "/tools*", "/resources*",
-      "/trade*", "/research*", "/guides/brass-sleeves-capacity*", "/guides/heimtextil-frankfurt-follow-up*", "/guides/european-bed-linen-buyers*", "/guides/india-eu-origin-records*", "/guides/finland-textiles-distribution*", "/guides/india-supplier-rfq*",
-      "/talk/*", "/api/*"],
+    "run_worker_first": ["/", "/gu", "/hi", "/services", "/services/*", "/freelance", "/contact", "/guides", "/guides/*",
+      "/about", "/privacy", "/downloads/aresyn.vcf", "/llms.txt", "/llms-full.txt", "/sitemap-index.xml", "/sitemap-0.xml",
+      "/previews/examples/inventory-stock-sync*", "/previews/examples/physical-stock-count*",
+      "/tools*", "/resources*", "/trade*", "/research*", "/talk/*", "/api/*"],
     "not_found_handling": "404-page"
   },
   // Preserve existing dashboard variables across deploys.

@@ -39,6 +39,10 @@ The site hosts [Noto Sans Gujarati](https://fontsource.org/fonts/noto-sans-gujar
 
 ## Enquiry paths and measurement
 
+Each guide has a short question after its byline. The native disclosure opens without JavaScript and previews the fixed question that will appear in WhatsApp or email. `src/data/guideQuestions.ts` ties each guide to one label, subject and example. Keep the question short enough to edit on a phone. The reader decides whether to send it. The header carries the service topic to the general contact editor. The original article date stays unchanged when only navigation changes.
+
+The Worker upgrades HTTP requests on the public domain for all canonical pages, the contact card, the sitemaps, agent summaries and contact shortcuts. The www rule remains separate. The address bar should preserve service selections and fragments. Check both HTTP and HTTPS after releases. Retired pages continue to return 410 and local development continues over HTTP.
+
 A link to `/contact#call-options` must land on a visible explanation even when scripts are blocked. Keep the optional editor hidden until both message links can reflect edits. Selecting a date only previews it. Only the proposed times explicitly added by the visitor belong in the draft. Check reopening the call panel from the footer with a topic already selected, and compare both sets of links without sending anything.
 
 Shortcuts work with no JavaScript. `/talk/whatsapp/<topic>` accepts only fixed labels defined by `src/lib/firstContact.ts` and opens a reviewable message to the approved business number. The Worker ignores query values. A visitor’s edited text always goes straight to the chosen app. Verify the production-style links locally with `npm run worker:dev` after a build. Astro dev links directly to WhatsApp.

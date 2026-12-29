@@ -1,6 +1,7 @@
 import {firstContact,whatsappRoute} from '../src/lib/firstContact.ts';
 import {surfaces as known} from '../src/lib/contactSurfaces.ts';
 import {contactAction} from '../src/lib/contactActions.ts';
+import {site} from '../src/data/site.ts';
 
 // Old service and research links have no equivalent. Let search engines remove them.
 // A person following a bookmark still gets the normal navigation on our error page.
@@ -77,6 +78,7 @@ const headers={
  'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow',
  'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"
 };
+const plainSite='http://'+new URL(site.url).host;
 export default {async fetch(request,env){
  const {pathname,origin,search}=new URL(request.url);
  if(retired.has(pathname.replace(/(?:\.html|\/+)$/,''))){
@@ -86,6 +88,15 @@ export default {async fetch(request,env){
    responseHeaders.set('Cache-Control','no-store');
    responseHeaders.delete('Location');
    return new Response(request.method==='HEAD'?null:page.body,{status:410,headers:responseHeaders});
+ }
+ if(pathname.startsWith('/api/'))return new Response('Use the contact page.',{status:410,headers});
+ // Use the canonical origin on a first visit, before any contact measurement.
+ // A request header or a query parameter can never choose a destination host.
+ if(origin===plainSite){
+   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:400,headers});
+   return new Response(null,{status:308,headers:{
+     Location:site.url+pathname+search,'Cache-Control':'public, max-age=3600','Referrer-Policy':'no-referrer'
+   }});
  }
  if(pathname.startsWith('/talk/choice/')){
    // These bodyless POSTs never redirect. Log just the two validated labels,
@@ -103,7 +114,6 @@ export default {async fetch(request,env){
    }
    return new Response(null,{status:204,headers});
  }
- if(pathname.startsWith('/api/'))return new Response('Use the contact page.',{status:410,headers});
  if(pathname.startsWith('/talk/')){
    const topic=whatsappRoute(pathname);
    if(!topic)return new Response('Unknown service.',{status:404,headers});

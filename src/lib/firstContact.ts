@@ -1,4 +1,5 @@
 import {chatLink,emailLink} from '../data/site.ts';
+import {guideQuestions} from '../data/guideQuestions.ts';
 
 // These fixed introductions work before a visitor has written a brief.
 // No text supplied by a visitor is part of the first-party WhatsApp URL.
@@ -12,9 +13,7 @@ const introductions:Record<string,[string,string]>={
  cloud:['Cloud infrastructure','Could you help us maintain or move an existing application?'],
  mobile:['Mobile apps','Could we discuss an app for our customers or field team?'],
  freelance:['Freelance software development','Could we discuss a development project or part-time work with our team?'],
- corpus:['Document pipelines','We have documents in several formats. Can you help us build a searchable corpus with page-level citations?'],
- ranking:['Search quality','Can we compare our search results against a set of questions and measure which changes help?'],
- crm:['Website forms and CRM','Can you help us check how an enquiry gets from our website to the right person in our CRM?'],
+ ...Object.fromEntries(guideQuestions.map(({key,subject,question})=>[key,[subject,question] as [string,string]])),
  other:['General enquiry','I have a software question for Aresyn.']
 };
 export function firstContact(topic:string){

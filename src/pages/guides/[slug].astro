@@ -8,7 +8,7 @@ import {technology} from '../../data/technology';
 import {studies} from '../../data/engineering';
 import StudyFigure from '../../components/StudyFigure.astro';
 import GuideDiagram from '../../components/GuideDiagram.astro';
-import QuickContact from '../../components/QuickContact.astro';
+import GuideQuestion from '../../components/GuideQuestion.astro';
 import {revisions} from '../../data/revisions';
 import {abs,article,breadcrumb} from '../../lib/seo';
 export function getStaticPaths(){return guides.map(g=>({params:{slug:g.slug},props:{g}}))}
@@ -19,7 +19,6 @@ const note=g.proof?studies[g.proof]:null;
 const preview=note?{ogImage:'/previews/engineering/'+note.slug+'.jpg',ogAlt:note.label+' · '+note.metric+' · '+note.scale}:examplePreview(path);
 const related=technology.find(s=>s.topic===g.topic);
 const link=related?'/services/'+related.slug:'/services';
-const fastContact:Record<string,string>={'financial-document-corpus':'corpus','hybrid-search-precision':'ranking','website-enquiries-to-crm':'crm'};
 const publishedTime=new Date(revisions[path].published);
 const updatedTime=new Date(revisions[path].updated);
 const updateLabel=updatedTime.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
@@ -33,14 +32,16 @@ const prompts: Record<string, {heading:string;body:string}>={
 };
 ---
 <Base {...preview} title={g.meta} description={g.intro} path={path} ogType="article" publishedTime={publishedTime} modifiedTime={updatedTime} schema={[article({title:g.title,description:g.intro,datePublished:publishedTime,dateModified:updatedTime,path,image:abs(preview?.ogImage??'/aresyn-card.jpg'),type:'TechArticle' as const}),breadcrumb([{name:'Home',href:'/'},{name:'Guides',href:'/guides'},{name:g.title,href:path}])]}>
- <Intro label={g.category} title={g.title} intro={g.intro}><p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p></Intro>
+ <Intro label={g.category} title={g.title} intro={g.intro}>
+   <p class="small">By <a href="/about">Aresyn Technologies</a> · <time datetime={updatedTime.toISOString()}>{updateLabel}</time></p>
+   <GuideQuestion slug={g.slug}/>
+ </Intro>
  <div class="wrap split rule section">
    <aside class="checklist">
     <div class="eyebrow">Before you start</div>
     <h2>What to check</h2>
     <ul>{g.checklist.map(x=><li>{x}</li>)}</ul>
     <a class="link" href={link}>{related?.short??'Software services'} <Arrow/></a>
-    {fastContact[g.slug]&&<QuickContact topic={fastContact[g.slug]} caption="Have a question about your setup?"/>}
    </aside>
    <article class="prose">
     {g.proof&&<StudyFigure id={g.proof}/>}
@@ -59,7 +60,6 @@ const prompts: Record<string, {heading:string;body:string}>={
 .checklist{border-radius:var(--r);background:var(--sage);padding:clamp(20px,2.4vw,36px);min-width:0}
 .checklist h2{font-size:1.7rem}.checklist ul{padding-left:1.15em;margin-block:18px}
 .checklist li{margin-block:10px;line-height:1.5}.checklist li::marker{color:var(--green)}
-.checklist :global(.channels){flex-wrap:wrap}.checklist :global(.quick a.btn){font-size:.9rem;padding:12px 16px}
 .scope{font-size:.93rem;border-left:3px solid var(--line);padding-left:16px;margin:28px 0}
 .prose{max-width:720px;min-width:0}.prose section+section{margin-top:2.1rem}
 @media(max-width:820px){.split{grid-template-columns:1fr}.prose{font-size:1.04rem;grid-row:1}}

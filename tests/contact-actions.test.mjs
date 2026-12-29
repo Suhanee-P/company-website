@@ -96,7 +96,8 @@ test('page labels match the worker, unmarked pages stay out and no form fields o
  assert.deepEqual([...surfaces.values()].sort(),[...topics].sort());
  for(const [page,topic]of surfaces){
   const html=read('dist'+(page==='/'?'/index':page)+'.html');
-  assert.ok(page.startsWith('/services/')||config.includes('"'+page+'"'),page);
+  const directory=page.slice(0,page.lastIndexOf('/')+1);
+  assert.ok(config.includes('"'+page+'"')||config.includes('"'+directory+'*"'),page);
   assert.equal(html.split('data-contact-surface="'+topic+'"').length,2,page);
   for(const channel of ['email','whatsapp'])assert.ok(html.includes('data-contact-action="'+channel+'"'),page);
   for(const [tag,step]of html.matchAll(/<[^<>]+data-contact-action="([^"]+)"[^<>]*>/g)){
